@@ -1,6 +1,6 @@
 # The Meadows
 
-A small bookstore and coffee shop on a regular street, late on a wet Sunday, with a fire going and somewhere to sit. It is made to walk around in on a Meta Quest 3. It runs in the Quest's own browser, so there is nothing to install, and it opens in any ordinary browser too. Not a game, and not a real place: a companion to [The Runaway Anchor VR](https://github.com/bcgordon/runaway-anchor-vr), made to look as real as the headset can keep up with.
+A small bookstore and coffee shop on a regular street, late on a Sunday, with a fire going and somewhere to sit. It is made to walk around in on a Meta Quest 3. It runs in the Quest's own browser, so there is nothing to install, and it opens in any ordinary browser too. Not a game, and not a real place: a companion to [The Runaway Anchor VR](https://github.com/bcgordon/runaway-anchor-vr), made to look as real as the headset can keep up with.
 
 ## Getting around
 | | Quest 3 | Computer or phone |
@@ -25,4 +25,4 @@ All the light is worked out ahead of time, on a Mac, and stored: how much falls 
 `npm install`, then `npm run dev`. `tools/online.sh` builds it and puts it online, from the `gh-pages` branch.
 
 ## Credits
-Surfaces, furniture and sky from [Poly Haven](https://polyhaven.com) (CC0). [three.js](https://threejs.org) (MIT). The bones of the hands, and the pretend headset, from Meta's [iwer](https://github.com/meta-quest/immersive-web-emulation-runtime) (MIT). Lato (OFL). Every book, record and shop name is made up, and nobody real sat for the portraits.
+Surfaces, furniture and sky from [Poly Haven](https://polyhaven.com) (CC0). [three.js](https://threejs.org) (MIT) and [hls.js](https://github.com/video-dev/hls.js) (Apache 2.0). The bones of the hands, and the pretend headset, from Meta's [iwer](https://github.com/meta-quest/immersive-web-emulation-runtime) (MIT). Lato (OFL). Every book, record and shop name is made up, and nobody real sat for the portraits.

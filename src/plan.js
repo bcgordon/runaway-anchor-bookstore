@@ -16,3 +16,7 @@ export const ZONES = {
 // How to stand each player's screen: the middle of it, its turn, and its size
 export const CDS = { at: [4, 0, -11.85], ry: -Math.PI / 2, screen: { p: [1.35, 1.0, .1], w: .44, tip: -.08 }, display: { p: [1.37 + .06, .88 + .052 + .018, .25 + .1805], w: .12, h: .036 } };
 export const VINYL = { at: [.2, -3.4, -4.6], ry: Math.PI, disc: [.02 - .055, .66 + .1305, .27], sleeve: { p: [.575, .815, .16], w: .31, h: .31, tip: -.2606 }, deck: [.02, .72, .27] };
+// The big screen in the bar: it rolls down from a case under the last beam, before the records, and faces the leather sofa. w: how wide the picture is; y: where it comes out of the case
+export const ROLL = { x: .2, y: -.78, z: -5.35, w: 2.56 };
+// The two tables for two in the middle of the bar: where each stands, and its chairs, turned a little towards the screen
+export const PAIRS = { at: [[.45, -11.6], [.45, -9.7]], chairs: [[-.6, -.42, .66], [.6, -.42, -.66]] };

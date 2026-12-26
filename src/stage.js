@@ -5,7 +5,7 @@ import { ZONES } from './plan.js';
 import { probe } from './probe.js';
 import { split } from './split.js';
 
-// The sky over the street: a low grey one, late on a wet Sunday. The clouds are photographed; the colour is taken out of them, and the last of the sunset with it
+// The sky over the street: a low grey one, late on a Sunday. The clouds are photographed; the colour is taken out of them, and the last of the sunset with it
 const OVERCAST = 2.6; // how bright
 export async function sky() {
   const tex = await new HDRLoader().loadAsync('assets/sky/qwantani_dusk_2_puresky.hdr'); tex.wrapS = THREE.RepeatWrapping; tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.needsUpdate = true; const gain = 1, tint = [.86, .96, 1.1];

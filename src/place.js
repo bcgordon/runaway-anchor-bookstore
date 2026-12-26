@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SHOP, DOOR, BOOK, STAIRS, BAR, PAVE, BACK } from './plan.js';
+import { SHOP, DOOR, BOOK, STAIRS, BAR, PAVE, BACK, PAIRS } from './plan.js';
 
 // What the place knows about itself: where there is room to stand, what is in the way, where the seats are, which parts can be seen, and the door that is a bookcase.
 const BEHIND = SHOP.z - .12, MID = (STAIRS.z0 + STAIRS.z1) / 2; // behind the back wall; the middle of the stairs
@@ -10,7 +10,7 @@ const seats = () => {
   for (const z of [-8.1, -7.4, -6.7]) list.push([.56, .43, z, Math.PI / 2, 'sofa']);
   for (let i = 0; i < 6; i++) list.push([-1.62, Y + .74, Z + 1.35 + .55 + i * .82, -Math.PI / 2, 'stool']);
   for (let i = 0; i < 3; i++) for (const [s, ry] of [[-1, 0], [1, Math.PI]]) list.push([BAR.x - .95, Y + .47, Z + 1.55 + i * 1.78 + s * .74, ry, 'booth']);
-  for (const x of [-.42, .35, 1.12]) list.push([x, Y + .43, -4.62 - BACK, 0, 'sofa']); list.push([-1.55, Y + .4, -3.35 - BACK, 1.05], [2.35, Y + .4, -3.3 - BACK, -1.0]);
+  for (const x of [-.42, .35, 1.12]) list.push([x, Y + .43, -4.62 - BACK, 0, 'sofa']); list.push([-1.4, Y + .45, -3.72 - BACK, .95], [2.15, Y + .45, -3.72 - BACK, -.95]); for (const [x, z] of PAIRS.at) for (const [a, b, ry] of PAIRS.chairs) list.push([x + a, Y + .46, z + b, ry]);
   return list.map(([x, y, z, ry, kind = 'chair']) => ({ x, y, z, ry, kind, foot: y < -1 ? Y : 0 }));
 };
 export const SEATS = seats();

@@ -5,7 +5,7 @@ import { TUNES } from './tunes.js';
 // One music for the whole place, started from the CD player in the shop or the turntable in the bar, and heard from where it was started.
 // It plays the house tunes, or the visitor's own Plex music, which is the same library myStereo uses. Taken from the first Runaway Anchor.
 const HEARD = { shop: { shop: 1, street: .1, stairs: .32, bar: .06 }, bar: { bar: 1, stairs: .4, shop: 0, street: 0 } }; // how much of it reaches where you are. Nothing of the bar comes through the shelf: that would give it away
-export function music({ say }) {
+export function music({ say, hushVideo }) {
   const ui = panel(1500, 1020), el = new Audio(); el.preload = 'auto';
   const house = { title: 'House tunes', songs: true, load: async (s, n) => ({ items: TUNES.slice(s, s + n), total: TUNES.length }) };
   let picks = 0, tabs = [house], tab = 0, trail = [], list = null, asked = 0, soon = 0, queue = [], at = -1, converted = false, loud = .7, place = 'street', home = 'shop', note = '', missed = 0;
@@ -55,7 +55,7 @@ export function music({ say }) {
   function step(d) { if (!queue.length) return; at = (at + d + queue.length) % queue.length; start(); }
   const toggle = () => { if (el.paused) here(); if (!own()) { queue = TUNES.slice(); at = 0; missed = 0; start(); } else if (el.paused) { el.play().catch(() => {}); } else el.pause(); };
   const louder = (d) => { loud = Math.max(0, Math.min(1, Math.round((loud + d) * 10) / 10)); level(); draw(); }, level = () => { const v = loud * (HEARD[home][place] || 0); el.volume = v; el.muted = !v; };
-  el.addEventListener('ended', () => step(1)); el.addEventListener('play', draw); el.addEventListener('pause', draw); el.addEventListener('playing', () => { missed = 0; });
+  el.addEventListener('ended', () => step(1)); el.addEventListener('play', () => { if (place === 'bar') hushVideo?.(); draw(); }); el.addEventListener('pause', draw); el.addEventListener('playing', () => { missed = 0; });
   el.addEventListener('error', () => { const m = own(); if (!m || !el.getAttribute('src')) return; if (!m.house && !converted) { start(true, !el.crossOrigin); return; } if (!m.house && el.crossOrigin) { start(false, true); return; } note = m.house ? 'The house tunes can’t play in this window.' : `${m.title} won’t play here.`; draw(); if (!m.house && ++missed < 3 && queue.length > 1) setTimeout(() => step(1), 1200); });
 
   // ---- drawing
@@ -103,7 +103,7 @@ export function music({ say }) {
     drawPlayer(); ui.done();
   }
   pickTab(0); level();
-  return { el, ui, toggle, step, typed, deaf() { listening = false; }, move(to) { if (to === place) return; place = to; listening = false; level(); if (to === 'shop' || to === 'bar') wake(); }, playAlbum, playHouse,
+  return { el, ui, toggle, step, typed, deaf() { listening = false; }, quiet() { if (!el.paused) el.pause(); }, move(to) { if (to === place) return; place = to; listening = false; level(); if (to === 'shop' || to === 'bar') wake(); }, playAlbum, playHouse,
     cover: (px) => { const m = song(), t = m && cover(m); return t && hasArt(t) ? art(t, px, px) : null; },
     get song() { return song(); }, get playing() { return playing(); }, get time() { return time(); }, get number() { return at + 1; }, get list() { return list; }, get queue() { return queue; }, get home() { return home; }, get place() { return place; } };
 }

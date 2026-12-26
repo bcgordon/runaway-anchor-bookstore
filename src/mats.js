@@ -5,7 +5,7 @@ import * as paint from './paint.js';
 // draw: painted by paint.js instead. All of it runs in one small shader, with light worked out ahead of time, which is what a Quest 3 can keep up with.
 export const MATS = {
   brick: { tex: 'red_brick', size: 2, tint: [.6, .6, .6], bump: 1.1 }, brickOld: { tex: 'worn_brick_wall', size: 2.4, bump: 1.2, tint: [.8, .74, .68] }, brickDark: { tex: 'dark_brick_wall', size: 2, bump: 1 }, brickBar: { tex: 'red_brick', size: 2, tint: [.48, .47, .46], bump: 1.2 }, brickPale: { tex: 'red_brick', size: 2, tint: [1.25, 1.2, 1.1], bump: 1 },
-  pave: { tex: 'concrete_pavement', size: 2.6, rough: .78, tint: [.72, .72, .74] }, road: { tex: 'asphalt_02', size: 3, rough: .52, tint: [.55, .56, .6], bump: 1.1 }, stone: { tex: 'marble_01', size: 2.2, rough: 1 }, slate: { tex: 'slate_floor_02', size: 2, rough: .7 },
+  pave: { tex: 'concrete_pavement', size: 2.6, rough: .95, tint: [.72, .72, .74] }, road: { tex: 'asphalt_02', size: 3, rough: .9, tint: [.55, .56, .6], bump: 1.1 }, stone: { tex: 'marble_01', size: 2.2, rough: 1 }, slate: { tex: 'slate_floor_02', size: 2, rough: .7 },
   parquet: { tex: 'herringbone_parquet', size: 1.9, rough: .85, tint: [.62, .5, .42] }, planks: { tex: 'dark_wooden_planks', size: 2, rough: .62, tint: [.85, .8, .76] }, oldboards: { tex: 'old_wooden_floor_02', size: 2 },
   oak: { tex: 'oak_veneer_01', size: 1.2, rough: .8, tint: [.86, .78, .68], bump: .5 }, walnut: { tex: 'black_walnut_veneer_01', size: 1.2, rough: .62, bump: .5, tint: [.27, .19, .135] }, mahog: { tex: 'sapele_veneer', size: 1.2, rough: .4, bump: .35, tint: [.19, .17, .17] },
   green: { flat: [.018, .036, .03], rough: .38, bumpFrom: 'oak_veneer_01', bump: .35, size: 1.4 }, navy: { flat: [.018, .026, .044], rough: .4, bumpFrom: 'oak_veneer_01', bump: .35, size: 1.4 }, black: { flat: [.012, .012, .013], rough: .45 }, white: { flat: [.72, .7, .65], rough: .6 },
@@ -42,7 +42,7 @@ const frag = /* glsl */`
 #endif
 precision highp float; precision highp sampler2D;
 in vec3 vAt; centroid in vec3 vN; in vec2 vUv; centroid in vec2 vL; centroid in vec3 vTone; centroid in float vGlow; centroid in vec3 vLit, vAim; out vec4 colour;
-uniform sampler2D map, bumps, arm, sheet, aimed; uniform samplerCube env; uniform vec3 boxMin, boxMax, eye, flat3, tint, fog; uniform float rough, metal, bump, size, expose, room, raw, haze, wet, mono, metalMap;
+uniform sampler2D map, bumps, arm, sheet, aimed; uniform samplerCube env; uniform vec3 boxMin, boxMax, eye, flat3, tint, fog; uniform float rough, metal, bump, size, expose, room, raw, haze, mono, metalMap;
 vec3 light(vec3 v) { return exp2(v * ${RANGE.toFixed(1)} + ${LOW.toFixed(1)}) - ${(2 ** LOW).toFixed(6)}; }
 vec3 toWall(vec3 r) { vec3 d = max((boxMax - vAt) / r, (boxMin - vAt) / r); return vAt + r * max(0., min(d.x, min(d.y, d.z))) - eye; }
 vec3 film(vec3 c) { // the Hill fit of ACES, held back a little so that warm light keeps its colour
@@ -75,7 +75,6 @@ void main() {
 #endif
   { vec3 u = dFdx(vN), w = dFdy(vN); r = sqrt(sqrt(min(1., r * r * r * r + min(.6, .7 * (dot(u, u) + dot(w, w)))))); } // thin edges far away get softer reflections, so they don't sparkle
   r = clamp(r, .05, 1.);
-  if (wet > 0.) { float w = sin(vAt.x * .9 + sin(vAt.z * 1.7)) * sin(vAt.z * 1.3 + sin(vAt.x * .6) * 1.4) * .5 + .5; w = smoothstep(.2, .68, w * .7 + (1. - ao) * .8 + .1) * wet; r = mix(r, .1, w); base *= 1. - .5 * w; N = normalize(mix(N, G, w * .8)); }
   float nv = clamp(dot(N, V), .02, 1.); vec3 R = reflect(-V, N), F0 = mix(vec3(.04), base, m);
 #ifdef PANE
   { float f = .04 + .96 * pow(1. - nv, 5.); vec3 e = textureLod(env, toWall(R), .6).rgb; vec3 c = e * f * 1.6 * expose; colour = vec4(pow(film(c), vec3(1. / 2.2)) - pow(film(vec3(0.)), vec3(1. / 2.2)), f * .5 + .03); return; }
@@ -119,7 +118,7 @@ export const models = {}; // surfaces that came with a model: models.js
 export async function material(name, kind, zone, common) {
   const s = await surface(name), D = {}; if (kind === 'lm') D.MAPPED = 1; if (s.map) D.MAP = 1; if (s.arm) D.ARM = 1; if (s.bumps && s.bump) D.BUMPS = 1; if (s.kind === 'pane') D.PANE = 1; if (s.kind === 'flask') D.FLASK = 1; if (name === 'lit') D.LAMP = 1;
   const none = blank([255, 255, 255, 255]), v = (a) => new THREE.Vector3(...a), m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vert, fragmentShader: frag, defines: D, uniforms: {
-    map: { value: s.map || none }, bumps: { value: s.bumps || none }, arm: { value: s.arm || none }, flat3: { value: v(s.flat) }, tint: { value: v(s.tint) }, rough: { value: s.rough }, metal: { value: s.metal }, bump: { value: s.bump }, size: { value: s.ownUV ? 1 : s.size }, mono: { value: s.mono ? 1 : 0 }, metalMap: { value: s.metalMap || 0 }, wet: { value: ['road', 'pave'].includes(name) ? (name === 'road' ? 1 : .85) : 0 },
+    map: { value: s.map || none }, bumps: { value: s.bumps || none }, arm: { value: s.arm || none }, flat3: { value: v(s.flat) }, tint: { value: v(s.tint) }, rough: { value: s.rough }, metal: { value: s.metal }, bump: { value: s.bump }, size: { value: s.ownUV ? 1 : s.size }, mono: { value: s.mono ? 1 : 0 }, metalMap: { value: s.metalMap || 0 },
     ...common, ...zone } });
   if (s.kind === 'pane') { m.transparent = true; m.depthWrite = false; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.side = THREE.DoubleSide; } if (s.both) m.side = THREE.DoubleSide; if (s.cut) { m.defines.CUT = 1; } m.name = name; return m;
 }
