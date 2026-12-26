@@ -11,10 +11,10 @@ export const MATS = {
   green: { flat: [.018, .036, .03], rough: .38, bumpFrom: 'oak_veneer_01', bump: .35, size: 1.4 }, navy: { flat: [.018, .026, .044], rough: .4, bumpFrom: 'oak_veneer_01', bump: .35, size: 1.4 }, black: { flat: [.012, .012, .013], rough: .45 }, white: { flat: [.72, .7, .65], rough: .6 },
   plaster: { tex: 'white_plaster_02', size: 2.4, tint: [.17, .25, .2], bump: .6, rough: .9 }, plasterDark: { tex: 'white_plaster_02', size: 2.4, tint: [.16, .2, .2], bump: .8, rough: .9 },
   plasterStreet: { tex: 'white_plaster_02', size: 2.4, tint: [.82, .74, .6], bump: .7, rough: .95 }, stoneSill: { tex: 'white_plaster_02', size: 1.4, tint: [.62, .6, .56], bump: .8 }, mahogOut: { tex: 'sapele_veneer', size: 1.2, rough: .5, bump: .35, tint: [.16, .15, .15] }, bark: { tex: 'worn_brick_wall', size: .5, tint: [.16, .13, .11], bump: .6 },
-  leather: { tex: 'brown_leather', size: .8, rough: .8 }, oxblood: { tex: 'leather_red_02', size: .7, rough: .78, tint: [.62, .5, .5] }, velvet: { tex: 'velour_velvet', size: .6, mono: true, tint: [.18, .6, .58] }, linen: { tex: 'rough_linen', size: .5, mono: true, tint: [1.6, 1.42, 1.15] }, carpet: { tex: 'dirty_carpet', size: 1.2 }, tiles: { tex: 'long_white_tiles', size: 1.3, rough: .7, tint: [1, .97, .9] },
+  leather: { tex: 'brown_leather', size: .8, rough: .8 }, oxblood: { tex: 'leather_red_02', size: .7, rough: .78, tint: [.62, .5, .5] }, curtain: { tex: 'velour_velvet', size: .6, mono: true, tint: [.42, .045, .05], rough: 1.1, both: true }, firebrick: { tex: 'red_brick', size: 1.1, tint: [.3, .24, .21], bump: 1 }, slabDark: { tex: 'marble_01', size: 1.4, rough: .8, tint: [.09, .1, .095] }, velvet: { tex: 'velour_velvet', size: .6, mono: true, tint: [.18, .6, .58] }, linen: { tex: 'rough_linen', size: .5, mono: true, tint: [1.6, 1.42, 1.15] }, carpet: { tex: 'dirty_carpet', size: 1.2 }, tiles: { tex: 'long_white_tiles', size: 1.3, rough: .7, tint: [1, .97, .9] },
   brass: { flat: [.78, .55, .25], metal: 1, rough: .28 }, brassOld: { flat: [.5, .34, .15], metal: 1, rough: .42 }, steel: { flat: [.62, .62, .62], metal: 1, rough: .24 }, chrome: { flat: [.78, .78, .78], metal: 1, rough: .08 }, iron: { flat: [.05, .05, .052], metal: .3, rough: .5 }, copper: { flat: [.75, .38, .24], metal: 1, rough: .26 },
   plastic: { flat: [1, 1, 1], rough: .42 }, matt: { flat: [1, 1, 1], rough: .85 }, gloss: { flat: [1, 1, 1], rough: .12 }, china: { flat: [.8, .77, .72], rough: .16 }, paper: { flat: [.72, .66, .54], rough: .95 }, vinyl: { draw: 'vinyl', rough: .22, ownUV: true }, lit: { flat: [1, 1, 1], rough: 1 },
-  books: { draw: 'books', rough: .62, ownUV: true }, covers: { draw: 'covers', rough: .4, ownUV: true }, sleeves: { draw: 'sleeves', rough: .55, ownUV: true }, cds: { draw: 'cds', rough: .18, ownUV: true }, signs: { draw: 'signs', rough: .6, ownUV: true }, labels: { draw: 'labels', rough: .7, ownUV: true }, rug: { draw: 'rug', rough: .95, ownUV: true }, tin: { draw: 'tin', drawBump: 'tin', rough: .55, size: .61, bump: 1 }, facade: { draw: 'facade', rough: .8, ownUV: true }, pictures: { draw: 'pictures', rough: .5, ownUV: true },
+  books: { draw: 'books', rough: .62, ownUV: true }, covers: { draw: 'covers', rough: .4, ownUV: true }, sleeves: { draw: 'sleeves', rough: .55, ownUV: true }, cds: { draw: 'cds', rough: .18, ownUV: true }, signs: { draw: 'signs', rough: .6, ownUV: true }, labels: { draw: 'labels', rough: .7, ownUV: true }, rug: { draw: 'rug', rough: .95, ownUV: true }, tin: { draw: 'tin', drawBump: 'tin', tint: [.5, .44, .34], rough: .55, size: .61, bump: 1 }, facade: { draw: 'facade', rough: .8, ownUV: true }, pictures: { draw: 'pictures', rough: .5, ownUV: true }, portraits: { draw: 'portraits', rough: .42, ownUV: true },
   pane: { kind: 'pane' }, flask: { kind: 'flask', flat: [1, 1, 1], rough: .06 }, liquid: { kind: 'flask', flat: [1, 1, 1], rough: .3 },
 };
 export const RANGE = 15, LOW = -10; // light is kept as how many doublings it is above 2^LOW
@@ -26,7 +26,7 @@ in vec2 luv;
 #else
 in vec4 lit; in vec4 aim;
 #endif
-out vec3 vAt, vN; out vec2 vUv, vL; out vec3 vTone; out float vGlow; out vec3 vLit, vAim;
+out vec3 vAt; centroid out vec3 vN; out vec2 vUv; centroid out vec2 vL; centroid out vec3 vTone; centroid out float vGlow; centroid out vec3 vLit, vAim;
 void main() { vec4 p = modelMatrix * vec4(position, 1.); vAt = p.xyz; vN = mat3(modelMatrix) * normal; vUv = uv; vTone = tone.rgb; vGlow = tone.a;
 #ifdef MAPPED
   vL = luv;
@@ -41,7 +41,7 @@ const frag = /* glsl */`
 #define GLOWS 1.
 #endif
 precision highp float; precision highp sampler2D;
-in vec3 vAt, vN; in vec2 vUv, vL; in vec3 vTone; in float vGlow; in vec3 vLit, vAim; out vec4 colour;
+in vec3 vAt; centroid in vec3 vN; in vec2 vUv; centroid in vec2 vL; centroid in vec3 vTone; centroid in float vGlow; centroid in vec3 vLit, vAim; out vec4 colour;
 uniform sampler2D map, bumps, arm, sheet, aimed; uniform samplerCube env; uniform vec3 boxMin, boxMax, eye, flat3, tint, fog; uniform float rough, metal, bump, size, expose, room, raw, haze, wet, mono, metalMap;
 vec3 light(vec3 v) { return exp2(v * ${RANGE.toFixed(1)} + ${LOW.toFixed(1)}) - ${(2 ** LOW).toFixed(6)}; }
 vec3 toWall(vec3 r) { vec3 d = max((boxMax - vAt) / r, (boxMin - vAt) / r); return vAt + r * max(0., min(d.x, min(d.y, d.z))) - eye; }
@@ -75,7 +75,7 @@ void main() {
 #endif
   { vec3 u = dFdx(vN), w = dFdy(vN); r = sqrt(sqrt(min(1., r * r * r * r + min(.6, .7 * (dot(u, u) + dot(w, w)))))); } // thin edges far away get softer reflections, so they don't sparkle
   r = clamp(r, .05, 1.);
-  if (wet > 0.) { float w = sin(vAt.x * .9 + sin(vAt.z * 1.7)) * sin(vAt.z * 1.3 + sin(vAt.x * .6) * 1.4) * .5 + .5; w = smoothstep(.45, .8, w * .7 + (1. - ao) * .8 + .1) * wet; r = mix(r, .1, w); base *= 1. - .35 * w; N = normalize(mix(N, G, w * .8)); }
+  if (wet > 0.) { float w = sin(vAt.x * .9 + sin(vAt.z * 1.7)) * sin(vAt.z * 1.3 + sin(vAt.x * .6) * 1.4) * .5 + .5; w = smoothstep(.2, .68, w * .7 + (1. - ao) * .8 + .1) * wet; r = mix(r, .1, w); base *= 1. - .5 * w; N = normalize(mix(N, G, w * .8)); }
   float nv = clamp(dot(N, V), .02, 1.); vec3 R = reflect(-V, N), F0 = mix(vec3(.04), base, m);
 #ifdef PANE
   { float f = .04 + .96 * pow(1. - nv, 5.); vec3 e = textureLod(env, toWall(R), .6).rgb; vec3 c = e * f * 1.6 * expose; colour = vec4(pow(film(c), vec3(1. / 2.2)) - pow(film(vec3(0.)), vec3(1. / 2.2)), f * .5 + .03); return; }
@@ -119,7 +119,7 @@ export const models = {}; // surfaces that came with a model: models.js
 export async function material(name, kind, zone, common) {
   const s = await surface(name), D = {}; if (kind === 'lm') D.MAPPED = 1; if (s.map) D.MAP = 1; if (s.arm) D.ARM = 1; if (s.bumps && s.bump) D.BUMPS = 1; if (s.kind === 'pane') D.PANE = 1; if (s.kind === 'flask') D.FLASK = 1; if (name === 'lit') D.LAMP = 1;
   const none = blank([255, 255, 255, 255]), v = (a) => new THREE.Vector3(...a), m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vert, fragmentShader: frag, defines: D, uniforms: {
-    map: { value: s.map || none }, bumps: { value: s.bumps || none }, arm: { value: s.arm || none }, flat3: { value: v(s.flat) }, tint: { value: v(s.tint) }, rough: { value: s.rough }, metal: { value: s.metal }, bump: { value: s.bump }, size: { value: s.ownUV ? 1 : s.size }, mono: { value: s.mono ? 1 : 0 }, metalMap: { value: s.metalMap || 0 }, wet: { value: ['road', 'pave'].includes(name) ? (name === 'road' ? 1 : .55) : 0 },
+    map: { value: s.map || none }, bumps: { value: s.bumps || none }, arm: { value: s.arm || none }, flat3: { value: v(s.flat) }, tint: { value: v(s.tint) }, rough: { value: s.rough }, metal: { value: s.metal }, bump: { value: s.bump }, size: { value: s.ownUV ? 1 : s.size }, mono: { value: s.mono ? 1 : 0 }, metalMap: { value: s.metalMap || 0 }, wet: { value: ['road', 'pave'].includes(name) ? (name === 'road' ? 1 : .85) : 0 },
     ...common, ...zone } });
   if (s.kind === 'pane') { m.transparent = true; m.depthWrite = false; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.side = THREE.DoubleSide; } if (s.both) m.side = THREE.DoubleSide; if (s.cut) { m.defines.CUT = 1; } m.name = name; return m;
 }

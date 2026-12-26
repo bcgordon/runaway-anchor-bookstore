@@ -4,7 +4,8 @@ import * as t from '../things.js';
 import { sign } from '../paint.js';
 import { dice } from '../kit.js';
 import { rugged } from './shop.js';
-import { SHOP, DOOR, STAIRS, BAR } from '../plan.js';
+import * as plan from '../plan.js';
+const fore = (o) => ({ ...o, ...Object.fromEntries(['z', 'z0', 'z1'].filter((k) => k in o).map((k) => [k, +(o[k] + plan.BACK).toFixed(4)])) }), { DOOR } = plan, SHOP = fore(plan.SHOP), STAIRS = fore(plan.STAIRS), BAR = fore(plan.BAR); // see BACK in src/plan.js
 
 // Behind the shelf: a landing, the stairs, and the speakeasy, which lies under the shop.
 const bottomX = STAIRS.land + (STAIRS.n - 1) * STAIRS.tread;

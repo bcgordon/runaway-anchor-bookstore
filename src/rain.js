@@ -1,0 +1,22 @@
+import * as THREE from 'three';
+import { FRONT, PAVE } from './plan.js';
+
+// A wet Sunday: drops on the shop's windows, a few of them running, and thin rain out in the street. None of it comes near you, so nothing rushes past your eyes.
+const noise = 'float h(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }';
+export function rain() {
+  const time = { value: 8 }, group = new THREE.Group(), P = [], U = [], I = [];
+  const pane = (a, b, c, d, z) => { const n = P.length / 3; P.push(a, b, z, c, b, z, c, d, z, a, d, z); U.push(a, b, c, b, c, d, a, d); I.push(n, n + 1, n + 2, n, n + 2, n + 3); }, [w1, door, over, w2] = FRONT.holes; for (const w of [w1, w2]) pane(...w, .024); pane(...over, .004); pane(door[0] + .11, .46, door[2] - .11, door[3] - .11, .004);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
+  const glass = new THREE.Mesh(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { time }, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    vertexShader: 'out vec2 u; void main() { u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `precision highp float; in vec2 u; out vec4 o; uniform float time; ${noise}
+vec2 bead(vec2 p, float r) { float d = length(p) / r; return vec2(smoothstep(1., .75, d), clamp(p.y / r, -1., 1.)); } // how much of a drop is here, and how far up it
+void main() { float px = max(fwidth(u.x), fwidth(u.y)); vec2 k = vec2(0.);
+  for (int i = 0; i < 2; i++) { float s = i == 0 ? .017 : .034; vec2 q = u / s + float(i) * 7.3, c = floor(q), f = fract(q) - .5; float a = h(c + 3.), b = h(c + 11.); if (h(c) < (i == 0 ? .5 : .26)) { vec2 t = bead((f - (vec2(a, b) - .5) * .5) * vec2(1., .86), .1 + .16 * a * b + .05); if (t.x > k.x) k = t; } }
+  { float s = .085, c = floor(u.x / s), a = h(vec2(c, 5.)), b = h(vec2(c, 9.)); if (a < .55) { float len = 2.6, t = time * (.035 + .05 * b) + a * 9., n = floor(t), y = 3. - (fract(t) + .04 * sin(fract(t) * 40.)) * len, x = (c + .5 + (h(vec2(c, n)) - .5) * .5) * s + sin(u.y * 9. + a * 30.) * .0035; vec2 r = bead((u - vec2(x, y)) * vec2(1., .72), .0055); if (r.x > k.x) k = r; float up = u.y - y; if (up > 0. && up < .7) { float w = .0021 * (1. - up / .7); k = max(k, vec2(smoothstep(w, w * .4, abs(u.x - x)) * .35 * (1. - up / .7), 0.)); } } }
+  float far = smoothstep(.0022, .0075, px); float lit = .1 + .42 * smoothstep(.15, -.85, k.y), a = k.x * mix(.5, .0, far); vec3 c = vec3(.78, .86, .92) * lit; o = vec4(c * k.x * (1. - far) + vec3(.016, .019, .021) * (.5 + far), a + .02); }` })); glass.renderOrder = 6; group.add(glass);
+  // the rain itself: streaks far enough off to look at rather than stand in
+  const N = 850, at = new Float32Array(N * 4); for (let i = 0; i < N; i++) at.set([Math.random() * 30 - 15, Math.random(), .9 + Math.random() * 12, Math.random()], i * 4); const q = new THREE.InstancedBufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); q.setIndex([0, 1, 2, 0, 2, 3]); q.setAttribute('at', new THREE.InstancedBufferAttribute(at, 4)); q.instanceCount = N;
+  const fall = new THREE.Mesh(q, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { time }, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    vertexShader: `in vec4 at; uniform float time; out float k; void main() { float y = ${PAVE.toFixed(2)} + 7. * (1. - fract(at.y + time * (.85 + .25 * at.w))); vec3 b = vec3(at.x, y, at.z), v = b - cameraPosition; float d = length(v.xz); vec2 s = normalize(vec2(v.z, -v.x) + 1e-4); k = smoothstep(2.6, 5., d) * smoothstep(${PAVE.toFixed(2)}, .1, y) * .1; float w = max(.0016, d * .00055); b.xz += s * position.x * w; b.y += position.y * (.22 + .16 * at.w); b.x += position.y * .012; gl_Position = projectionMatrix * viewMatrix * vec4(b, 1.); }`, fragmentShader: 'precision highp float; in float k; out vec4 o; void main() { o = vec4(vec3(.74, .8, .86) * k, k * .6); }' })); fall.frustumCulled = false; fall.renderOrder = 4; group.add(fall);
+  return { group, fall, tick(dt) { time.value = (time.value + dt) % 3600; } };
+}

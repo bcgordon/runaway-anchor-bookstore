@@ -1,18 +1,20 @@
 import * as THREE from 'three';
-import { SHOP, DOOR, BOOK, STAIRS, BAR, PAVE } from './plan.js';
+import { SHOP, DOOR, BOOK, STAIRS, BAR, PAVE, BACK } from './plan.js';
 
 // What the place knows about itself: where there is room to stand, what is in the way, where the seats are, which parts can be seen, and the door that is a bookcase.
+const BEHIND = SHOP.z - .12, MID = (STAIRS.z0 + STAIRS.z1) / 2; // behind the back wall; the middle of the stairs
 const V = (...a) => new THREE.Vector3(...a);
 // ry: which way somebody sitting there faces, turned from +z. y: the top of the seat
 const seats = () => {
-  const Z = BAR.z0, Y = BAR.y, list = [[.15, .45, -8.35, .75], [1.75, .45, -8.35, -.6], [-3.07, .46, -1.38, Math.PI / 2 + .1], [-1.65, .46, -1.72, -Math.PI / 2 + .35]];
-  for (let i = 0; i < 6; i++) list.push([-1.62, Y + .74, -8.75 + .55 + i * .82, -Math.PI / 2, 'stool']);
+  const Z = BAR.z0, Y = BAR.y, list = [[.15, .45, -11.55, .75], [1.75, .45, -11.55, -.6], [2.3, .45, -6.15, 2.68], [2.3, .45, -8.65, .46], [-2.72, .46, -4.0, Math.PI / 2], [-1.28, .46, -4.0, -Math.PI / 2], [.1, .46, -5.02, 0], [.1, .46, -3.58, Math.PI], [-3.07, .46, -1.38, Math.PI / 2 + .1], [-1.65, .46, -1.72, -Math.PI / 2 + .35]];
+  for (const z of [-8.1, -7.4, -6.7]) list.push([.56, .43, z, Math.PI / 2, 'sofa']);
+  for (let i = 0; i < 6; i++) list.push([-1.62, Y + .74, Z + 1.35 + .55 + i * .82, -Math.PI / 2, 'stool']);
   for (let i = 0; i < 3; i++) for (const [s, ry] of [[-1, 0], [1, Math.PI]]) list.push([BAR.x - .95, Y + .47, Z + 1.55 + i * 1.78 + s * .74, ry, 'booth']);
-  for (const x of [-.42, .35, 1.12]) list.push([x, Y + .43, -4.62, 0, 'sofa']); list.push([-1.55, Y + .4, -3.35, 1.05], [2.35, Y + .4, -3.3, -1.0]);
+  for (const x of [-.42, .35, 1.12]) list.push([x, Y + .43, -4.62 - BACK, 0, 'sofa']); list.push([-1.55, Y + .4, -3.35 - BACK, 1.05], [2.35, Y + .4, -3.3 - BACK, -1.0]);
   return list.map(([x, y, z, ry, kind = 'chair']) => ({ x, y, z, ry, kind, foot: y < -1 ? Y : 0 }));
 };
 export const SEATS = seats();
-export const level = (y, z) => (z < -10.12 ? 'stairs' : y < -1.4 ? 'bar' : z < 0 ? 'shop' : 'street');
+export const level = (y, z) => (z < BEHIND ? 'stairs' : y < -1.4 ? 'bar' : z < 0 ? 'shop' : 'street');
 
 export function placed({ group, solid, free }) {
   const s = { open: 0, moving: false, found: false }, parts = Object.fromEntries(solid.map((q) => [q.zone, q]));
@@ -21,10 +23,10 @@ export function placed({ group, solid, free }) {
   const at = Object.fromEntries(Object.entries(free).map(([n, f]) => [n, find(f)])), step = (x) => -Math.max(0, Math.min(STAIRS.n, Math.floor((x - STAIRS.land) / STAIRS.tread) + 1)) * STAIRS.rise;
   // the nearest place to a point where somebody could stand: [x, floor, z], or null
   function stand(x, y, z) {
-    if (z < -10.12 && !(y < -2.9 && z > -10.1)) { const X = Math.max(-3.15, Math.min(3.1, x)); return [X, step(X), -10.95]; }
+    if (z < BEHIND && !(y < -2.9 && z > BAR.z0)) { const X = Math.max(-3.15, Math.min(3.1, x)); return [X, step(X), MID]; }
     const down = y < -1, p = (down ? at.bar : z < 0 ? (s.open ? at.ajar : at.shut) : at.out)(x, z); return p && [p[0], down ? BAR.y : p[1] > 3.35 && p[1] < 10.25 ? PAVE : 0, p[1]];
   }
-  const floorAt = (x, y, z) => (z < -10.12 ? step(x) : y < -1.4 ? BAR.y : z > 3.35 && z < 10.25 ? PAVE : 0);
+  const floorAt = (x, y, z) => (z < BEHIND ? step(x) : y < -1.4 ? BAR.y : z > 3.35 && z < 10.25 ? PAVE : 0);
   // ---- the first solid thing along a line, in cubes of 5 cm
   const walls = () => ['street', 'shop', s.open ? 'doorOpen' : 'doorShut', 'stairs', 'bar'];
   function march(o, d, far = 30) {
@@ -41,12 +43,12 @@ export function placed({ group, solid, free }) {
   function resolve(h, o, d) { // h: what it met
     const from = level(o.y, o.z), p = h.p.clone(), upstairs = o.y > -.6; let floor = floorAt(p.x, p.y, p.z);
     if (h.zone === 'doorOpen' && from === 'shop' && s.open === 1) return { kind: 'leaf', p };
-    if (s.open === 1 && from === 'shop' && p.z < -9.62 && p.x > DOOR.x0 - .02 && p.x < DOOR.x1 + .04 && p.y < DOOR.h) { const to = stand(-2.75, 0, -10.95); return { kind: 'floor', to, p: V(...to), way: true }; }
-    if (!s.open && (from === 'shop' || from === 'street') && p.z < -10.02) return null;
+    if (s.open === 1 && from === 'shop' && p.z < SHOP.z + .38 && p.x > DOOR.x0 - .02 && p.x < DOOR.x1 + .04 && p.y < DOOR.h) { const to = stand(-2.75, 0, MID); return { kind: 'floor', to, p: V(...to), way: true }; }
+    if (!s.open && (from === 'shop' || from === 'street') && p.z < SHOP.z - .02) return null;
     if (Math.abs(p.z) < .22 && Math.abs(p.x) < .56 && p.y < 2.25 && upstairs && (from === 'shop' || from === 'street')) { const to = stand(0, 0, from === 'shop' ? 1.2 : -.9); return { kind: 'floor', to, p: V(...to), way: true }; } // the glass door: you go through it
     let best = null, near = .5; for (const q of SEATS) { if ((q.foot < -1) !== (p.y < -1)) continue; const e = Math.hypot(q.x - p.x, q.z - p.z); if (e < near && p.y > q.foot + .2 && p.y < q.y + .75) { near = e; best = q; } } if (best) return { kind: 'seat', seat: best, p: V(best.x, best.y + .02, best.z) };
     const flat = p.y - floor < .11 && d.y < 0; if (flat) { const t = (floor - o.y) / d.y; if (t < h.t + .6) p.copy(o).addScaledVector(d, t); } else p.addScaledVector(V(d.x, 0, d.z).normalize(), -.45);
-    const to = stand(p.x, p.y < -1 || (!upstairs && p.z > -10.1) ? -3 : 0, p.z); if (!to) return null; return { kind: flat && Math.hypot(to[0] - p.x, to[2] - p.z) < .5 ? 'floor' : 'near', to, p: V(...to) };
+    const to = stand(p.x, p.y < -1 || (!upstairs && p.z > BAR.z0) ? -3 : 0, p.z); if (!to) return null; return { kind: flat && Math.hypot(to[0] - p.x, to[2] - p.z) < .5 ? 'floor' : 'near', to, p: V(...to) };
   }
   const q = V(), book = V(); // the book answers to anything close beside it, a little more so from further off
   function atBook(o, d, slack = 1) { if (s.open || s.moving || level(o.y, o.z) !== 'shop') return false; let near = 1e9; for (const y of [BOOK.y[0] + .03, (BOOK.y[0] + BOOK.y[1]) / 2, BOOK.y[1] - .03]) { book.set(BOOK.x, y, BOOK.z); const t = q.copy(book).sub(o).dot(d); if (t < 0 || t > 6) continue; near = Math.min(near, q.copy(o).addScaledVector(d, t).distanceTo(book) - (.045 + .012 * t) * slack); } if (near > 0) return false; const h = march(o, d, 7); return !h || h.zone === 'doorShut' || h.t > book.distanceTo(o) - .35; }
@@ -58,8 +60,11 @@ export function placed({ group, solid, free }) {
   const inSweep = (x, z) => Math.hypot(x - hinge.x, z - hinge.z) < 1.35 && z > SHOP.z; // where it would brush past you
 
   // ---- which parts are worth drawing from here: a room you can only see through a doorway or a window counts only while that is in view
-  const PANES = [-3.4, -2.6, -1.8, -1.1, -.4, .4, 1.1, 1.8, 2.6, 3.4].flatMap((x) => [V(x, .7, 0), V(x, 2.6, 0)]), across = (p, z) => eye.x + (p.x - eye.x) * (z - eye.z) / (p.z - eye.z), glimpse = () => PANES.some((p) => { const a = across(p, -10.35), b = across(p, -9.7); return Math.min(a, b) > DOOR.x0 - .15 && Math.max(a, b) < DOOR.x1 + .15 && frustum.containsPoint(p); }); // the street, from the stairs: through the shelf's doorway and then the front windows
-  const box = (a, b) => new THREE.Box3(V(...a), V(...b)), gap = box([DOOR.x0 - .3, -.1, -10.4], [DOOR.x1 + .3, DOOR.h + .1, -9.5]), front = box([-3.7, 0, -.3], [3.7, 2.8, .3]), arch = box([BAR.door[0] - .3, BAR.y, -10.5], [BAR.door[1] + .3, BAR.y + 2.3, -10]), frustum = new THREE.Frustum(), P = new THREE.Matrix4(), eye = V();
+  const PANES = [-3.4, -2.6, -1.8, -1.1, -.4, .4, 1.1, 1.8, 2.6, 3.4].flatMap((x) => [V(x, .7, 0), V(x, 2.6, 0)]), across = (p, z) => eye.x + (p.x - eye.x) * (z - eye.z) / (p.z - eye.z), glimpse = () => PANES.some((p) => { const a = across(p, STAIRS.z1), b = across(p, SHOP.z + .3); return Math.min(a, b) > DOOR.x0 - .15 && Math.max(a, b) < DOOR.x1 + .15 && frustum.containsPoint(p); }); // the street, from the stairs: through the shelf's doorway and then the front windows
+  const box = (a, b) => new THREE.Box3(V(...a), V(...b)), gap = box([DOOR.x0 - .3, -.1, SHOP.z - .4], [DOOR.x1 + .3, DOOR.h + .1, SHOP.z + .5]), front = box([-3.7, 0, -.3], [3.7, 2.8, .3]), arch = box([BAR.door[0] - .3, BAR.y, BAR.z0 - .4], [BAR.door[1] + .3, BAR.y + 2.3, BAR.z0 + .1]), frustum = new THREE.Frustum(), P = new THREE.Matrix4(), eye = V();
+  // What lies beyond an opening is only worth drawing if it can be seen through it: [left, bottom, right, top, z] of the opening, a hand's width bigger all round
+  const GAP = [DOOR.x0 - .12, -.12, DOOR.x1 + .12, DOOR.h + .12, SHOP.z], GLASS = [-3.67, -.12, 3.67, 2.84, 0], BEYOND = { stairs: { shop: GAP, doorOpen: GAP, street: GAP }, shop: { street: GLASS, stairs: GAP }, street: { shop: GLASS, doorShut: GLASS, doorOpen: GLASS, stairs: GLASS } }, bx = new THREE.Box3();
+  const through = (m, [x0, y0, x1, y1, z]) => { const d = Math.abs(z - eye.z), side = Math.sign(z - eye.z); if (d < .35) return true; const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); const { min, max } = bx.copy(g.boundingBox), a = Math.max(d, side * ((side > 0 ? min.z : max.z) - eye.z)), b = Math.max(d, side * ((side > 0 ? max.z : min.z) - eye.z)), out = (far, edge) => far * d - edge * a < 0 && far * d - edge * b < 0; return !(out(max.x - eye.x, x0 - eye.x) || out(eye.x - min.x, eye.x - x1) || out(max.y - eye.y, y0 - eye.y) || out(eye.y - min.y, eye.y - y1)); };
   function see(cam, wide1 = 1) { // wide1: how much wider than the picture to look, in a headset, where the head has moved on by the time it is drawn
     eye.setFromMatrixPosition(cam.matrixWorld); P.copy(cam.projectionMatrix); if (wide1 !== 1) { P.elements[0] /= wide1; P.elements[5] /= wide1; } frustum.setFromProjectionMatrix(P.multiply(cam.matrixWorldInverse)); const sees = (b, near = 1.2) => b.distanceToPoint(eye) < near || frustum.intersectsBox(b), on = new Set(), w = level(eye.y, eye.z);
     if (w === 'street') { on.add('street'); if (sees(front)) { on.add('shop').add('door'); if (s.open && sees(gap)) on.add('stairs'); } }
@@ -67,7 +72,8 @@ export function placed({ group, solid, free }) {
     if (w === 'stairs') { on.add('stairs'); if (sees(arch) && BAR.door[0] - eye.x < 4.2 * (STAIRS.z1 - eye.z) + .15) on.add('bar'); // from higher up you only see the side of the doorway, not through it
       if (eye.y > -.6 && sees(gap, .8)) { on.add('door').add('shop'); if (eye.y > .3 && glimpse()) on.add('street'); } }
     if (w === 'bar') { on.add('bar'); if (sees(arch)) on.add('stairs'); }
-    for (const m of group.children) { const z = m.userData.zone; m.visible = z === 'doorShut' ? on.has('door') && (s.moving ? early : !s.open) : z === 'doorOpen' ? on.has('door') && (s.moving ? !early : !!s.open) : on.has(z); }
+    for (const m of group.children) { const z = m.userData.zone; m.visible = z === 'doorShut' ? on.has('door') && (s.moving ? early : !s.open) : z === 'doorOpen' ? on.has('door') && (s.moving ? !early : !!s.open) : on.has(z); if (!m.visible || z === undefined || m.name === 'sky') continue; const hole = BEYOND[w]?.[z], deep = w === 'street' && z === 'stairs'; if (deep && !m.name.endsWith('lm')) { m.visible = false; continue; } // from the street, the shelf's doorway is a brick wall far away and nothing more
+      if (m.children.length) for (const c of m.children) c.visible = !hole || (through(c, hole) && (!deep || through(c, GAP))); else { const ball = m.geometry.boundingSphere; if (ball && ball.radius < .008 * ball.center.distanceTo(eye)) m.visible = false; else if (hole) m.visible = through(m, hole) && (!deep || through(m, GAP)); } } // a whole kind of thing that is smaller than a fingernail at arm's length can go
     return on;
   }
   swing(0);

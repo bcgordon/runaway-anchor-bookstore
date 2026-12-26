@@ -4,18 +4,20 @@ import { level } from './place.js';
 import { music as makeMusic } from './music.js';
 import { players } from './players.js';
 import { hands as makeHands } from './hands.js';
+import { fire as makeFire } from './fire.js';
+import { rain as makeRain } from './rain.js';
 import { speedometer } from './speed.js';
 import { door as doorSound, press, shopBell, ambience, wakeSound } from './sounds.js';
 
 // Somebody visiting: on a page, with a finger or a mouse, or in a headset. Wherever you point, you are there after a blink, so nothing ever slides past you. The way down stays a secret until somebody finds it.
 const EYE = 1.62, SEATED = .77, REACH = Math.PI / 2 - .12, SWING = 2800, V = (...a) => new THREE.Vector3(...a); // EYE, SEATED: how high your eyes are, standing, and over the top of a seat
-const UP = { Street: [[-4.2, 7.9], [.6, 2.0, 0]], Window: [[.9, 3.0], [-.6, 1.55, -3]], Shop: [[.1, -.75], [-.4, 1.4, -8]], Coffee: [[-.35, -5.6], [2.8, 1.3, -2.4]], CDs: [[2.95, -7.2], [3.9, 1.05, -7.3]], Reading: [[-.35, -5.2], [1.1, .8, -9.2]], Shelves: [[-1.35, -7.7], [-3.1, 1.35, -9.9]] };
-const DOWN = { Stairs: [[-2.75, -10.95], [1.6, -2.3, -10.95]], Bar: [[-.1, -5.0], [-3.4, -2.1, -6.9]], Booth: [[.6, -6.1], [4, -2.4, -7.7]], Vinyl: [[.18, -2.45], [.18, -2.4, -1.4]] };
-const FACE = { land: [1.6, -2.3, -10.95], up: [-2.3, .9, -10.95], bar: [-1.6, -2.4, -4.5], shop: [-.4, 1.3, -4.5] }; // through a doorway you come out facing the way on
+const UP = { Street: [[-4.2, 7.9], [.6, 2.0, 0]], Window: [[.9, 3.0], [-.6, 1.55, -3]], Shop: [[-.5, -.75], [-.6, 1.4, -8]], Coffee: [[-.9, -5.4], [2.8, 1.2, -2.4]], Fire: [[-.35, -5.6], [3.2, .85, -7.7]], CDs: [[2.95, -10.4], [3.9, 1.05, -10.5]], Reading: [[-.35, -8.6], [1.1, .8, -12.4]], Shelves: [[-1.35, -10.9], [-3.1, 1.35, -13.1]] };
+const DOWN = { Stairs: [[-2.75, -14.15], [1.6, -2.3, -14.15]], Bar: [[-.1, -8.2], [-3.4, -2.1, -10.1]], Booth: [[.6, -9.3], [4, -2.4, -10.9]], Vinyl: [[.18, -5.65], [.18, -2.4, -4.6]] };
+const FACE = { land: [1.6, -2.3, -14.15], up: [-2.3, .9, -14.15], bar: [-1.6, -2.4, -7.7], shop: [-.4, 1.3, -7.7] }; // through a doorway you come out facing the way on
 
 export function visit({ renderer, scene, group, common }, here, ui) {
-  const canvas = renderer.domElement, cam = new THREE.PerspectiveCamera(66, 1, .04, 220), rig = new THREE.Group(), still = matchMedia('(prefers-reduced-motion: reduce)'), xr = () => renderer.xr.isPresenting; rig.add(cam); scene.add(rig); common.expose.value = 1.45;
-  if (innerWidth < innerHeight) UP.Shelves = [[-2.45, -8.5], [-2.78, 1.3, -9.7]];
+  const canvas = renderer.domElement, cam = new THREE.PerspectiveCamera(66, 1, .04, 220), rig = new THREE.Group(), still = matchMedia('(prefers-reduced-motion: reduce)'), xr = () => renderer.xr.isPresenting; rig.add(cam); scene.add(rig); common.expose.value = 1.45; const hearth = makeFire(), wet = makeRain(); scene.add(hearth.group, wet.group); let flick = 0;
+  if (innerWidth < innerHeight) UP.Shelves = [[-2.45, -11.7], [-2.78, 1.3, -12.9]];
   let now = 'Street', yaw = 0, pitch = 0, fov = 66, dirty = true, busy = false, seat = null, where = 'street', last = 0, fresh = false, on = new Set(); const at = V(), head = V(), dir = V(), ray = new THREE.Raycaster(), jobs = new Set(), st = here.state;
   const wait = (t) => new Promise((ok) => setTimeout(ok, t)), ease = (t) => t * t * (3 - 2 * t), over = (ms, f) => new Promise((ok) => { jobs.add({ t: 0, ms: still.matches ? Math.min(ms, 60) : ms, f, ok }); });
   const music = makeMusic({ say: (m) => ui.say(m) }), deck = players(scene, group, music), speed = speedometer({ renderer, camera: cam, where: () => where, session: () => renderer.xr.getSession() });
@@ -35,7 +37,7 @@ export function visit({ renderer, scene, group, common }, here, ui) {
   function go(to, look, name) { if (!to || busy) return; eyes(); const a = level(head.y, head.z), b = level(to[1] + EYE, to[2]); if (!look && a !== b) look = b === 'stairs' ? (to[1] > -1 ? FACE.land : FACE.up) : b === 'bar' ? FACE.bar : a === 'stairs' ? FACE.shop : null; return blink(() => { seat = null; put(to, { look }); }, name); }
   // ---- the shelf
   let shut = null; async function pull() {
-    if (st.moving || busy) return; const to = st.open ? 0 : 1; eyes(); st.moving = true; press(.3); if (here.inSweep(head.x, head.z) && head.y > 0 && level(head.y, head.z) === 'shop') { const was = st.open; st.open = 1; const spot = here.stand(-1.55, 0, -8.1); st.open = was; await blink(() => { seat = null; put(spot, { look: [-2.75, 1.3, -9.9] }); }); await wait(200); }
+    if (st.moving || busy) return; const to = st.open ? 0 : 1; eyes(); st.moving = true; press(.3); if (here.inSweep(head.x, head.z) && head.y > 0 && level(head.y, head.z) === 'shop') { const was = st.open; st.open = 1; const spot = here.stand(-1.45, 0, -11.35); st.open = was; await blink(() => { seat = null; put(spot, { look: [-2.75, 1.3, -13.1] }); }); await wait(200); }
     const from = to ? 0 : 1; st.open = .5; doorSound(to ? 'open' : 'shut', .45, SWING / 1000); await over(SWING, (t) => { here.swing(from + (to - from) * ease(t)); dirty = true; }); here.set(to); dirty = true; if (to && !st.found) { st.found = true; chips(); ui.say('You found it.'); }
   }
   void shut;
@@ -61,7 +63,7 @@ export function visit({ renderer, scene, group, common }, here, ui) {
   const up = (e) => { if (!held.delete(e.pointerId)) return; gap = 0; if (gone < 6 && e.type === 'pointerup' && !held.size) act(pointed(e)); }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('pointerleave', () => { show([]); dirty = true; });
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); fov = Math.max(30, Math.min(80, fov + e.deltaY * .03)); dirty = true; }, { passive: false });
   addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey || e.altKey || xr()) return; if (music.typed(e.key)) { e.preventDefault(); dirty = true; return; } const K = e.key.toLowerCase(), t = { arrowleft: 1, q: 1, arrowright: -1, e: -1 }[K]; if (K === 'p') { speed.toggle(); dirty = true; } if (t) { yaw += t * Math.PI / 8; dirty = true; e.preventDefault(); return; } const w = { arrowup: 0, w: 0, arrowdown: Math.PI, s: Math.PI, a: Math.PI / 2, d: -Math.PI / 2 }[K]; if (w === undefined) return; e.preventDefault(); wakeSound(); stepTo(yaw + w); });
-  function stepTo(a) { const dx = -Math.sin(a), dz = -Math.cos(a); if (where === 'stairs') { if (dz > .75 && at.x < -2.2) return go(here.stand(-2.6, 0, -9.0)); if (at.x > 2.2 && (dz > .5 || dx > 0)) return go(here.stand(2.8, -3, -9.5)); if (Math.abs(dx) > .3) go(here.stand(at.x + Math.sign(dx) * .78, 0, -10.95)); return; } const f = find(V(at.x, here.floorAt(at.x, at.y, at.z) + EYE, at.z), V(dx, -EYE, dz).normalize()); if (f && (f.kind === 'floor' || (f.kind === 'near' && f.t < 3))) go(f.to); }
+  function stepTo(a) { const dx = -Math.sin(a), dz = -Math.cos(a); if (where === 'stairs') { if (dz > .75 && at.x < -2.2) return go(here.stand(-2.6, 0, -12.2)); if (at.x > 2.2 && (dz > .5 || dx > 0)) return go(here.stand(2.8, -3, -12.7)); if (Math.abs(dx) > .3) go(here.stand(at.x + Math.sign(dx) * .78, 0, -14.15)); return; } const f = find(V(at.x, here.floorAt(at.x, at.y, at.z) + EYE, at.z), V(dx, -EYE, dz).normalize()); if (f && (f.kind === 'floor' || (f.kind === 'near' && f.t < 3))) go(f.to); }
 
   // ---- in a headset. Either thumbstick: left and right turn you, 12 o'clock aims a jump and letting go makes it. Or point and pull the trigger, or pinch
   const mine = makeHands(), mats = { line: new THREE.MeshBasicMaterial({ color: 0xf0d9a8, transparent: true, opacity: .55 }), dot: new THREE.MeshBasicMaterial({ color: 0xf0d9a8 }) }, dots = new THREE.InstancedMesh(new THREE.SphereGeometry(.0085, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .85 }), 40), GOLD = new THREE.Color(0xf0d9a8), NO = new THREE.Color(0xc8563f), M = new THREE.Matrix4(); dots.frustumCulled = false; dots.visible = false; scene.add(dots);
@@ -76,7 +78,7 @@ export function visit({ renderer, scene, group, common }, here, ui) {
     h.found = null; h.dot.visible = h.line.visible = false; if (!h.src || !h.c.visible || h.arc || busy || t - h.rest > 4000) return; h.c.updateWorldMatrix(true, false); const o = h.c.getWorldPosition(V()), d = V(0, 0, -1).transformDirection(h.c.matrixWorld), f = h.found = find(o, d), far = f?.t ?? 3; h.line.visible = true; h.line.scale.z = Math.min(far, 5); if (f) { h.dot.visible = true; h.dot.position.copy(o).addScaledVector(d, far - .004); }
   }
   function toss(h) { // the way a ball would go if you tossed it from your hand, until it meets something
-    const p = h.c.getWorldPosition(V()), v = V(0, 0, -6.6).applyQuaternion(h.c.getWorldQuaternion(new THREE.Quaternion())), path = [], dt = .035, a = V(), d = V(); let to = null; for (let i = 0; i < 40; i++) { path.push(p.clone()); v.y -= 9.8 * dt; a.copy(p); const far = d.copy(v).multiplyScalar(dt).length(); d.normalize(); const m = here.march(a, d, far + .03); if (m && m.t < far + .03) { const f = here.resolve(m, a, d); if (f && ['floor', 'near', 'seat'].includes(f.kind) && f.p.distanceTo(m.p) < 1.1) to = f; break; } p.addScaledVector(v, dt); if (st.open === 1 && where === 'shop' && p.z < -10.05) { to = here.resolve({ zone: 'stairs', p: p.clone(), t: 0 }, V(p.x, 1.5, -9), d); break; } } return { path, to };
+    const p = h.c.getWorldPosition(V()), v = V(0, 0, -6.6).applyQuaternion(h.c.getWorldQuaternion(new THREE.Quaternion())), path = [], dt = .035, a = V(), d = V(); let to = null; for (let i = 0; i < 40; i++) { path.push(p.clone()); v.y -= 9.8 * dt; a.copy(p); const far = d.copy(v).multiplyScalar(dt).length(); d.normalize(); const m = here.march(a, d, far + .03); if (m && m.t < far + .03) { const f = here.resolve(m, a, d); if (f && ['floor', 'near', 'seat'].includes(f.kind) && f.p.distanceTo(m.p) < 1.1) to = f; break; } p.addScaledVector(v, dt); if (st.open === 1 && where === 'shop' && p.z < SHOP.z - .05) { to = here.resolve({ zone: 'stairs', p: p.clone(), t: 0 }, V(p.x, 1.5, SHOP.z + 1), d); break; } } return { path, to };
   }
   let clicked = false; function sticks() {
     { const both = pads.every((h) => h.src?.gamepad?.buttons[3]?.pressed); if (both && !clicked) speed.toggle(); clicked = both; } // both thumbsticks pressed in: how the headset is keeping up
@@ -97,12 +99,12 @@ export function visit({ renderer, scene, group, common }, here, ui) {
 
   // ---- every frame. On a page it only draws when something has changed
   let ticked = 0; function frame(t) {
-    const t0 = performance.now(), dt = Math.max(0, Math.min(.05, (t - last) / 1000)); last = t; for (const j of [...jobs]) { j.t = Math.min(1, j.t + dt * 1000 / j.ms); j.f(j.t); if (j.t === 1) { jobs.delete(j); j.ok(); } } if (t - ticked > 200) { ticked = t; ambience(where); } if (music.playing || deck.spin > .01) dirty = true; if (deck.shop && music.ui.map.version !== frame.seen) { frame.seen = music.ui.map.version; dirty = true; }
+    const t0 = performance.now(), dt = Math.max(0, Math.min(.05, (t - last) / 1000)); last = t; for (const j of [...jobs]) { j.t = Math.min(1, j.t + dt * 1000 / j.ms); j.f(j.t); if (j.t === 1) { jobs.delete(j); j.ok(); } } if (t - ticked > 200) { ticked = t; ambience(where, where === 'shop' ? hearth.how(at) : 0); } hearth.group.visible = wet.group.visible = where === 'shop' || where === 'street'; wet.fall.visible = !still.matches; if (hearth.group.visible && !still.matches) { hearth.tick(dt); wet.tick(dt); if (t - flick > 40) { flick = t; dirty = true; } } if (music.playing || deck.spin > .01) dirty = true; if (deck.shop && music.ui.map.version !== frame.seen) { frame.seen = music.ui.map.version; dirty = true; }
     if (xr()) {
       if (fresh && cam.position.y > .3) { fresh = false; if (seat) sit(seat); else { const f = yaw; put([at.x, here.floorAt(at.x, at.y, at.z), at.z], { face: f }); } } sticks(); settle(dt); for (const h of pads) { point(h); mine.pose(h, h.pinch || !!h.src?.gamepad?.buttons.some((b, i) => i < 2 && b.pressed), true); } show(pads.map((h) => h.found)); const to = pads.find((h) => h.arc)?.arc.to; if (to) { ring.visible = true; ring.position.copy(to.p).y += .018; } arrived(); mine.tick(dt, where); const x = renderer.xr.getCamera(); on = here.see(x.cameras.length ? x : cam, 1.25);
     } else { if (!dirty) return; dirty = false; cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? Math.min(88, fov * 1.22) : fov; cam.updateProjectionMatrix(); cam.position.copy(at); cam.rotation.set(pitch, yaw, 0, 'YXZ'); cam.updateMatrixWorld(true); on = here.see(cam); }
     deck.tick(dt, on); renderer.render(scene, cam); speed.tick(performance.now() - t0); if (speed.on && !xr()) dirty = true;
   }
-  renderer.setAnimationLoop(frame); void SHOP;
+  renderer.setAnimationLoop(frame);
   return { goTo, go, act, find, pull, sit, put, music, deck, speed, pads, cam, rig, at, enter, stepTo, state: () => ({ at: eyes(V()).toArray(), open: st.open, moving: st.moving, found: st.found, yaw: xr() ? headYaw() : yaw, pitch, where, busy, seat: !!seat, on: [...on] }) };
 }

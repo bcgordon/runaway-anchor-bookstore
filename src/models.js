@@ -4,12 +4,12 @@ import { models } from './mats.js';
 import { fewer } from './fewer.js';
 
 // How many triangles each may have, all its pieces together. What a headset can draw is counted in these.
-const MOST = { street_lamp_01: 4500, bar_chair_round_01: 3800, potted_plant_04: 3400, food_lime_01: 500, covered_car: 5500, dining_chair_02: 6500, lifebuoy: 3000, carrot_cake: 2600, planter_box_01: 2400, seadogs_compass: 3200, water_manhole_cover: 2200, croissant: 800, tea_set_01: 11000, CashRegister_01: 5200, wine_bottles_01: 7000, round_wooden_table_01: 3600, bronze_whale_statue: 1800, mid_century_lounge_chair: 4500, Ottoman_01: 2000, metal_trash_can: 4500, lantern_chandelier_01: 4200 };
+const MOST = { street_lamp_01: 4500, bar_chair_round_01: 3800, potted_plant_04: 3400, food_lime_01: 500, covered_car: 5500, dining_chair_02: 4800, lifebuoy: 3000, carrot_cake: 2600, planter_box_01: 2400, seadogs_compass: 3200, water_manhole_cover: 2200, croissant: 800, tea_set_01: 11000, CashRegister_01: 5200, wine_bottles_01: 7000, round_wooden_table_01: 3600, bronze_whale_statue: 1800, mid_century_lounge_chair: 4500, Ottoman_01: 2000, metal_trash_can: 4500, lantern_chandelier_01: 4200, marble_bust_01: 5000, wall_clock: 1600, sofa_03: 6500, ArmChair_01: 5000 };
 
 // Chairs, plants, croissants: free objects from Poly Haven (CC0). Each is loaded once and can stand in many places.
 const got = {}, L = new GLTFLoader(); L.register((parser) => { parser.textureLoader = new THREE.TextureLoader(parser.options.manager); return { name: 'plain pictures' }; }); // a page on claude.ai may show a picture out of a model, but not fetch it
 // How each looks different from how it came. tint: mixed into its colour
-const CHANGE = { ArmChair_01: { mono: true, tint: [.16, .3, .22] }, sofa_03: { tint: [1.3, 1.1, .98] } };
+const CHANGE = { ArmChair_01: { mono: true, tint: [.16, .3, .22] }, sofa_03: { tint: [1.7, 1.35, 1.15] } };
 export async function load(names) {
   await Promise.all(names.map(async (n) => {
     if (got[n]) return; const { scene } = await L.loadAsync(import.meta.env.PROD ? `assets/models/${n}.glb` : `assets/models/${n}/${n}.gltf`); scene.updateMatrixWorld(true); let all = 0; scene.traverse((o) => { if (o.isMesh) all += o.geometry.index.count / 3; }); const keep = Math.min(1, (MOST[n] || 1e9) / all); const list = []; got[n] = list;

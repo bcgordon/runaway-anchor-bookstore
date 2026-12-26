@@ -1,6 +1,6 @@
 # The Meadows
 
-A small bookstore and coffee shop on a regular street at dusk, to walk around in on a Meta Quest 3. It runs in the Quest's own browser, so there is nothing to install, and it opens in any ordinary browser too. Not a game, and not a real place: a companion to [The Runaway Anchor VR](https://github.com/bcgordon/runaway-anchor-vr), made to look as real as the headset can keep up with.
+A small bookstore and coffee shop on a regular street, late on a wet Sunday, with a fire going and somewhere to sit. It is made to walk around in on a Meta Quest 3. It runs in the Quest's own browser, so there is nothing to install, and it opens in any ordinary browser too. Not a game, and not a real place: a companion to [The Runaway Anchor VR](https://github.com/bcgordon/runaway-anchor-vr), made to look as real as the headset can keep up with.
 
 ## Getting around
 | | Quest 3 | Computer or phone |
@@ -19,10 +19,10 @@ The music is three house tunes, or your own from Plex: press "Sign in to Plex". 
 All the light is worked out ahead of time, on a Mac, and stored: how much falls on every surface, and which way most of it comes from. The headset only looks it up. The shapes are packed the same way (`public/shapes`), so opening the app builds nothing.
 
 - `src/` is the app, and the drawings of the place it is made from (`src/world`, `src/things.js`)
-- `tools/` makes what is in `public/`: `shoot.mjs` works out the light, `shapes.mjs` packs the shapes, `pictures.py` shrinks the pictures, `hands.mjs` models the hands. They need the full-size pictures and furniture in `raw/`, which is not kept here; `tools/downloads.json` lists where each one comes from
+- `tools/` makes what is in `public/`: `shoot.mjs` works out the light, `shapes.mjs` packs the shapes, `pictures.py` shrinks the pictures, `hands.mjs` models the hands, `portraits.mjs` paints the old portraits. They need the full-size pictures and furniture in `raw/`, which is not kept here; `tools/downloads.json` lists where each one comes from
 - `tools/check.mjs` tries everything with a pretend Quest 3 and a pretend Plex
 
 `npm install`, then `npm run dev`. `tools/online.sh` builds it and puts it online, from the `gh-pages` branch.
 
 ## Credits
-Surfaces, furniture and sky from [Poly Haven](https://polyhaven.com) (CC0). [three.js](https://threejs.org) (MIT). The bones of the hands, and the pretend headset, from Meta's [iwer](https://github.com/meta-quest/immersive-web-emulation-runtime) (MIT). Lato (OFL). Every book, record and shop name is made up.
+Surfaces, furniture and sky from [Poly Haven](https://polyhaven.com) (CC0). [three.js](https://threejs.org) (MIT). The bones of the hands, and the pretend headset, from Meta's [iwer](https://github.com/meta-quest/immersive-web-emulation-runtime) (MIT). Lato (OFL). Every book, record and shop name is made up, and nobody real sat for the portraits.
