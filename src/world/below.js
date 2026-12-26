@@ -5,6 +5,7 @@ import { sign } from '../paint.js';
 import { dice } from '../kit.js';
 import { rugged, cases, washes, palm } from './shop.js';
 import { candle, readingLamp, curtain, cafeTable, lowTable, oil } from './parlour.js';
+import { nook } from './nook.js';
 import * as plan from '../plan.js';
 const fore = (o) => ({ ...o, ...Object.fromEntries(['z', 'z0', 'z1'].filter((k) => k in o).map((k) => [k, +(o[k] + plan.BACK).toFixed(4)])) }), { DOOR } = plan, SHOP = fore(plan.SHOP), STAIRS = fore(plan.STAIRS), BAR = fore(plan.BAR), ROLL = fore(plan.ROLL); // see BACK in src/plan.js
 
@@ -45,7 +46,7 @@ export function bar(k) {
     t.rocks(k, X - .92, .75, z0 + 1.45); t.coupe(k, X - .55, .75, z0 + 1.7); t.coupe(k, X - 1.0, .75, z0 + 3.2, [.5, .2, .05]); t.mug(k, X - .5, .75, z0 + 3.5); t.rocks(k, X - .85, .75, z0 + 5.0); 
     listening(k, r); library(k, r);
     // iron lanterns: one over the tables, and one either side of the sofa, out of the way of the screen
-    for (const [x, z, p] of [[.45, z0 + 2.19, 2.3], [-1.62, z0 + 6.51, 1.5], [2.45, z0 + 6.51, 1.5]]) { put(k, 'lantern_chandelier_01', [x, H - .2, z], .4, .82, { glow: { Plane001_1: .5, Plane001_2: 2.4 }, tones: { Plane001_2: [1, .62, .3] }, swap: { Plane001_1: null, Plane001_2: 'lit' } }); k.lamp([x, H - .2 - .46, z], [1, .58, .27], p, { r: .07, clear: .42, far: 8 }); }
+    for (const [x, z, p] of [[.45, z0 + 3.63, 2.3], [-1.62, z0 + 6.51, 1.5], [2.45, z0 + 6.51, 1.5]]) { put(k, 'lantern_chandelier_01', [x, H - .2, z], .4, .82, { glow: { Plane001_1: .5, Plane001_2: 2.4 }, tones: { Plane001_2: [1, .62, .3] }, swap: { Plane001_1: null, Plane001_2: 'lit' } }); k.lamp([x, H - .2 - .46, z], [1, .58, .27], p, { r: .07, clear: .42, far: 8 }); }
     k.at(0, 0, z0, 0, () => headBartender(k, -3.0, 1.74)); t.sconce(k, -2.2, 1.75, z0, 0, { power: .8 });
   });
 }
@@ -60,12 +61,12 @@ function headBartender(k, x, y) {
 }
 function menuCard(k, x, y, z, ry) { k.at(x, y, z, ry, () => k.leaf('signs', [-.085, .001, .12], [.17, 0, 0], [0, 0, -.243], sign('card'), 0x9a9284)); }
 
-// ---- the empty middle: two tables for two on a rug, their chairs turned a little towards the screen. And books from floor to ceiling beside the way in
+// ---- the empty middle: two tables for two on a rug, their chairs turned a little towards the screen. And beside the way in, two leather chairs under the books
 function library(k, r) {
-  const { z0 } = BAR, C = plan.PAIRS.at.map(([x, z]) => [x, z + plan.BACK]); rugged(k, C[0][0], (C[0][1] + C[1][1]) / 2 - .1, 2.6, 3.9);
-  cafeTable(k, ...C[0], 0, 4, { chairs: plan.PAIRS.chairs, dress(k, y) { readingLamp(k, 0, y, .12, 0, { power: 1.5 }); t.rocks(k, -.2, y, -.06); t.coupe(k, .19, y, -.08, [.5, .2, .05]); t.book(k, 20, [.0, y + .001, -.14], [-Math.PI / 2, .35, 0]); candle(k, -.2, y, .14, .09); } });
-  cafeTable(k, ...C[1], 0, 9, { chairs: plan.PAIRS.chairs, dress(k, y) { for (const [a, b, h] of [[0, .1, .2], [.075, .16, .13], [-.07, .17, .09]]) candle(k, a, y, b, h); t.coupe(k, -.19, y, -.08); t.rocks(k, .2, y, -.04); t.pile(k, r, .02, y, -.17, 2); } });
-  k.at(-1.95, 0, z0, 0, () => { cases(k, r, 4, 4, { h: 2.46 }); washes(k, 4, 3, 2.46, .3, .62); });
+  const C = plan.PAIRS.at.map(([x, z]) => [x, z + plan.BACK]); rugged(k, C[0][0], (C[0][1] + C[1][1]) / 2, 2.5, 3.1);
+  cafeTable(k, ...C[0], 0, 4, { chairs: plan.PAIRS.chairs, fine: .09, dress(k, y) { readingLamp(k, 0, y, .12, 0, { power: 1.5 }); t.rocks(k, -.2, y, -.06); t.coupe(k, .19, y, -.08, [.5, .2, .05]); t.book(k, 20, [.0, y + .001, -.14], [-Math.PI / 2, .35, 0]); candle(k, -.2, y, .14, .09); } });
+  cafeTable(k, ...C[1], 0, 9, { chairs: plan.PAIRS.chairs, fine: .09, dress(k, y) { for (const [a, b, h] of [[0, .1, .2], [.075, .16, .13], [-.07, .17, .09]]) candle(k, a, y, b, h); t.coupe(k, -.19, y, -.08); t.rocks(k, .2, y, -.04); t.pile(k, r, .02, y, -.17, 2); } });
+  nook(k, r);
 }
 // ---- behind the bar: a dark wood front with lit glass shelves of bottles, and a mirror
 const Z0 = -8.75, Z1 = -3.55;
@@ -76,7 +77,7 @@ function backbar(k, r) {
     for (let i = 0; i < 3; i++) { const a = i * (L - P) / 3 + P, b = (i + 1) * (L - P) / 3; k.quad('mahog', [a, .97, .02], [b - a, 0, 0], [0, T - .97, 0], { d: 1 });
       for (const [j, y] of [.985, 1.36, 1.72, 2.08].entries()) { if (j) { k.box('white', a, y - .012, .03, b, y, .25, { d: .8, c: [.75, .8, .78] }); k.leaf('lit', [a, y - .0135, .235], [0, 0, -.012], [b - a, 0, 0], undefined, [1, .66, .34], 4); k.lamp([(a + b) / 2, y - .02, .225], [1, .56, .24], .2, { size: [[b - a - .05, 0, 0], [0, 0, .012]], dir: [0, -1, -.15], far: 2.5 }); } for (const row of [.09, .19]) { let x = a + .06; while (x < b - .05) { if (r() < .94) t.bottle(k, r, x, y, row + (r() - .5) * .012, { s: j === 3 ? .92 : 1, ry: (r() - .5) * .5, glow: row < .1 ? .05 : .02 }); x += .098 + r() * .02; } } }
       k.leaf('lit', [a, T - .003, .27], [0, 0, -.012], [b - a, 0, 0], undefined, [1, .66, .34], 4); k.lamp([(a + b) / 2, T - .015, .255], [1, .56, .24], .2, { size: [[b - a - .05, 0, 0], [0, 0, .012]], dir: [0, -1, -.15], far: 2.5 }); }
-    t.bigAnchor(k, L / 2, T + .02 + .02, .37, 0, .001); put(k, 'bronze_whale_statue', [L * .5, T + .275, .2], -Math.PI / 2, .2); // on top
+    put(k, 'bronze_whale_statue', [L * .5, T + .275, .2], -Math.PI / 2, .2); // on top
     for (const q of [.16, .5, .84]) { void q; } t.tableLamp(k, .3, .965, .3, { power: 1.0, h: .4 }); t.tableLamp(k, L - .3, .965, .3, { power: 1.0, h: .4 }); });
 }
 function counter(k, r) {

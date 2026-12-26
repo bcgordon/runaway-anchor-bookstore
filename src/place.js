@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SHOP, DOOR, BOOK, STAIRS, BAR, PAVE, BACK, PAIRS } from './plan.js';
+import { SHOP, DOOR, BOOK, STAIRS, BAR, PAVE, BACK, PAIRS, NOOK } from './plan.js';
 
 // What the place knows about itself: where there is room to stand, what is in the way, where the seats are, which parts can be seen, and the door that is a bookcase.
 const BEHIND = SHOP.z - .12, MID = (STAIRS.z0 + STAIRS.z1) / 2; // behind the back wall; the middle of the stairs
@@ -8,6 +8,7 @@ const V = (...a) => new THREE.Vector3(...a);
 const seats = () => {
   const Z = BAR.z0, Y = BAR.y, list = [[.15, .47, -11.55, .75], [1.75, .47, -11.55, -.6], [2.3, .47, -6.15, 2.68], [2.3, .47, -8.65, .46], [-2.72, .44, -4.0, Math.PI / 2], [-1.28, .44, -4.0, -Math.PI / 2], [.1, .44, -5.02, 0], [.1, .44, -3.58, Math.PI], [-3.07, .44, -1.38, Math.PI / 2 + .1], [-1.65, .44, -1.72, -Math.PI / 2 + .35]];
   for (const z of [-7.9, -7.4, -6.9]) list.push([.65, .45, z, Math.PI / 2, 'sofa']);
+  for (const [x, z, ry] of NOOK.chairs) list.push([x + Math.sin(ry) * .06, Y + .49, z + Math.cos(ry) * .06, ry, 'club']);
   for (let i = 0; i < 6; i++) list.push([-1.62, Y + .69, Z + 1.35 + .55 + i * .82, -Math.PI / 2, 'stool']);
   for (let i = 0; i < 3; i++) for (const [s, ry] of [[-1, 0], [1, Math.PI]]) list.push([BAR.x - .95, Y + .47, Z + 1.55 + i * 1.78 + s * .56, ry, 'booth']);
   for (const x of [-.15, .35, .85]) list.push([x, Y + .45, -4.51 - BACK, 0, 'sofa']); list.push([-1.02, Y + .47, -3.36 - BACK, 1.05], [2.15, Y + .47, -3.72 - BACK, -.95]); for (const [x, z] of PAIRS.at) for (const [a, b, ry] of PAIRS.chairs) list.push([x + a, Y + .44, z + b, ry]);

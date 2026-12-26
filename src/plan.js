@@ -21,6 +21,10 @@ export const ROLL = { x: .2, y: -.65, z: -5.35, w: 2.56, slot: [2.67, .034] };
 // What brings it down: the marble head on the low bookcase. It looks at the sofa; turn it to the screen and the screen comes. ry: which way it looks at rest, turn: how far it turns
 export const HEAD = { at: [3.83, -2.24, -5.62], ry: -2.13, turn: .64, s: .95 };
 // The two tables for two in the middle of the bar: where each stands, and its chairs, turned a little towards the screen
-export const PAIRS = { at: [[.45, -11.6], [.45, -9.7]], chairs: [[-.6, -.42, .66], [.6, -.42, -.66]] };
+export const PAIRS = { at: [[.45, -11.0], [.45, -9.3]], chairs: [[-.6, -.42, .66], [.6, -.42, -.66]] };
+// The two leather chairs under the books, by the way in: [x, z, turn] of each, the table between them and how high it is, and how wide the panels are that they stand against
+export const NOOK = { x: .05, wide: 2.64, chairs: [[-.75, -12.7, .12], [.85, -12.7, -.12]], table: [.05, -12.34], high: .58 };
+// The stained-glass lamp on that table, which is yours to set: the middle of its shade
+export const GLASS = { at: [.05, -2.38, -12.38] };
 // Where the hour is chosen: a small brass plate by the door, outside and in. at: its middle
 export const HOURS = [{ at: [.79, 1.42, .212], ry: 0, w: .13, h: .34 }, { at: [.79, 1.42, -.14], ry: Math.PI, w: .13, h: .34 }];

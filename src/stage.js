@@ -11,10 +11,12 @@ export async function kept(url) {
   const buf = new Uint8Array(await unzip(url)), H = new DataView(buf.buffer).getUint32(0, true), n = W * H * 3;
   const open = (o) => { const a = new Uint8ClampedArray(W * H * 4); for (let i = 0; i < W * H; i++) { for (let k = 0; k < 3; k++) a[i * 4 + k] = buf[4 + o + i * 3 + k]; a[i * 4 + 3] = 255; } return a; }; return { H, light: open(0), aim: open(n), rest: buf.subarray(4 + 2 * n) }; // rest: the light on the corners of small things, where it differs from what the shapes came with
 }
+// What the lamp by the leather chairs adds in the bar: only how much, and only the rows the bar is on
+export async function lone() { const buf = new Uint8Array(await unzip('light/lamp.gz')), H = new DataView(buf.buffer).getUint32(0, true), a = new Uint8ClampedArray(W * H * 4); for (let i = 0; i < W * H; i++) { for (let k = 0; k < 3; k++) a[i * 4 + k] = buf[4 + i * 3 + k]; a[i * 4 + 3] = 255; } return { H, light: a }; }
 export function rendering(canvas, { keepDrawing = false } = {}) { const r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: keepDrawing }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.setClearColor(0x05070a); return r; }
 export async function stage(renderer, list, light, air, { cut = true, first = FIRST } = {}) {
-  const T = (a) => { const t = new THREE.DataTexture(new Uint8Array(a.buffer), W, light.H, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }, sheet = T(light.light), aimed = T(light.aim);
-  const scene = new THREE.Scene(), { group, zones, common } = await meshes(list, sheet, aimed); scene.add(group); const s = air.mesh(common); group.add(s); if (cut) split(group);
+  const T = (a, H = light.H) => { const t = new THREE.DataTexture(new Uint8Array(a.buffer), W, H, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }, sheet = T(light.light), aimed = T(light.aim), alone = light.own && { sheet: T(light.own.light, light.own.H), rows: light.H / light.own.H };
+  const scene = new THREE.Scene(), { group, zones, common } = await meshes(list, sheet, aimed, alone); scene.add(group); const s = air.mesh(common); group.add(s); if (cut) split(group);
   const show = (which) => { for (const m of group.children) m.visible = which.includes(m.userData.zone); };
   // What shiny things reflect, seen from the middle of each room. which: the rooms to look at again
   const look = (which) => { const was = renderer.xr.enabled, off = scene.children.filter((o) => o !== group && o.visible); renderer.xr.enabled = false; for (const o of off) o.visible = false; group.traverse((o) => { if (o.userData.piece) o.visible = true; }); for (let round = 0; round < 2; round++) for (const n of which) { show(n === 'bar' || n === 'stairs' ? ['bar', 'stairs', 'doorOpen'] : ['street', 'shop', 'doorShut']); const old = zones[n].env.value; probe(renderer, scene, ZONES[n].eye, zones[n].env, common); if (zones[n].made) old.renderTarget?.dispose(); zones[n].made = true; } for (const o of off) o.visible = true; renderer.xr.enabled = was; };
@@ -27,5 +29,5 @@ export async function stage(renderer, list, light, air, { cut = true, first = FI
   return { renderer, scene, group, zones, common, show, bring, time: () => time };
 }
 export async function openPlace(renderer, first = FIRST) { // what a visitor gets: everything ready made
-  const [p, light, air] = await Promise.all([unpack('shapes/shapes.gz'), kept(`light/${first}.gz`), sky(renderer, first)]); if (light?.H !== p.H) throw new Error(`The light (${light?.H}) doesn't fit the shapes (${p.H})`); const s = await stage(renderer, p.list, light, air, { first }); return { ...s, solid: p.solid, free: p.free };
+  const [p, light, air, own] = await Promise.all([unpack('shapes/shapes.gz'), kept(`light/${first}.gz`), sky(renderer, first), lone()]); light.own = own; if (light?.H !== p.H) throw new Error(`The light (${light?.H}) doesn't fit the shapes (${p.H})`); const s = await stage(renderer, p.list, light, air, { first }); return { ...s, solid: p.solid, free: p.free };
 }

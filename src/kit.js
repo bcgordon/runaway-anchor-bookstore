@@ -81,8 +81,8 @@ export class Kit {
     for (let i = 1; i < prof.length; i++) { const [x0, y0] = prof[i - 1], [x1, y1] = prof[i], h = Math.hypot(x1 - x0, y1 - y0); if (h < 1e-5) continue; const q = V().copy(n).multiplyScalar(x1 - x0).add(V(0, y1 - y0, 0)), P = V().copy(a).addScaledVector(n, x0).add(V(0, y0, 0)), dir = V().crossVectors(u, q); const out = V().copy(n).multiplyScalar(y1 - y0).add(V(0, -(x1 - x0), 0)); const at = [s, 0]; if (dir.dot(out) * (o.inside ? -1 : 1) >= 0) this.quad(mat, P.toArray(), u.toArray(), q.toArray(), { ...o, at: [0, s] }); else this.quad(mat, P.clone().add(u).toArray(), u.clone().negate().toArray(), q.toArray(), { ...o, at: [0, s] }); s += h; void at; }
   }
   at(x, y, z, ry, f) { const old = this.m; this.m = new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z); if (old) this.m.premultiply(old); f(this); this.m = old; }
-  // light: a ball at p of size r. c: its colour times its strength. down: only shines in a cone round `dir`. A lamp's zones: where it can reach, to save time
-  lamp(p, c, k, o = {}) { k *= POWER[this.zone] || 1; const q = V(...p), dir = V(...(o.dir || [0, -1, 0])).normalize(); if (this.m) { q.applyMatrix4(this.m); dir.transformDirection(this.m); } const [r, g, b] = rgb(c); this.lamps.push({ p: q.toArray(), c: [r * k, g * k, b * k], r: o.r ?? .05, clear: o.clear ?? o.r ?? .05, dir: dir.toArray(), cone: o.cone ?? -1, soft: o.soft ?? .3, size: o.size, far: o.far || 12, zone: this.zone }); }
+  // own: one you can turn off, whose light is kept apart. light: a ball at p of size r. c: its colour times its strength. down: only shines in a cone round `dir`. A lamp's zones: where it can reach, to save time
+  lamp(p, c, k, o = {}) { k *= POWER[this.zone] || 1; const q = V(...p), dir = V(...(o.dir || [0, -1, 0])).normalize(); if (this.m) { q.applyMatrix4(this.m); dir.transformDirection(this.m); } const [r, g, b] = rgb(c); this.lamps.push({ p: q.toArray(), c: [r * k, g * k, b * k], r: o.r ?? .05, clear: o.clear ?? o.r ?? .05, dir: dir.toArray(), cone: o.cone ?? -1, soft: o.soft ?? .3, size: o.size, far: o.far || 12, own: !!o.own, zone: this.zone }); }
 
   // Finds every piece its place on the sheet.
   pack() {
