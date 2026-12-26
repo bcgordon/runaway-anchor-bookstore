@@ -1,0 +1,15 @@
+html, body { margin: 0; height: 100%; background: #0b0c0e; overflow: hidden; }
+canvas { display: block; width: 100vw; height: 100dvh; touch-action: none; }
+#load, #lid, #hint, #places { display: none; }
+.walk { color: #f1e6cf; font: 16px/1.5 'Avenir Next', Avenir, 'Segoe UI', system-ui, sans-serif; }
+.walk #load { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; background: radial-gradient(ellipse at 50% 42%, #1d3029, #0c1512 70%); transition: opacity .7s; }
+#load h1 { margin: 0; font: 700 clamp(30px, 6vw, 52px)/1.05 Copperplate, 'Copperplate Gothic Bold', Palatino, serif; color: #d9b266; text-wrap: balance; }
+#load p { margin: 0; max-width: 40ch; }
+#track { width: min(280px, 70vw); height: 3px; margin-top: 10px; background: #ffffff22; } #bar { height: 100%; background: #d9b266; transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+.ready #load { opacity: 0; pointer-events: none; }
+.walk #lid { display: block; position: fixed; inset: 0; background: #060606; opacity: 0; pointer-events: none; transition: opacity .16s; } #lid.shut { opacity: 1; transition: opacity .11s; }
+.ready #hint { display: block; position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 9px 18px; border-radius: 8px; background: #0b0f0dd9; text-align: center; pointer-events: none; transition: opacity .5s; } #hint.gone { opacity: 0; }
+.ready #places { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 6px; padding: 14px 16px 18px; overflow-x: auto; scrollbar-width: none; background: linear-gradient(transparent, #0008); }
+#places button { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid #f1e6cf33; border-radius: 6px; background: #0b0f0dc4; color: inherit; font: inherit; cursor: pointer; } #places button:hover { background: #1d3029; } #places button[aria-pressed=true] { border-color: #d9b266; color: #e9c983; } #places button:focus-visible { outline: 2px solid #d9b266; outline-offset: 2px; }
+#places button:first-child { margin-left: auto; } #places button:last-child { margin-right: auto; }
+.ready #enter:not([hidden]) { position: fixed; top: 18px; right: 18px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 6px; background: #d9b266; color: #15231f; font: inherit; font-weight: 600; cursor: pointer; } #enter { display: none; } .ready #enter:not([hidden]) { display: block; } #enter:hover { background: #e9c983; } #enter:focus-visible { outline: 2px solid #f1e6cf; outline-offset: 2px; }
