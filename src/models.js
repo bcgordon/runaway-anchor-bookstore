@@ -5,7 +5,7 @@ import { models } from './mats.js';
 import { fewer } from './fewer.js';
 
 // How many triangles each may have, all its pieces together. What a headset can draw is counted in these.
-const MOST = { street_lamp_01: 4500, bar_chair_round_01: 3800, potted_plant_04: 3400, food_lime_01: 500, covered_car: 5500, dining_chair_02: 4800, lifebuoy: 3000, carrot_cake: 2600, planter_box_01: 2400, seadogs_compass: 3200, water_manhole_cover: 2200, croissant: 800, tea_set_01: 11000, CashRegister_01: 5200, wine_bottles_01: 7000, round_wooden_table_01: 3600, bronze_whale_statue: 1800, mid_century_lounge_chair: 4500, Ottoman_01: 2000, metal_trash_can: 4500, lantern_chandelier_01: 4200, marble_bust_01: 5000, wall_clock: 1600, sofa_03: 6500, ArmChair_01: 5000 };
+const MOST = { calathea_orbifolia_01: 3000, street_lamp_01: 4500, bar_chair_round_01: 3800, potted_plant_04: 3400, food_lime_01: 500, covered_car: 5500, dining_chair_02: 4800, lifebuoy: 3000, carrot_cake: 2600, planter_box_01: 2400, seadogs_compass: 3200, water_manhole_cover: 2200, croissant: 800, tea_set_01: 11000, CashRegister_01: 5200, wine_bottles_01: 7000, round_wooden_table_01: 3600, bronze_whale_statue: 1800, mid_century_lounge_chair: 4500, Ottoman_01: 2000, metal_trash_can: 4500, lantern_chandelier_01: 4200, marble_bust_01: 5000, wall_clock: 1600, sofa_03: 6500, ArmChair_01: 5000 };
 
 // Chairs, plants, croissants: free objects from Poly Haven (CC0). Each is loaded once and can stand in many places.
 const got = {}, L = new GLTFLoader(); L.register((parser) => { parser.textureLoader = new THREE.TextureLoader(parser.options.manager); return { name: 'plain pictures' }; }); // a page on claude.ai may show a picture out of a model, but not fetch it

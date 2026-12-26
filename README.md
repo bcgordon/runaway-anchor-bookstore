@@ -8,7 +8,7 @@ A small bookstore and coffee shop on a regular street, by day, in the evening or
 | Move | Push either thumbstick to 12 o'clock to aim, let go to jump there. Or point at the floor and pull the trigger (or pinch). | Click or tap the floor. Arrow keys or WASD step. |
 | Turn | Turn your head, or push either thumbstick left or right | Drag |
 | Sit down | Point at a seat and pull the trigger | Click a seat |
-| Play a CD | Point at the screen over the CD player | Click the screen |
+| Play a CD | Point at the screen over the CD player. The drawer takes the disc in before the music starts | Click the screen |
 | Change the time of day | Press B or Y, or a button on the brass plate by the door | Daylight, Evening or Night, top left (or T) |
 | See how the headset is keeping up | Press both thumbsticks in | P |
 

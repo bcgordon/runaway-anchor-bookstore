@@ -14,6 +14,6 @@ try {
   window.app = { THREE, ...s, here, level, visit: visit(s, here, {
     lid: $('lid'), hush: () => $('hint').classList.add('gone'), say: (m) => { $('hint').textContent = m; $('hint').classList.remove('gone'); clearTimeout(t); t = setTimeout(() => $('hint').classList.add('gone'), 4000); },
     places: (names, go) => $('places').replaceChildren(...names.map((n) => { const b = document.createElement('button'); b.type = 'button'; b.id = `to-${n.toLowerCase()}`; b.textContent = n; b.onclick = () => go(n); return b; })), hours: (list, go) => $('hours').replaceChildren(...list.map(([id, name]) => { const b = document.createElement('button'); b.type = 'button'; b.id = `at-${id}`; b.textContent = name; b.onclick = () => go(id); return b; })), hour: (n) => { for (const b of $('hours').children) b.setAttribute('aria-pressed', b.id === `at-${n}`); },
-    here: (n) => { for (const b of $('places').children) b.setAttribute('aria-pressed', b.textContent === n); }, enter: $('enter') }) };
+    here: (n) => { for (const b of $('places').children) b.setAttribute('aria-pressed', b.textContent === n); }, enter: $('enter'), atDesk: $('atdesk') }) };
   document.body.classList.add('ready');
 } catch (e) { fail(e); }

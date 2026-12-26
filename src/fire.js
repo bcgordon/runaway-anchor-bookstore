@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SHOP, FIRE } from './plan.js';
+
 
 // The flames in the fireplace: two thin sheets of moving colour, one behind the other. The light they give is part of the light on everything else, so it never flickers.
 const vertex = 'out vec2 u; void main() { u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
@@ -11,8 +11,9 @@ void main() {
   float top = (1. - pow(abs(x), 2.2)) * (.48 + .4 * n(vec2(x * 3.4 + seed * 7., t * .75))), heat = (top - y) / max(top, .05) + (f - .5) * 1.25; heat *= smoothstep(0., .1, y) * smoothstep(1., .78, abs(x)) * smoothstep(1., .82, y);
   float k = smoothstep(.12, .62, heat); vec3 c = mix(vec3(.75, .13, .01), vec3(1., .47, .08), smoothstep(.15, .6, heat)); c = mix(c, vec3(1., .8, .38), smoothstep(.6, 1.15, heat)); o = vec4(c * k * .82, k * .35);
 }`;
-export function fire() {
+// at: the middle of the back of the hearth. ry: which way it faces
+export function fire([x, y, z], ry) {
   const group = new THREE.Group(), time = { value: 3 };
-  for (const [back, w, h, seed] of [[.15, .58, .5, 0], [.24, .46, .36, 5.3]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vertex, fragmentShader: fragment, uniforms: { time, seed: { value: seed } }, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })); m.position.set(SHOP.x - back, .13 + h / 2, FIRE.z); m.rotation.y = -Math.PI / 2; m.renderOrder = 5; group.add(m); }
-  return { group, tick(dt) { time.value += dt; }, how: (p) => { const d = Math.hypot(p.x - SHOP.x, p.z - FIRE.z); return 1 / (1 + d * d * .22); } }; // how: how well it can be heard from there
+  for (const [back, w, h, seed] of [[.15, .58, .5, 0], [.24, .46, .36, 5.3]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vertex, fragmentShader: fragment, uniforms: { time, seed: { value: seed } }, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })); m.position.set(x + Math.sin(ry) * back, y + .13 + h / 2, z + Math.cos(ry) * back); m.rotation.y = ry; m.renderOrder = 5; group.add(m); }
+  return { group, tick(dt) { time.value += dt; }, how: (p) => { const d = Math.hypot(p.x - x, p.z - z); return 1 / (1 + d * d * .22); } }; // how: how well it can be heard from there
 }
