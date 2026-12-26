@@ -16,7 +16,11 @@ export const ZONES = {
 // How to stand each player's screen: the middle of it, its turn, and its size
 export const CDS = { at: [4, 0, -11.85], ry: -Math.PI / 2, screen: { p: [1.35, 1.0, .1], w: .44, tip: -.08 }, display: { p: [1.37 + .06, .88 + .052 + .018, .25 + .1805], w: .12, h: .036 } };
 export const VINYL = { at: [.2, -3.4, -4.6], ry: Math.PI, disc: [.02 - .055, .66 + .1305, .27], sleeve: { p: [.575, .815, .16], w: .31, h: .31, tip: -.2606 }, deck: [.02, .72, .27] };
-// The big screen in the bar: it rolls down from a case under the last beam, before the records, and faces the leather sofa. w: how wide the picture is; y: where it comes out of the case
-export const ROLL = { x: .2, y: -.78, z: -5.35, w: 2.56 };
+// The big screen in the bar: it lives inside the last beam, before the records, and comes out of a slot in its underside, facing the leather sofa. w: how wide the picture is; y: the underside of the beam; slot: how long and how wide the slot is
+export const ROLL = { x: .2, y: -.65, z: -5.35, w: 2.56, slot: [2.67, .034] };
+// What brings it down: the marble head on the low bookcase. It looks at the sofa; turn it to the screen and the screen comes. ry: which way it looks at rest, turn: how far it turns
+export const HEAD = { at: [3.83, -2.24, -5.62], ry: -2.13, turn: .64, s: .95 };
 // The two tables for two in the middle of the bar: where each stands, and its chairs, turned a little towards the screen
 export const PAIRS = { at: [[.45, -11.6], [.45, -9.7]], chairs: [[-.6, -.42, .66], [.6, -.42, -.66]] };
+// Where the hour is chosen: a small brass plate by the door, outside and in. at: its middle
+export const HOURS = [{ at: [.79, 1.42, .212], ry: 0, w: .13, h: .34 }, { at: [.79, 1.42, -.14], ry: Math.PI, w: .13, h: .34 }];

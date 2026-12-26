@@ -5,7 +5,7 @@ import * as paint from './paint.js';
 // draw: painted by paint.js instead. All of it runs in one small shader, with light worked out ahead of time, which is what a Quest 3 can keep up with.
 export const MATS = {
   brick: { tex: 'red_brick', size: 2, tint: [.6, .6, .6], bump: 1.1 }, brickOld: { tex: 'worn_brick_wall', size: 2.4, bump: 1.2, tint: [.8, .74, .68] }, brickDark: { tex: 'dark_brick_wall', size: 2, bump: 1 }, brickBar: { tex: 'red_brick', size: 2, tint: [.48, .47, .46], bump: 1.2 }, brickPale: { tex: 'red_brick', size: 2, tint: [1.25, 1.2, 1.1], bump: 1 },
-  pave: { tex: 'concrete_pavement', size: 2.6, rough: .95, tint: [.72, .72, .74] }, road: { tex: 'asphalt_02', size: 3, rough: .9, tint: [.55, .56, .6], bump: 1.1 }, stone: { tex: 'marble_01', size: 2.2, rough: 1 }, slate: { tex: 'slate_floor_02', size: 2, rough: .7 },
+  pave: { tex: 'concrete_pavement', size: 2.6, rough: .95, tint: [.72, .72, .74] }, road: { tex: 'asphalt_02', size: 3, rough: .9, tint: [.95, .95, .98], bump: 1.1 }, stone: { tex: 'marble_01', size: 2.2, rough: 1 }, slate: { tex: 'slate_floor_02', size: 2, rough: .7 },
   parquet: { tex: 'herringbone_parquet', size: 1.9, rough: .85, tint: [.62, .5, .42] }, planks: { tex: 'dark_wooden_planks', size: 2, rough: .62, tint: [.85, .8, .76] }, oldboards: { tex: 'old_wooden_floor_02', size: 2 },
   oak: { tex: 'oak_veneer_01', size: 1.2, rough: .8, tint: [.86, .78, .68], bump: .5 }, walnut: { tex: 'black_walnut_veneer_01', size: 1.2, rough: .62, bump: .5, tint: [.27, .19, .135] }, mahog: { tex: 'sapele_veneer', size: 1.2, rough: .4, bump: .35, tint: [.19, .17, .17] },
   green: { flat: [.018, .036, .03], rough: .38, bumpFrom: 'oak_veneer_01', bump: .35, size: 1.4 }, navy: { flat: [.018, .026, .044], rough: .4, bumpFrom: 'oak_veneer_01', bump: .35, size: 1.4 }, black: { flat: [.012, .012, .013], rough: .45 }, white: { flat: [.72, .7, .65], rough: .6 },
@@ -14,7 +14,7 @@ export const MATS = {
   leather: { tex: 'brown_leather', size: .8, rough: .8 }, oxblood: { tex: 'leather_red_02', size: .7, rough: .78, tint: [.62, .5, .5] }, curtain: { tex: 'velour_velvet', size: .6, mono: true, tint: [.42, .045, .05], rough: 1.1, both: true }, firebrick: { tex: 'red_brick', size: 1.1, tint: [.3, .24, .21], bump: 1 }, slabDark: { tex: 'marble_01', size: 1.4, rough: .8, tint: [.09, .1, .095] }, velvet: { tex: 'velour_velvet', size: .6, mono: true, tint: [.18, .6, .58] }, linen: { tex: 'rough_linen', size: .5, mono: true, tint: [1.6, 1.42, 1.15] }, carpet: { tex: 'dirty_carpet', size: 1.2 }, tiles: { tex: 'long_white_tiles', size: 1.3, rough: .7, tint: [1, .97, .9] },
   brass: { flat: [.78, .55, .25], metal: 1, rough: .28 }, brassOld: { flat: [.5, .34, .15], metal: 1, rough: .42 }, steel: { flat: [.62, .62, .62], metal: 1, rough: .24 }, chrome: { flat: [.78, .78, .78], metal: 1, rough: .08 }, iron: { flat: [.05, .05, .052], metal: .3, rough: .5 }, copper: { flat: [.75, .38, .24], metal: 1, rough: .26 },
   plastic: { flat: [1, 1, 1], rough: .42 }, matt: { flat: [1, 1, 1], rough: .85 }, gloss: { flat: [1, 1, 1], rough: .12 }, china: { flat: [.8, .77, .72], rough: .16 }, paper: { flat: [.72, .66, .54], rough: .95 }, vinyl: { draw: 'vinyl', rough: .22, ownUV: true }, lit: { flat: [1, 1, 1], rough: 1 },
-  books: { draw: 'books', rough: .62, ownUV: true }, covers: { draw: 'covers', rough: .4, ownUV: true }, sleeves: { draw: 'sleeves', rough: .55, ownUV: true }, cds: { draw: 'cds', rough: .18, ownUV: true }, signs: { draw: 'signs', rough: .6, ownUV: true }, labels: { draw: 'labels', rough: .7, ownUV: true }, rug: { draw: 'rug', rough: .95, ownUV: true }, tin: { draw: 'tin', drawBump: 'tin', tint: [.5, .44, .34], rough: .55, size: .61, bump: 1 }, facade: { draw: 'facade', rough: .8, ownUV: true }, pictures: { draw: 'pictures', rough: .5, ownUV: true }, portraits: { draw: 'portraits', rough: .42, ownUV: true },
+  books: { draw: 'books', rough: .62, ownUV: true }, covers: { draw: 'covers', rough: .4, ownUV: true }, sleeves: { draw: 'sleeves', rough: .55, ownUV: true }, cds: { draw: 'cds', rough: .18, ownUV: true }, signs: { draw: 'signs', rough: .6, ownUV: true }, labels: { draw: 'labels', rough: .7, ownUV: true }, rug: { draw: 'rug', rough: .95, ownUV: true }, tin: { draw: 'tin', drawBump: 'tin', tint: [.5, .44, .34], rough: .55, size: .61, bump: 1 }, facade: { draw: 'facade', rough: .8, ownUV: true }, pictures: { draw: 'pictures', rough: .5, ownUV: true }, portraits: { draw: 'portraits', rough: .42, ownUV: true }, runaway: { draw: 'runaway', rough: .5, ownUV: true, tint: [2.9, 2.8, 2.7] }, bartender: { draw: 'bartender', rough: .45, ownUV: true, tint: [.8, .8, .8] }, nameplate: { draw: 'nameplate', rough: .4, ownUV: true }, petal: { flat: [1, 1, 1], rough: 1, both: true },
   pane: { kind: 'pane' }, flask: { kind: 'flask', flat: [1, 1, 1], rough: .06 }, liquid: { kind: 'flask', flat: [1, 1, 1], rough: .3 },
 };
 export const RANGE = 15, LOW = -10; // light is kept as how many doublings it is above 2^LOW
@@ -42,7 +42,7 @@ const frag = /* glsl */`
 #endif
 precision highp float; precision highp sampler2D;
 in vec3 vAt; centroid in vec3 vN; in vec2 vUv; centroid in vec2 vL; centroid in vec3 vTone; centroid in float vGlow; centroid in vec3 vLit, vAim; out vec4 colour;
-uniform sampler2D map, bumps, arm, sheet, aimed; uniform samplerCube env; uniform vec3 boxMin, boxMax, eye, flat3, tint, fog; uniform float rough, metal, bump, size, expose, room, raw, haze, mono, metalMap;
+uniform sampler2D map, bumps, arm, sheet, aimed; uniform samplerCube env; uniform vec3 boxMin, boxMax, eye, flat3, tint, fog; uniform float rough, metal, bump, size, expose, room, raw, haze, glows, mono, metalMap;
 vec3 light(vec3 v) { return exp2(v * ${RANGE.toFixed(1)} + ${LOW.toFixed(1)}) - ${(2 ** LOW).toFixed(6)}; }
 vec3 toWall(vec3 r) { vec3 d = max((boxMax - vAt) / r, (boxMin - vAt) / r); return vAt + r * max(0., min(d.x, min(d.y, d.z))) - eye; }
 vec3 film(vec3 c) { // the Hill fit of ACES, held back a little so that warm light keeps its colour
@@ -90,7 +90,7 @@ void main() {
 #ifdef LAMP
   spec *= .0;
 #endif
-  vec3 c = base * (1. - m) * E * ao + spec + base * vGlow * GLOWS;
+  vec3 c = base * (1. - m) * E * ao + spec + base * vGlow * GLOWS * glows;
 #endif
   if (haze > 0.) c = mix(c, fog, 1. - exp(-haze * max(0., distance(cameraPosition, vAt) - 6.)));
   if (raw > .5) { colour = vec4(c, 1.); return; }

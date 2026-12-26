@@ -4,13 +4,13 @@ import { SHOP, DOOR, BOOK, STAIRS, BAR, PAVE, BACK, PAIRS } from './plan.js';
 // What the place knows about itself: where there is room to stand, what is in the way, where the seats are, which parts can be seen, and the door that is a bookcase.
 const BEHIND = SHOP.z - .12, MID = (STAIRS.z0 + STAIRS.z1) / 2; // behind the back wall; the middle of the stairs
 const V = (...a) => new THREE.Vector3(...a);
-// ry: which way somebody sitting there faces, turned from +z. y: the top of the seat
+// ry: which way somebody sitting there faces, turned from +z. y: the top of the seat. node tools/seats.mjs measures them against the furniture
 const seats = () => {
-  const Z = BAR.z0, Y = BAR.y, list = [[.15, .45, -11.55, .75], [1.75, .45, -11.55, -.6], [2.3, .45, -6.15, 2.68], [2.3, .45, -8.65, .46], [-2.72, .46, -4.0, Math.PI / 2], [-1.28, .46, -4.0, -Math.PI / 2], [.1, .46, -5.02, 0], [.1, .46, -3.58, Math.PI], [-3.07, .46, -1.38, Math.PI / 2 + .1], [-1.65, .46, -1.72, -Math.PI / 2 + .35]];
-  for (const z of [-8.1, -7.4, -6.7]) list.push([.56, .43, z, Math.PI / 2, 'sofa']);
-  for (let i = 0; i < 6; i++) list.push([-1.62, Y + .74, Z + 1.35 + .55 + i * .82, -Math.PI / 2, 'stool']);
-  for (let i = 0; i < 3; i++) for (const [s, ry] of [[-1, 0], [1, Math.PI]]) list.push([BAR.x - .95, Y + .47, Z + 1.55 + i * 1.78 + s * .74, ry, 'booth']);
-  for (const x of [-.42, .35, 1.12]) list.push([x, Y + .43, -4.62 - BACK, 0, 'sofa']); list.push([-1.4, Y + .45, -3.72 - BACK, .95], [2.15, Y + .45, -3.72 - BACK, -.95]); for (const [x, z] of PAIRS.at) for (const [a, b, ry] of PAIRS.chairs) list.push([x + a, Y + .46, z + b, ry]);
+  const Z = BAR.z0, Y = BAR.y, list = [[.15, .47, -11.55, .75], [1.75, .47, -11.55, -.6], [2.3, .47, -6.15, 2.68], [2.3, .47, -8.65, .46], [-2.72, .44, -4.0, Math.PI / 2], [-1.28, .44, -4.0, -Math.PI / 2], [.1, .44, -5.02, 0], [.1, .44, -3.58, Math.PI], [-3.07, .44, -1.38, Math.PI / 2 + .1], [-1.65, .44, -1.72, -Math.PI / 2 + .35]];
+  for (const z of [-7.9, -7.4, -6.9]) list.push([.65, .45, z, Math.PI / 2, 'sofa']);
+  for (let i = 0; i < 6; i++) list.push([-1.62, Y + .69, Z + 1.35 + .55 + i * .82, -Math.PI / 2, 'stool']);
+  for (let i = 0; i < 3; i++) for (const [s, ry] of [[-1, 0], [1, Math.PI]]) list.push([BAR.x - .95, Y + .47, Z + 1.55 + i * 1.78 + s * .56, ry, 'booth']);
+  for (const x of [-.15, .35, .85]) list.push([x, Y + .45, -4.51 - BACK, 0, 'sofa']); list.push([-1.02, Y + .47, -3.36 - BACK, 1.05], [2.15, Y + .47, -3.72 - BACK, -.95]); for (const [x, z] of PAIRS.at) for (const [a, b, ry] of PAIRS.chairs) list.push([x + a, Y + .44, z + b, ry]);
   return list.map(([x, y, z, ry, kind = 'chair']) => ({ x, y, z, ry, kind, foot: y < -1 ? Y : 0 }));
 };
 export const SEATS = seats();
@@ -19,7 +19,7 @@ export const level = (y, z) => (z < BEHIND ? 'stairs' : y < -1.4 ? 'bar' : z < 0
 export function placed({ group, solid, free }) {
   const s = { open: 0, moving: false, found: false }, parts = Object.fromEntries(solid.map((q) => [q.zone, q]));
   // ---- where there is room to stand
-  const find = (f) => (x, z, far = 1.5) => { let best = null, d = far; for (let j = 0; j < f.h; j++) { const Z = f.z0 + (j + .5) * f.cell; if (Math.abs(Z - z) > d) continue; for (let i = 0; i < f.w; i++) { if (f.a[j * f.w + i]) continue; const X = f.x0 + (i + .5) * f.cell, e = Math.hypot(X - x, Z - z); if (e < d) { d = e; best = [X, Z]; } } } return best; };
+  const find = (f) => (x, z, far = 1.5) => { let best = null, d = far; for (let j = 0; j < f.h; j++) { const Z = f.z0 + (j + .5) * f.cell; if (Math.abs(Z - z) - f.cell / 2 > d) continue; for (let i = 0; i < f.w; i++) { if (f.a[j * f.w + i]) continue; const X = f.x0 + (i + .5) * f.cell, e = Math.hypot(Math.max(0, Math.abs(X - x) - f.cell / 2), Math.max(0, Math.abs(Z - z) - f.cell / 2)); if (e < d) { d = e; best = [Math.max(X - f.cell / 2, Math.min(X + f.cell / 2, x)), Math.max(Z - f.cell / 2, Math.min(Z + f.cell / 2, z))]; } } } return best; }; // the very spot if it is free, or else the nearest edge of what is
   const at = Object.fromEntries(Object.entries(free).map(([n, f]) => [n, find(f)])), step = (x) => -Math.max(0, Math.min(STAIRS.n, Math.floor((x - STAIRS.land) / STAIRS.tread) + 1)) * STAIRS.rise;
   // the nearest place to a point where somebody could stand: [x, floor, z], or null
   function stand(x, y, z) {
@@ -40,13 +40,13 @@ export function placed({ group, solid, free }) {
     return best && { ...best, p: o.clone().addScaledVector(d, best.t) };
   }
   // ---- what a line from o along d points at
-  function resolve(h, o, d) { // h: what it met
+  function resolve(h, o, d, held) { // h: what it met. held: the seat it was on a moment ago, which it lets go of a little later, so that it doesn't flicker between two
     const from = level(o.y, o.z), p = h.p.clone(), upstairs = o.y > -.6; let floor = floorAt(p.x, p.y, p.z);
     if (h.zone === 'doorOpen' && from === 'shop' && s.open === 1) return { kind: 'leaf', p };
     if (s.open === 1 && from === 'shop' && p.z < SHOP.z + .38 && p.x > DOOR.x0 - .02 && p.x < DOOR.x1 + .04 && p.y < DOOR.h) { const to = stand(-2.75, 0, MID); return { kind: 'floor', to, p: V(...to), way: true }; }
     if (!s.open && (from === 'shop' || from === 'street') && p.z < SHOP.z - .02) return null;
     if (Math.abs(p.z) < .22 && Math.abs(p.x) < .56 && p.y < 2.25 && upstairs && (from === 'shop' || from === 'street')) { const to = stand(0, 0, from === 'shop' ? 1.2 : -.9); return { kind: 'floor', to, p: V(...to), way: true }; } // the glass door: you go through it
-    let best = null, near = .5; for (const q of SEATS) { if ((q.foot < -1) !== (p.y < -1)) continue; const e = Math.hypot(q.x - p.x, q.z - p.z); if (e < near && p.y > q.foot + .2 && p.y < q.y + .75) { near = e; best = q; } } if (best) return { kind: 'seat', seat: best, p: V(best.x, best.y + .02, best.z) };
+    let best = null, near = .5; for (const q of SEATS) { if ((q.foot < -1) !== (p.y < -1)) continue; const e = Math.hypot(q.x - p.x, q.z - p.z) - (q === held ? .12 : 0); if (e < near && p.y > q.foot + .2 && p.y < q.y + .75) { near = e; best = q; } } if (best) return { kind: 'seat', seat: best, p: V(best.x, best.y + .02, best.z) };
     const flat = p.y - floor < .11 && d.y < 0; if (flat) { const t = (floor - o.y) / d.y; if (t < h.t + .6) p.copy(o).addScaledVector(d, t); } else p.addScaledVector(V(d.x, 0, d.z).normalize(), -.45);
     const to = stand(p.x, p.y < -1 || (!upstairs && p.z > BAR.z0) ? -3 : 0, p.z); if (!to) return null; return { kind: flat && Math.hypot(to[0] - p.x, to[2] - p.z) < .5 ? 'floor' : 'near', to, p: V(...to) };
   }

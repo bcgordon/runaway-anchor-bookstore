@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { TessellateModifier } from 'three/addons/modifiers/TessellateModifier.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { models } from './mats.js';
 import { fewer } from './fewer.js';
@@ -18,8 +19,8 @@ export async function load(names) {
       let g = o.geometry.clone().applyMatrix4(o.matrixWorld); if (keep < .95) g = fewer(g, Math.round(g.index.count / 3 * keep)); list.push({ name: o.name, key, g }); });
   }));
 }
-// Puts one down. only: a test on the names of its pieces. from: the point of the model that should stand at `at`. glow: { piece: how much it shines }
-export function put(kit, n, at, ry = 0, s = 1, { only, from = [0, 0, 0], glow = {}, tones = {}, c, r, swap = {} } = {}) {
+// Puts one down. fine: cut its faces up until no edge is longer than this, for big plain ones, which are lit at their corners. only: a test on the names of its pieces. from: the point of the model that should stand at `at`. glow: { piece: how much it shines }
+export function put(kit, n, at, ry = 0, s = 1, { only, fine, from = [0, 0, 0], glow = {}, tones = {}, c, r, swap = {} } = {}) {
   const m = new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion().setFromEuler(new THREE.Euler(r?.[0] || 0, ry, r?.[2] || 0, 'YXZ')), new THREE.Vector3(s, s, s)).multiply(new THREE.Matrix4().makeTranslation(-from[0], -from[1], -from[2]));
-  for (const p of got[n]) { if (only && !only(p.name)) continue; if (swap[p.name] === null) continue; kit.add(swap[p.name] || p.key, p.g, { m, c: tones[p.name] || c, glow: glow[p.name] }); }
+  for (const p of got[n]) { if (only && !only(p.name)) continue; if (swap[p.name] === null) continue; kit.add(swap[p.name] || p.key, fine ? new TessellateModifier(fine, 5).modify(p.g) : p.g, { m, c: tones[p.name] || c, glow: glow[p.name] }); }
 }

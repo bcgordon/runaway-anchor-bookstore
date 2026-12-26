@@ -2,32 +2,34 @@ import * as THREE from 'three';
 import { panel, picture, clock, INK } from './panel.js';
 import { plex, onPlex, signIn, cancel, signOut, wake, get, page, art, plain, fileUrl, piecesUrl, stopPieces, report, seen } from './plex.js';
 import { material, RANGE, LOW } from './mats.js';
-import { ROLL } from './plan.js';
+import { ROLL, HEAD } from './plan.js';
 import { door } from './sounds.js';
 import reel from './film/sunday.mp4?url';
 
-// The big screen in the bar. Pull its brass ring and it rolls down before the records, and shows videos from the visitor's own Plex, the same ones myStereo plays. Taken from the first Runaway Anchor (its wall, and the roller in its den).
-// The case it lives in is part of the room (listening() in src/world/below.js). The rest is made here, so changing it needs no new light.
+// The big screen in the bar. It is hidden inside the last beam. Turn the marble head on the low bookcase to face it and it rolls down before the records, and shows videos from the visitor's own Plex, the same ones myStereo plays. Taken from the first Runaway Anchor (its wall, and the roller in its den).
+// The beam and the head are part of the room (src/world/below.js). The rest is made here, so changing it needs no new light.
 // `menu` is the big picture, `strip` the row of buttons under it, `film` the moving picture that sits just in front.
 // While a film plays, its title and the buttons go dark by themselves, so that only the film is left. Move a pointer on the screen and they are back.
 const REST = 4000, OUT = 700, IN = 180, SWAY = .035; // how long they stay after the last thing you did, and how long they take to go and to come back, in ms; and how far a hand that is only resting may sway, in radians
 const NEXT = 10000, WATCHED = .9; // how long the card with the next episode is up before it starts, in ms; and how much of something you have to have seen for Plex to call it watched
-const EDGE = .04, CORD = .26, ASIDE = -.98, DOWN = 1900, UP = 1300, ease = (t) => t * t * (3 - 2 * t); // ASIDE: how far from the middle the ring hangs
+const EDGE = .04, DOWN = 1900, UP = 1300, ease = (t) => t * t * (3 - 2 * t);
 const SAMPLE = { house: true, title: 'A Sunday at The Meadows', url: reel };
 
-// me: { say, over, still(): somebody would rather things didn't move, quietMusic, common, zones, clear(solid): get whoever stands there out of the way }
-export function screen(scene, { say, over, still, quietMusic, common, zones, clear }) {
+// me: { head: the marble one, a list of meshes, say, over, still(): somebody would rather things didn't move, quietMusic, common, zones, clear(solid): get whoever stands there out of the way }
+export function screen(scene, { head, say, over, still, quietMusic, common, zones, clear }) {
   const { w } = ROLL, high = w * 1800 / 2600, low = w * 191 / 2600, long = high + low + EDGE * 2, root = new THREE.Group(), hits = []; root.name = 'screen'; root.position.set(ROLL.x, ROLL.y, ROLL.z); root.rotation.y = Math.PI; scene.add(root);
   const flat = (W, H, z, o) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial(o)); m.position.z = z; root.add(m); return m; };
   const show = (W, H, at) => { const m = flat(W, H, .006, {}); m.position.y = -EDGE - at; m.visible = false; return m; }, menu = show(w, high, high / 2), strip = show(w, low, high + low / 2), film = show(w, w * 9 / 16, (high + low) / 2); film.position.z = .012;
   const cloth = new THREE.Group(); root.add(cloth); for (const [W, z, c, back] of [[w + EDGE * 2, -.004, 0x0c0b0a], [w - .02, 0, 0x8d7a5e], [w + EDGE * 2, -.008, 0x14110e, true]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, 1).translate(0, -.5, z), new THREE.MeshBasicMaterial({ color: c })); if (back) m.geometry.rotateY(Math.PI).translate(0, 0, 2 * z); cloth.add(m); } // one metre long here, and stretched to how far it is out
   const shade = flat(w, high + low, .009, { color: 0, transparent: true, opacity: 0, depthWrite: false }); shade.position.y = -EDGE - (high + low) / 2; shade.visible = false; shade.renderOrder = 1; // a black sheet between the film and everything else. Fading it costs nothing; painting the buttons again and again would
-  // the rod at its foot, and the cord with the ring: real brass, in about the light there is under the last beam
-  const hem = new THREE.Group(); root.add(hem); hem.position.z = .002; { const bits = [[new THREE.CylinderGeometry(.013, .013, w + EDGE * 2 + .02, 14).rotateZ(Math.PI / 2), 0, -.012], [new THREE.CylinderGeometry(.0045, .0045, CORD, 10), ASIDE, -.024 - CORD / 2], [new THREE.TorusGeometry(.05, .0095, 16, 48), ASIDE, -.024 - CORD - .05]];
-    const code = (v) => (Math.log2(v + 2 ** LOW) - LOW) / RANGE, fill = (g, name, n, f) => { const c = g.attributes.position.count, a = new Float32Array(c * n); for (let i = 0; i < c; i++) a.set(f, i * n); g.setAttribute(name, new THREE.BufferAttribute(a, n)); };
-    Promise.all(['brass', 'brassOld'].map((n) => material(n, 'v', zones.bar, common))).then((mats) => bits.forEach(([g, x, y], i) => { fill(g, 'tone', 4, [1, 1, 1, 0]); fill(g, 'lit', 4, (i ? [2.2, 1.45, .8] : [.5, .3, .16]).map(code).concat(1)); fill(g, 'aim', 4, [.5, .7, .6, 1]); const m = new THREE.Mesh(g, mats[i ? 0 : 1]); m.position.set(x, y, .012); hem.add(m); })).catch(console.error); }
-  const box = (W, H, D, kind) => { const m = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), new THREE.MeshBasicMaterial({ visible: false })); m.userData = { kind, size: [W, H, D] }; root.add(m); return m; }, ring = box(.26, .44, .16, 'roll'), front = box(w + EDGE * 2, long, .02, 'wall'); ring.position.x = ASIDE; front.position.set(0, -long / 2, -.02);
-  menu.userData = { kind: 'panel', size: [w, high] }; strip.userData = { kind: 'panel', size: [w, low] }; hits.push(ring);
+  // the batten at its foot. Rolled up, it fills the slot in the beam, so that nothing of the screen shows
+  const hem = new THREE.Group(); root.add(hem); { const g = new THREE.BoxGeometry(w + EDGE * 2 + .02, .03, .031), n = g.attributes.position.count, code = (v) => (Math.log2(v + 2 ** LOW) - LOW) / RANGE, fill = (name, f) => { const a = new Float32Array(n * 4); for (let i = 0; i < n; i++) a.set(f, i * 4); g.setAttribute(name, new THREE.BufferAttribute(a, 4)); }; const uv = g.attributes.uv; for (let i = 0; i < n; i++) uv.setXY(i, uv.getY(i) * .03, uv.getX(i) * 2.2);
+    fill('tone', [1, 1, 1, 0]); fill('lit', [.5, .3, .16].map(code).concat(1)); fill('aim', [.5, .7, .6, 1]); material('walnut', 'v', zones.bar, common).then((mat) => { const m = new THREE.Mesh(g, mat); m.position.y = .0155; hem.add(m); }).catch(console.error); }
+  // the head turns about its own middle, with the light it has at rest
+  const TURN = new THREE.Matrix4(), R = new THREE.Matrix4(); for (const m of head) m.matrixAutoUpdate = false;
+  let faced = 0; const face = (t) => { faced = t; TURN.makeTranslation(...HEAD.at).multiply(R.makeRotationY(t * HEAD.turn)).multiply(R.makeTranslation(-HEAD.at[0], -HEAD.at[1], -HEAD.at[2])); for (const m of head) { m.matrix.copy(TURN); m.matrixWorldNeedsUpdate = true; } };
+  const box = (W, H, D, kind) => { const m = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), new THREE.MeshBasicMaterial({ visible: false })); m.userData = { kind, size: [W, H, D] }; root.add(m); return m; }, bust = box(.4, .62, .4, 'roll'), front = box(w + EDGE * 2, long, .02, 'wall'); scene.add(bust); bust.position.set(HEAD.at[0], HEAD.at[1] + .29, HEAD.at[2]); front.position.set(0, -long / 2, -.02);
+  menu.userData = { kind: 'panel', size: [w, high] }; strip.userData = { kind: 'panel', size: [w, low] }; hits.push(bust);
 
   const ui = panel(2600, 1800, .75), keys = panel(2600, 191, .8), el = document.createElement('video'); el.crossOrigin = 'anonymous'; el.playsInline = true; el.disableRemotePlayback = true; el.preload = 'auto';
   const moving = new THREE.VideoTexture(el); menu.material.map = ui.map; strip.material.map = keys.map; film.material.map = moving; menu.userData.rows = ui.rows; strip.userData.rows = keys.rows;
@@ -39,14 +41,14 @@ export function screen(scene, { say, over, still, quietMusic, common, zones, cle
   const fit = () => { const a = el.videoWidth / el.videoHeight || 16 / 9, A = 16 / 9; film.scale.set(Math.min(1, a / A), Math.min(1, A / a), 1); };
 
   // ---- rolling it down and up
-  let k = 0, tug = 0, turned = 0, goal = false, busy = false;
+  let k = 0, turned = 0, goal = false, busy = false;
   const swap = (q, on) => { const i = hits.indexOf(q); if (on && i < 0) hits.push(q); if (!on && i >= 0) hits.splice(i, 1); };
   function set(to) { // how far out it is. All the way, there is a picture on it
-    k = to; cloth.visible = k > .002; cloth.scale.y = Math.max(.002, k * long); hem.position.y = -Math.max(.0, k * long) - tug; ring.position.y = hem.position.y - .024 - CORD / 2 - .04; swap(front, k > .05); for (const m of [menu, strip]) { m.visible = k === 1; swap(m, k === 1); } if (k < 1) film.visible = shade.visible = false;
+    k = to; cloth.visible = k > .002; cloth.scale.y = Math.max(.002, k * long); hem.position.y = -k * long; swap(front, k > .05); for (const m of [menu, strip]) { m.visible = k === 1; swap(m, k === 1); } if (k < 1) film.visible = shade.visible = false;
   }
   async function roll(down = !goal) {
     if (busy || down === goal) return; const mine = ++turned, on = () => mine === turned; busy = true; if (down) await clear(); else { pause(); } goal = down; say(down ? 'The big screen comes down.' : 'The big screen goes back up.');
-    const quick = still(); await over(quick ? 30 : 280, (t) => { if (on()) { tug = .05 * Math.sin(Math.PI * t); set(k); } }); tug = 0; if (!down) set(.999); door(down ? 'unroll' : 'rollup', .4, (down ? DOWN : UP) / 1000);
+    const quick = still(); const was = faced; await over(quick ? 60 : 900, (t) => { if (on()) face(was + ((down ? 1 : 0) - was) * ease(t)); }); await over(quick ? 30 : 250, () => {}); if (!down) set(.999); door(down ? 'unroll' : 'rollup', .4, (down ? DOWN : UP) / 1000);
     await over(quick ? 60 : down ? DOWN : UP, (t) => { if (on()) set(down ? Math.min(.999, ease(t)) : .999 * (1 - ease(t))); }); set(down ? 1 : 0); busy = false; if (down) begin();
   }
 
@@ -178,7 +180,7 @@ export function screen(scene, { say, over, still, quietMusic, common, zones, cle
 
   let then = 0, changed = true; const V = new THREE.Vector3(); set(0); draw();
   return {
-    el, hits, root, ring, menu, strip, film, roll, play, choose, begin, pause, stop: () => stop(), ui, keys, get out() { return k; }, get down() { return goal; }, get busy() { return busy; }, get showing() { return now; }, get list() { return list; }, get tabs() { return tabs; }, get next() { return up && after; }, get muted() { return muted; }, get bare() { return bare && dusk === 1; },
+    el, hits, root, bust, menu, strip, film, roll, play, choose, begin, pause, stop: () => stop(), ui, keys, get out() { return k; }, get faced() { return faced; }, get down() { return goal; }, get busy() { return busy; }, get showing() { return now; }, get list() { return list; }, get tabs() { return tabs; }, get next() { return up && after; }, get muted() { return muted; }, get bare() { return bare && dusk === 1; },
     get dark() { return !!now && !el.paused && !up && k === 1; }, // a film is running, so the lamps go low
     get fresh() { const c = changed || !!now && !el.paused || dusk > 0 && dusk < 1; changed = false; return c; }, // something on it has changed since it was last asked
     hush() { hold(); if (now && !muted) { muted = true; drawKeys(); } }, // the music was turned on, so the picture carries on without sound

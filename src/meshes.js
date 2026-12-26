@@ -6,7 +6,7 @@ import { ZONES } from './plan.js';
 export const W = 4096;
 export async function meshes(list, sheet, aimed) {
   const common = { sheet: { value: sheet }, aimed: { value: aimed }, expose: { value: 1.45 }, raw: { value: 0 } }, group = new THREE.Group(), zones = {}, blackCube = new THREE.WebGLCubeRenderTarget(1).texture;
-  for (const [n, z] of Object.entries(ZONES)) if (!z.as) zones[n] = { env: { value: blackCube }, boxMin: { value: new THREE.Vector3(...z.box[0]) }, boxMax: { value: new THREE.Vector3(...z.box[1]) }, eye: { value: new THREE.Vector3(...z.eye) }, room: { value: z.room }, fog: { value: new THREE.Vector3(.4, .44, .48) }, haze: { value: n === 'street' ? .012 : 0 } };
+  for (const [n, z] of Object.entries(ZONES)) if (!z.as) zones[n] = { env: { value: blackCube }, boxMin: { value: new THREE.Vector3(...z.box[0]) }, boxMax: { value: new THREE.Vector3(...z.box[1]) }, eye: { value: new THREE.Vector3(...z.eye) }, room: { value: z.room }, glows: { value: 1 }, fog: { value: new THREE.Vector3() }, haze: { value: n === 'street' ? .012 : 0 } };
   for (const g of list) {
     const geo = new THREE.BufferGeometry(), F = (name, a, s, norm, T = THREE.BufferAttribute) => geo.setAttribute(name, new T(a, s, norm)); F('position', g.pos, 3); F('normal', g.nor, 4, true); F('uv', g.uv, 2); F('tone', g.tone, 4, false, THREE.Float16BufferAttribute);
     if (g.kind === 'lm') F('luv', g.luv, 2, true); else { F('lit', g.lit, 4, true); F('aim', g.aim, 4, true); }
