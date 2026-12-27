@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { put } from '../models.js';
 import * as t from '../things.js';
-import { sign } from '../paint.js';
+import { sign, STACKS } from '../paint.js';
 import { dice } from '../kit.js';
 import { rugged, cases, washes, palm } from './shop.js';
 import { candle, readingLamp, curtain, cafeTable, lowTable, oil } from './parlour.js';
@@ -114,4 +114,9 @@ function listening(k, r) {
   palm(k, 3.5, 0, -1.72, .95, 'a');
 }
 const cellOf = (i) => (u, v) => [(i % 8 + .003 + u * .994) / 8, 1 - (Math.floor(i / 8) + .997 - v * .994) / 4];
-export function records(k, r, x0, x1, y, z) { let x = x0; const C = [0xd8cdb4, 0x1b1b1d, 0x7a2a22, 0x27485a, 0xc09a52, 0x35543f, 0xe4dcc8, 0x54303e, 0x9a5a36, 0x6a7a80]; while (x < x1) { const c = C[Math.floor(r() * C.length)], w = .0032 + r() * .0022, h = .306 + r() * .008, q = z - r() * .012; k.leaf('matt', [x, y, q], [w, 0, 0], [0, h, 0], undefined, new THREE.Color(c).multiplyScalar(.75 + r() * .4)); if (r() < .25) { k.leaf('matt', [x, y + h, q], [w, 0, 0], [0, 0, -.1], undefined, c); } x += w + .0004 + (r() < .06 ? .004 : 0); } k.leaf('matt', [x0, y + .3, z - .02], [x1 - x0, 0, 0], [0, 0, -.26], undefined, 0x8a8272); k.leaf('matt', [x1, y, z - .012], [0, 0, -.28], [0, .305, 0], undefined, 0x8a7a62); }
+// Records side by side, x0 to x1. Each is thinner than a dot of the headset's picture from across the room, so they aren't separate shapes, which would shimmer: they are painted side by side on a sheet (stacks in src/paint.js), which blurs evenly as it gets smaller
+export function records(k, r, x0, x1, y, z) {
+  let x = x0; while (x < x1) { r(); const w = .0032 + r() * .0022; r(); r(); r(); r(); x += w + .0004 + (r() < .06 ? .004 : 0); } // so that all that comes after stays where it was
+  const w = x1 - x0, { wide, high, rows } = STACKS, row = Math.floor(Math.abs(x0 * 37 + y * 11 + z * 5) % rows), u0 = Math.abs(x0 * 7.3 + y * 3.1) % 1, front = z - .006; k.quad('stacks', [x0, y, front], [w, 0, 0], [0, high, 0], { uv: (u, v) => [u0 + u * w / wide, 1 - (row + 1 - (.006 + v * .988)) / rows] });
+  k.quad('matt', [x0, y + high - .004, front], [w, 0, 0], [0, 0, -.29], { c: 0x5a5346 }); k.quad('matt', [x1, y, front], [0, 0, -.29], [0, high - .004, 0], { c: 0x4a4034 });
+}

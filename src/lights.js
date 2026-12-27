@@ -2,12 +2,12 @@ import { RANGE, LOW } from './mats.js';
 
 // Ways to light a room: everything up, the way it was made, or only the fire, the candles and the small lamps; and, where there is a screen, everything turned very low for a film. The shop has its own choice; the bar and the room behind it share one.
 // All of it was worked out ahead of time, twice: with every lamp, and with only the small ones (rest in src/bake.js). Any other light is a mix of the two, so the headset has nothing more to do for it.
-// on: how much the lamps on the walls and the ceiling give, in red, green and blue. eye: how wide your eyes open for it
+// lift: the colour the deepest shadows stop at, 0 to 1. dusk: how much of each colour your eyes let in: the less light, the warmer. on: how much the lamps on the walls and the ceiling give, in red, green and blue. eye: how wide your eyes open for it
 export const LIGHTS = {
   bright: { name: 'Bright', on: [2.4, 2.7, 3.3], eye: 1.05 },
   warm: { name: 'Warm', on: [1, 1, 1], eye: 1 },
-  low: { name: 'Candlelight', on: [.2, .165, .13], eye: 1.65 },
-  movie: { name: 'Movie', on: [.36, .3, .24], eye: .72, only: 'bar' }, // very dim, never pitch black
+  low: { name: 'Candlelight', on: [.2, .165, .13], eye: 1.65, lift: [.05, .033, .017], dusk: [1.02, .97, .84] },
+  movie: { name: 'Movie', on: [.36, .3, .24], eye: .72, lift: [.066, .043, .022], dusk: [1.05, .96, .76], only: 'bar' }, // very dim, never pitch black
 };
 export const CHOICES = Object.keys(LIGHTS), ROOMS = { shop: ['shop'], bar: ['bar', 'den'] }; // ROOMS: which parts of the sheet (GROUPS in src/kit.js) go with each choice
 export const choicesOf = (room) => CHOICES.filter((n) => !LIGHTS[n].only || LIGHTS[n].only === room);

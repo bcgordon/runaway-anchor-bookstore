@@ -2,13 +2,14 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { TessellateModifier } from 'three/addons/modifiers/TessellateModifier.js'; import { toCreasedNormals, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { put } from './models.js';
-import { cell, spineBase, SPINES, sign } from './paint.js';
+import { cell, spineBase, SPINES, sign, STACKS } from './paint.js';
 import { GALLERY, onSheet } from './gallery.js';
 
 // Furniture and small things, in metres. Each stands at the middle of its foot and faces +z, unless it says otherwise.
 export const RB = (w, h, d, r = .01, n = 2) => new RoundedBoxGeometry(w, h, d, n, r);
 const PAPER = 0xd8ccb0, tilt = (x, y, z, rx, ry, rz) => ({ at: [x, y, z], r: [rx, ry, rz] });
 
+const TOPS = 0x8d8067; // the tops of the pages, in the shade of the shelf above
 // ---- a row of books from x0 to x1 standing on y, their backs at z, facing +z. room: how high the shelf is
 export function row(k, r, x0, x1, y, z, room, { thin = 0, deep = .2, loose = .06, skip } = {}) {
   let x = x0 + .004 + r() * .02; const base = (i) => spineBase(i);
@@ -20,7 +21,7 @@ export function row(k, r, x0, x1, y, z, room, { thin = 0, deep = .2, loose = .06
     }
     if (roll < loose && x1 - x > .14) { x += .03 + r() * .07; if (r() < .6) continue; }
     const b = Math.floor(r() * SPINES.n), old = b % 3 === 0, w = (old ? .022 : .016) + r() * r() * .034 - thin, h = Math.min(room - .025, (old ? .19 : .175) + r() * .085), d = Math.min(deep - .02, h * (.66 + r() * .08)), f = cell(b, 32, 4, 0), zz = z - r() * r() * .022; if (x + w > x1) break; const lean = roll > .975 && x1 - x > .1 ? .16 : 0;
-    const put4 = (kk) => { kk.leaf('books', [0, 0, 0], [w, 0, 0], [0, h, 0], f); kk.leaf('paper', [.0025, h - .003, 0], [w - .005, 0, 0], [0, 0, -d + .004], undefined, PAPER); for (const s of [0, 1]) { kk.leaf('matt', s ? [w, 0, 0] : [0, 0, -d], s ? [0, 0, -d] : [0, 0, d], [0, h, 0], undefined, base(b)); kk.leaf('matt', [s ? w - .0025 : 0, h, 0], [.0025, 0, 0], [0, 0, -d], undefined, base(b)); } };
+    const put4 = (kk) => { kk.leaf('books', [0, 0, 0], [w, 0, 0], [0, h, 0], f); kk.leaf('paper', [0, h - .001, 0], [w, 0, 0], [0, 0, -d + .004], undefined, TOPS); for (const s of [0, 1]) { kk.leaf('matt', s ? [w, 0, 0] : [0, 0, -d], s ? [0, 0, -d] : [0, 0, d], [0, h, 0], undefined, base(b)); } }; // the edges of the covers are left out: a line that thin only sparkles
     const old2 = k.m, m = new THREE.Matrix4().makeRotationZ(-lean).setPosition(x + (lean ? .004 : 0), y + .001, zz); k.m = old2 ? old2.clone().multiply(m) : m; put4(k); k.m = old2; x += w + (lean ? h * Math.sin(lean) + .004 : .0006);
   }
 }
@@ -56,7 +57,10 @@ export function cdDeck(k, x, y, z, ry) { k.at(x, y, z, ry, () => { k.add('steel'
 export function speaker(k, x, y, z, ry, h = .36, mat = 'walnut') { k.at(x, y, z, ry, () => { const w = h * .58, d = h * .68; k.box(mat, -w / 2, 0, -d / 2, w / 2, h, d / 2, { bevel: .004, d: .8 }); k.add('black', RB(w - .014, h - .014, .008, .002, 1), { at: [0, h / 2, d / 2 + .002] }); for (const [yy, R] of [[h * .34, w * .37], [h * .77, w * .16]]) { k.add('steel', new THREE.TorusGeometry(R, .005, 8, 36), { at: [0, yy, d / 2 + .007] }); k.lathe('matt', [[0, .008], [R * .28, .006], [R * .32, -.012], [R * .9, .003], [R, .006]].reverse(), { at: [0, yy, d / 2 + .004], r: [Math.PI / 2, 0, 0], c: 0x1a1a1b, n: 32 }); } }); }
 export function headphones(k, x, y, z, ry) { k.at(x, y, z, ry, () => { k.lathe('brassOld', [[.05, 0], [.052, .01], [.008, .016], [.007, .25]], { n: 20 }); k.add('brassOld', new THREE.SphereGeometry(.014, 14, 10), { at: [0, .255, 0] }); k.tube('leather', Array.from({ length: 13 }, (_, i) => { const a = i / 12 * Math.PI; return [Math.cos(a) * .078, .19 + Math.sin(a) * .08, 0]; }), .009); for (const s of [-1, 1]) { k.cyl('black', .038, .038, .026, { at: [s * .088, .175, 0], r: [0, 0, Math.PI / 2], n: 24 }); k.add('leather', new THREE.TorusGeometry(.03, .011, 10, 24), { at: [s * .07, .175, 0], r: [0, Math.PI / 2, 0] }); } }); }
 export function screen(k, x, y, z, ry, w = .4, tip = -.2) { const h = w * .6875; k.at(x, y, z, ry, () => { const m = k.m.clone(); k.m = m.clone().multiply(new THREE.Matrix4().makeRotationX(tip).setPosition(0, h / 2 + .05, 0)); k.add('walnut', RB(w + .03, h + .03, .022, .007, 2), { at: [0, 0, -.012] }); k.leaf('signs', [-w / 2, -h / 2, .001], [w, 0, 0], [0, h, 0], sign('stereo'), 0xffffff, .9); k.m = m; k.add('brassOld', RB(.16, .012, .12, .005), { at: [0, .006, -.02] }); k.cyl('brassOld', .008, .008, .12, { at: [0, .06, -.03], n: 12 }); }); }
-export function cdRow(k, r, x0, x1, y, z) { let x = x0; const C = [0xd8d2c4, 0x1c1c1e, 0x7a2a22, 0x25485a, 0xc79a4a, 0x3b5a48, 0xe6e0d4, 0x4a3550, 0xb05a34]; while (x < x1 - .011) { if (r() < .02) x += .03; const c = C[Math.floor(r() * C.length)], q = r() * .006, o = z - q, ink = new THREE.Color(c).getHSL({}).l > .5 ? 0x222222 : 0xe9dfc8; k.leaf('gloss', [x, y, o], [.0098, 0, 0], [0, .125, 0], undefined, c); k.leaf('matt', [x + .0035, y + .03, o + .0004], [.0028, 0, 0], [0, .05 + r() * .03, 0], undefined, ink); k.leaf('gloss', [x, y + .125, o], [.0098, 0, 0], [0, 0, -.14], undefined, 0x9a9a98); k.leaf('gloss', [x + .0098, y, o], [0, 0, -.14], [0, .125, 0], undefined, 0x2a2a2c); x += .0104; } }
+export function cdRow(k, r, x0, x1, y, z) { // painted side by side, like the records downstairs: see there
+  let x = x0; while (x < x1 - .011) { if (r() < .02) x += .03; r(); r(); r(); x += .0104; } // so that all that comes after stays where it was
+  const w = x1 - x0, { wide, rows, disc } = STACKS, u0 = Math.abs(x0 * 5.7 + y * 3.9) % 1, o = z - .003; k.quad('stacks', [x0, y, o], [w, 0, 0], [0, disc, 0], { uv: (u, v) => [u0 + u * w / wide, (.006 + v * .988) / rows] }); k.quad('matt', [x0, y + disc, o], [w, 0, 0], [0, 0, -.14], { c: 0x55534e }); k.quad('matt', [x1, y, o], [0, 0, -.14], [0, disc, 0], { c: 0x2a2a2c });
+}
 // a bin of things to flick through: fronts leaning back, one behind the other. sheet: cds or sleeves
 export function flick(k, r, sheet, x, y, z, size, n, depth) { for (let i = 0; i < n; i++) { const q = i / n, zz = z + depth / 2 - q * depth, f = cell(Math.floor(r() * 32), 8, 4, .0004), a = .13 + r() * .06, dy = r() * .006; k.leaf(sheet, [x - size / 2 + (r() - .5) * .006, y + dy, zz], [size, 0, 0], [0, size * Math.cos(a), -size * Math.sin(a)], f); if (i < 3 || i % 4 === 0) k.leaf('matt', [x + size / 2, y + dy, zz], [0, 0, -.004], [0, size * Math.cos(a), -size * Math.sin(a)], undefined, 0x999080); } }
 

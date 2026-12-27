@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 // A room is a few very big shapes, one for each kind of surface, and a shape is drawn whole if any of it is in view. This cuts the big ones into pieces by where they stand, so what is behind you isn't drawn.
 // Nothing is copied: the pieces share the corners, their light and one list of triangles, each with its own stretch of it. The whole shape stays, undrawn, for whatever looks it up or changes its light.
-const BIG = 9000, SMALL = 2400, MOST = 6; // in triangles: what is worth cutting, and the least a piece should have. MOST: pieces along the longer side
+const BIG = 9000, SMALL = 2400, MOST = 7; // in triangles: what is worth cutting, and the least a piece should have. MOST: pieces along the longer side
 export function split(group, leave = []) {
   const all = []; group.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.frustumCulled && o.geometry.index && o.geometry.index.count >= BIG * 3 && !o.geometry.groups.length && !o.material.transparent && !leave.includes(o)) all.push(o); }); for (const m of all) cut(m); return all.length;
 }

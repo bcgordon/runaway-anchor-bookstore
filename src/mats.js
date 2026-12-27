@@ -3,7 +3,7 @@ import * as paint from './paint.js';
 import { OUTLOOK } from './plan.js';
 
 // What everything is made of. tex: photographs of a real surface (colour, bumps, and shade/roughness). size: how many metres one picture covers. tint: mixed into the colour. rough: how blurred reflections are (times the picture's own). metal, bump: 0 to 1.
-// draw: painted by paint.js instead. print: a picture on a wall, which keeps the lamps off itself: no shine, and no bright patch under the lamp over it. All of it runs in one small shader, with light worked out ahead of time, which is what a Quest 3 can keep up with.
+// draw: painted by paint.js instead. soft: how much sooner its fine lines run together as you step away, for things striped so finely that they would sparkle. print: a picture on a wall, which keeps the lamps off itself: no shine, and no bright patch under the lamp over it. All of it runs in one small shader, with light worked out ahead of time, which is what a Quest 3 can keep up with.
 export const MATS = {
   brick: { tex: 'red_brick', size: 2, tint: [.6, .6, .6], bump: 1.1 }, brickOld: { tex: 'worn_brick_wall', size: 2.4, bump: 1.2, tint: [.8, .74, .68] }, brickDark: { tex: 'dark_brick_wall', size: 2, bump: 1 }, brickBar: { tex: 'red_brick', size: 2, tint: [.48, .47, .46], bump: 1.2 }, brickPale: { tex: 'red_brick', size: 2, tint: [1.25, 1.2, 1.1], bump: 1 },
   pave: { tex: 'concrete_pavement', size: 2.6, rough: .95, tint: [.8, .76, .69] }, road: { tex: 'asphalt_02', size: 3, rough: 1, tint: [.62, .62, .64], bump: 1 }, stone: { tex: 'marble_01', size: 2.2, rough: 1 }, slate: { tex: 'slate_floor_02', size: 2, rough: .7 },
@@ -15,7 +15,7 @@ export const MATS = {
   leather: { tex: 'brown_leather', size: .8, rough: .8 }, oxblood: { tex: 'leather_red_02', size: .7, rough: .78, tint: [.62, .5, .5] }, curtain: { tex: 'velour_velvet', size: .6, mono: true, tint: [.42, .045, .05], rough: 1.1, both: true }, firebrick: { tex: 'red_brick', size: 1.1, tint: [.3, .24, .21], bump: 1 }, slabDark: { tex: 'marble_01', size: 1.4, rough: .8, tint: [.09, .1, .095] }, velvet: { tex: 'velour_velvet', size: .6, mono: true, tint: [.18, .6, .58] }, linen: { tex: 'rough_linen', size: .5, mono: true, tint: [1.6, 1.42, 1.15] }, carpet: { tex: 'dirty_carpet', size: 1.2 }, tiles: { tex: 'long_white_tiles', size: 1.3, rough: .7, tint: [1, .97, .9] },
   brass: { flat: [.78, .55, .25], metal: 1, rough: .28 }, brassOld: { flat: [.5, .34, .15], metal: 1, rough: .42 }, steel: { flat: [.62, .62, .62], metal: 1, rough: .24 }, chrome: { flat: [.78, .78, .78], metal: 1, rough: .08 }, iron: { flat: [.05, .05, .052], metal: .3, rough: .5 }, copper: { flat: [.75, .38, .24], metal: 1, rough: .26 },
   plastic: { flat: [1, 1, 1], rough: .42 }, matt: { flat: [1, 1, 1], rough: .85 }, gloss: { flat: [1, 1, 1], rough: .12 }, china: { flat: [.8, .77, .72], rough: .16 }, paper: { flat: [.72, .66, .54], rough: .95 }, vinyl: { draw: 'vinyl', rough: .22, ownUV: true }, lit: { flat: [1, 1, 1], rough: 1 },
-  books: { draw: 'books', rough: .62, ownUV: true }, covers: { draw: 'covers', rough: .4, ownUV: true }, sleeves: { draw: 'sleeves', rough: .55, ownUV: true }, cds: { draw: 'cds', rough: .18, ownUV: true }, signs: { draw: 'signs', rough: .6, ownUV: true }, labels: { draw: 'labels', rough: .7, ownUV: true }, rug: { draw: 'rug', rough: .95, ownUV: true }, tin: { draw: 'tin', drawBump: 'tin', tint: [.5, .44, .34], rough: .55, size: .61, bump: 1 }, facade: { draw: 'facade', rough: .8, ownUV: true }, gallery: { print: true, draw: 'gallery', rough: .5, ownUV: true, tint: [1.3, 1.3, 1.3] }, runaway: { print: true, draw: 'runaway', rough: .5, ownUV: true, tint: [2.9, 2.8, 2.7] }, bartender: { print: true, draw: 'bartender', rough: .45, ownUV: true, tint: [1.1, 1.1, 1.1] }, nameplate: { print: true, draw: 'nameplate', rough: .4, ownUV: true }, petal: { flat: [1, 1, 1], rough: 1, both: true },
+  books: { draw: 'books', rough: .62, soft: .6, ownUV: true }, covers: { draw: 'covers', rough: .4, ownUV: true }, sleeves: { draw: 'sleeves', rough: .55, ownUV: true }, cds: { draw: 'cds', rough: .18, ownUV: true }, signs: { draw: 'signs', rough: .6, ownUV: true }, labels: { draw: 'labels', rough: .7, ownUV: true }, rug: { draw: 'rug', rough: .95, ownUV: true }, tin: { draw: 'tin', drawBump: 'tin', tint: [.5, .44, .34], rough: .55, size: .61, bump: 1 }, facade: { draw: 'facade', rough: .8, ownUV: true }, stacks: { draw: 'stacks', rough: .6, soft: 1.7, ownUV: true }, rack: { print: true, draw: 'rack', rough: .5, ownUV: true, tint: [1.25, 1.25, 1.25] }, gallery: { print: true, draw: 'gallery', rough: .5, ownUV: true, tint: [1.3, 1.3, 1.3] }, runaway: { print: true, draw: 'runaway', rough: .5, ownUV: true, tint: [2.9, 2.8, 2.7] }, bartender: { print: true, draw: 'bartender', rough: .45, ownUV: true, tint: [1.1, 1.1, 1.1] }, nameplate: { print: true, draw: 'nameplate', rough: .4, ownUV: true }, petal: { flat: [1, 1, 1], rough: 1, both: true },
   hide: { tex: 'brown_leather', size: .6, rough: .8, bump: .7 }, tiffany: { draw: 'tiffany', rough: .22, tint: [.45, .45, .45], ownUV: true, own: true }, litOwn: { flat: [1, 1, 1], rough: 1, own: true }, // own: shines only as much as the lamp by the leather chairs is on
   drawer: { flat: [.02, .02, .022], rough: .36 }, // of the CD player, by itself, because it moves
   brassAnchor: { flat: [.5, .34, .15], metal: 1, rough: .42 }, // the one that turns, by itself
@@ -67,7 +67,7 @@ uniform sampler2D map, bumps, arm, sheet, aimed; uniform samplerCube env;
 #ifdef VIEW
 uniform sampler2D view;
 #endif
-uniform vec3 mains, boxMin, boxMax, eye, flat3, tint, fog; uniform float rough, metal, bump, size, expose, room, raw, haze, glows, mono, metalMap;
+uniform vec3 mains, boxMin, boxMax, eye, flat3, tint, fog; uniform float rough, metal, bump, size, expose, room, raw, haze, glows, mono, metalMap; uniform vec3 lift, dusk;
 vec3 light(vec3 v) { return exp2(v * ${RANGE.toFixed(1)} + ${LOW.toFixed(1)}) - ${(2 ** LOW).toFixed(6)}; }
 vec3 toWall(vec3 r) { vec3 d = max((boxMax - vAt) / r, (boxMin - vAt) / r); return vAt + r * max(0., min(d.x, min(d.y, d.z))) - eye; }
 vec3 film(vec3 c) { // the Hill fit of ACES, held back a little so that warm light keeps its colour
@@ -88,7 +88,7 @@ void main() {
 #endif
   vec2 q = vUv / size; vec3 base = flat3 * tint * vTone; float ao = 1., r = rough, m = metal;
 #ifdef MAP
-  vec4 tx = texture(map, q);
+  vec4 tx = texture(map, q, SOFT);
 #ifdef CUT
   if (tx.a < .45) discard;
 #endif
@@ -156,7 +156,7 @@ void main() {
 #endif
   if (haze > 0.) c = mix(c, fog, 1. - exp(-haze * max(0., distance(cameraPosition, vAt) - 6.)));
   if (raw > .5) { colour = vec4(c, 1.); return; }
-  c = pow(film(c * expose), vec3(1. / 2.2));
+  c = pow(film(c * dusk * expose), vec3(1. / 2.2)); c += lift * (1. - c) * (1. - c); // the darkest a headset's screen can go is a bluish grey: in a dim room the shadows are kept a little above that, and warm
 #ifdef VEIL
   if (awake > 0. && awake < 1.) c += vec3(1., .74, .36) * .6 * smoothstep(.05, 0., abs(turn - awake));
 #endif
@@ -182,7 +182,7 @@ export function surface(name) {
 export const models = {}; // surfaces that came with a model: models.js
 
 export async function material(name, kind, zone, common, veil) { // veil: 1 for our shop as it is, -1 for it forgotten
-  const s = await surface(name), D = {}; if (kind === 'lm') D.MAPPED = 1; if (s.map) D.MAP = 1; if (s.arm) D.ARM = 1; if (s.bumps && s.bump) D.BUMPS = 1; if (s.kind === 'pane') D.PANE = 1; if (s.kind === 'flask') D.FLASK = 1; if (name.startsWith('lit')) D.LAMP = 1; if (s.kind === 'view') D.VIEW = 1; if (s.print) D.PRINT = 1; if (veil) D.VEIL = veil; if (common.ownSheet?.value && zone.own?.value) { D.OWN = 1; if (s.own) D.MINE = 1; }
+  const s = await surface(name), D = {}; if (kind === 'lm') D.MAPPED = 1; if (s.map) { D.MAP = 1; D.SOFT = (s.soft || 0).toFixed(1); } if (s.arm) D.ARM = 1; if (s.bumps && s.bump) D.BUMPS = 1; if (s.kind === 'pane') D.PANE = 1; if (s.kind === 'flask') D.FLASK = 1; if (name.startsWith('lit')) D.LAMP = 1; if (s.kind === 'view') D.VIEW = 1; if (s.print) D.PRINT = 1; if (veil) D.VEIL = veil; if (common.ownSheet?.value && zone.own?.value) { D.OWN = 1; if (s.own) D.MINE = 1; }
   const none = blank([255, 255, 255, 255]), v = (a) => new THREE.Vector3(...a), m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vert, fragmentShader: frag, defines: D, uniforms: {
     map: { value: s.map || none }, bumps: { value: s.bumps || none }, arm: { value: s.arm || none }, flat3: { value: v(s.flat) }, tint: { value: v(s.tint) }, rough: { value: s.rough }, metal: { value: s.metal }, bump: { value: s.bump }, size: { value: s.ownUV ? 1 : s.size }, mono: { value: s.mono ? 1 : 0 }, metalMap: { value: s.metalMap || 0 },
     ...common, ...zone } });

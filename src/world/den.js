@@ -6,7 +6,7 @@ import { cases, rugged, washes } from './shop.js';
 import { candle, readingLamp, oil, curtain } from './parlour.js';
 import { records, panelling } from './below.js';
 import { glassLamp } from './nook.js';
-import { deskChair } from './stool.js';
+import { wingChair, upholster } from './leather.js';
 import { DEN, GATE, HEARTH, DESK, SILL, CASE, CDS2 } from '../plan.js';
 
 // A small room nobody has told you about, beyond the wall of records: a fire, a seat in the window, and a desk with a big screen that can show your own computer. It is made of what the bar is made of: green plaster over walnut, dark brick, brass and leather.
@@ -28,6 +28,7 @@ function leafOf(k, zone, x, z) { const old = k.zone, r = dice(91), a = A + T / 2
 export function recordWall(k, r) {
   k.wall('walnut', [0, 0, .01], [LONG, 0, 0], [0, TOP, 0], [[A, 0, B, GATE.h]], { d: .5 }); bay(k, r, 0, A + T / 2, ROWS, 0, TOP, 0); bay(k, r, B - T / 2, LONG, ROWS, 0, TOP, 5); for (const [a, b] of [[0, A], [B, LONG]]) k.box('walnut', a, 0, .3, b, .065, D - .01, { skip: 'yz' });
   const m = (A + B) / 2; for (const [a, b] of [[A - T / 2, m + T / 2], [m - T / 2, B + T / 2]]) bay(k, r, a, b, [2.19], 2.164, TOP, 1);
+  { const old = k.zone; k.zone = 'denShut'; k.quad('walnut', [A, 0, .0115], [B - A, 0, 0], [0, GATE.h, 0], { d: .5 }); k.zone = old; } // behind the records in the door, and across the crack round it, so nothing shows through
   leafOf(k, 'denShut', 0, 0); leafOf(k, 'denOpen', GATE.side, -GATE.back);
   // the way through, which only shows once it is open
   const old = k.zone, z = -.14, d = D - z, a = A + T / 2 + .0015, b = B - T / 2 - .0015, h = GATE.h - .0015; k.zone = 'denGap'; k.quad('walnut', [a, 0, D], [0, 0, -d], [0, h, 0], { turn: true }); k.quad('walnut', [b, 0, z], [0, 0, d], [0, h, 0], { turn: true }); k.quad('walnut', [a, h, z], [b - a, 0, 0], [0, 0, d], {}); k.quad('oldboards', [a, .0025, D + .012], [b - a, 0, 0], [0, 0, -d - .03], { d: 1.2 }); k.box('brass', a, .001, .02, b, .006, .04, { skip: 'y' }); k.zone = old;
@@ -136,5 +137,5 @@ function desk(k, r) {
   // the frame of the screen (the picture itself is src/computer.js), and a soft light behind it
   const e = .022, x0 = x - s.w / 2, x1 = x + s.w / 2, yy = s.y - DEN.y, y0 = yy - s.h / 2, y1 = yy + s.h / 2, f0 = s.z - .02, f1 = s.z + .012; k.at(0, 0, 0, 0, () => { for (const [p, q, u, v] of [[x0 - e, y0 - e, x1 + e, y0], [x0 - e, y1, x1 + e, y1 + e], [x0 - e, y0, x0, y1], [x1, y0, x1 + e, y1]]) k.box('black', p, q, f0, u, v, f1, { bevel: .004, d: .6, skip: 'z' }); k.quad('black', [x0, y0, s.z - .004], [s.w, 0, 0], [0, s.h, 0], { d: .2 }); });
   k.lamp([x, y1 + .05, Z0 + .04], [1, .7, .42], .3, { size: [[s.w - .1, 0, 0], [0, 0, .02]], dir: [0, 1, .25], far: 3 }); for (const q of [-1, 1]) k.lamp([x + q * (s.w / 2 + .05), yy, Z0 + .04], [1, .7, .42], .16, { size: [[0, s.h - .1, 0], [0, 0, .02]], dir: [q, 0, .25], far: 3 });
-  deskChair(k, DESK.x, DESK.chair, PI);
+  k.at(DESK.x, .002, DESK.chair, PI, () => wingChair(upholster(k, [.74, .62, .56])));
 }

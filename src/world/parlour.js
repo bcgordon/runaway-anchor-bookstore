@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { couch, upholster } from './leather.js';
 import { put } from '../models.js';
 import * as t from '../things.js';
 import { SHOP, FIRE } from '../plan.js';
@@ -50,8 +51,8 @@ export function parlour(k, r) {
   // brass picture lamps over the pictures on either side
   k.at(SHOP.x, 0, Z, -Math.PI / 2, () => { k.at(-1.76, 0, 0, 0, () => washes(k, .9, 1, 2.62, 0, .8)); k.at(B + .06, 0, 0, 0, () => washes(k, .9, 1, 2.62, 0, .8)); });
   // ---- the furniture round it
-  rugged(k, 1.95, Z, 2.7, 3.5, 0); put(k, 'sofa_03', [.5, .012, Z], Math.PI / 2, .82); put(k, 'ArmChair_01', [2.3, .012, Z + 1.25], 2.68, .95); put(k, 'ArmChair_01', [2.3, .012, Z - 1.25], .46, .95);
+  rugged(k, 1.95, Z, 2.7, 3.5, 0); k.at(.53, .012, Z, Math.PI / 2, () => couch(upholster(k, [.74, .62, .56]))); put(k, 'ArmChair_01', [2.3, .012, Z + 1.25], 2.68, .95); put(k, 'ArmChair_01', [2.3, .012, Z - 1.25], .46, .95);
   lowTable(k, r, 1.62, Z, 0, (h) => { t.cup(k, -.15, h, .12, 1, 0xe9e2d4, 1, { coffee: true, saucer: true }); t.cup(k, .15, h, .34, 1, 0xe9e2d4, 4, { coffee: true, saucer: true }); t.pile(k, r, .05, h, -.3, 4); t.book(k, 14, [-.12, h + .001, .4], [-Math.PI / 2, 1.2, 0]); for (const [a, b, c] of [[.12, -.02, .2], [.17, .06, .13], [.08, .08, .1]]) candle(k, a, h, b, c); });
   // a small table with a lamp at either end of the sofa
-  for (const [z, i] of [[Z + 1.42, 0], [Z - 1.42, 1]]) { put(k, 'side_table_01', [.45, 0, z], Math.PI / 2, .85, { c: [.5, .4, .35] }); t.tableLamp(k, .42, .47, z, { power: 1.7, h: .46 }); i ? t.cup(k, .56, .47, z + .1, 1, 0xe9e2d4, 2, { coffee: true, saucer: true }) : t.book(k, 25, [.56, .471, z], [-Math.PI / 2, .3, 0]); }
+  for (const [z, i] of [[Z + 1.3, 0], [Z - 1.3, 1]]) { put(k, 'side_table_01', [.45, 0, z], Math.PI / 2, .85, { c: [.5, .4, .35] }); t.tableLamp(k, .42, .47, z, { power: 1.7, h: .46 }); i ? t.cup(k, .56, .47, z + .1, 1, 0xe9e2d4, 2, { coffee: true, saucer: true }) : t.book(k, 25, [.56, .471, z], [-Math.PI / 2, .3, 0]); }
 }

@@ -9,7 +9,7 @@ const rub = (o) => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: 
 
 export function desk({ cam, scene, at: [x, y, z] }) {
   // behind everything, a solid colour, so that a gap in the room never shows your real one
-  const back = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: 0x05070a, side: THREE.BackSide, depthTest: false, depthWrite: false })); back.renderOrder = -1000;
+  const back = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: 0x060403, side: THREE.BackSide, depthTest: false, depthWrite: false })); back.renderOrder = -1000;
   // over everything, the real room, when you get up and walk off: the headset may not show its own boundary in this kind of visit
   const real = new THREE.Mesh(new THREE.SphereGeometry(.4, 16, 12), rub({ side: THREE.BackSide, depthTest: false, opacity: 0 })); real.renderOrder = 98;
   for (const m of [back, real]) { m.visible = false; m.frustumCulled = false; cam.add(m); }

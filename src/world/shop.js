@@ -3,7 +3,7 @@ import { put } from '../models.js';
 import * as t from '../things.js';
 import { sign } from '../paint.js';
 import { dice } from '../kit.js';
-import { SHOP, DOOR, FRONT, HOURS, SWITCHES } from '../plan.js';
+import { SHOP, DOOR, FRONT, HOURS, SWITCHES, RACK } from '../plan.js';
 import { plate as hourPlate } from './street.js';
 import { parlour, curtain, cafeTable, readingLamp } from './parlour.js';
 
@@ -98,7 +98,8 @@ function music(k, r) {
   const X = SHOP.x, z1 = -9.15, L = 2.7; k.at(X, 0, z1 - L, -Math.PI / 2, () => {
     k.box('walnut', 0, .08, 0, L, .84, .5, { grain: 'x', d: .8, skip: 'yzZ' }); k.box('black', .02, 0, 0, L - .02, .08, .45, { d: .5, skip: 'yYz' }); k.box('walnut', -.015, .84, 0, L + .015, .88, .52, { bevel: .006, grain: 'x', d: 1.4 }); k.quad('walnut', [0, .08, .2], [L, 0, 0], [0, .76, 0], { d: .5 }); const n = 6; for (let i = 0; i <= n; i++) k.box('walnut', Math.max(0, i * L / n - .012), .08, .2, Math.min(L, i * L / n + .012), .84, .5, { grain: 'y', d: .6, skip: 'yYz' }); for (const y of [.09, .27, .45, .63]) { if (y > .1) k.box('walnut', 0, y - .016, .2, L, y, .5, { grain: 'x', d: .5, skip: 'xXz' }); for (let i = 0; i < n; i++) t.cdRow(k, r, i * L / n + .016, (i + 1) * L / n - .02 - r() * .12, y, .485); }
     t.cdDeck(k, 1.35, .88, .25, 0); t.speaker(k, .82, .88, .24, .12, .36); t.speaker(k, 1.88, .88, .24, -.12, .36); t.screen(k, 1.35, 1.0, .1, 0, .44, -.08); t.headphones(k, 2.3, .88, .3, .5); k.box('oak', .06, .88, .08, .58, .9, .44, { bevel: .003, d: .8 }); for (const s of [.06, .57]) k.box('oak', s, .9, .08, s + .012, .99, .44, { d: .6 }); for (const s of [.08, .428]) k.box('oak', .06, .9, s, .58, .96, s + .012, { d: .6 }); for (const q of [.2, .33, .46]) t.flick(k, r, 'cds', q - .01, .9, .26, .118, 14, .3);
-    k.box('walnut', .1, 1.62, 0, L - .1, 1.65, .17, { bevel: .004, grain: 'x' }); k.box('walnut', .1, 1.97, 0, L - .1, 2.0, .17, { bevel: .004, grain: 'x' }); for (let i = 0; i < 9; i++) for (const y of [1.655, 2.005]) { const f = Math.floor(r() * 32), s = y > 2 ? .27 : .27, x = .26 + i * .27, a = .16, c = (u, v) => [(f % 8 + .003 + u * .994) / 8, 1 - (Math.floor(f / 8) + .997 - v * .994) / 4]; k.leaf(y > 2 ? 'covers' : 'cds', [x - .11, y, .15], [y > 2 ? .17 : .22, 0, 0], [0, s * Math.cos(a) * (y > 2 ? .95 : .8), -s * Math.sin(a)], c); }
+    k.box('walnut', .1, 1.62, 0, L - .1, 1.65, .17, { bevel: .004, grain: 'x' }); k.box('walnut', .1, 1.97, 0, L - .1, 2.0, .17, { bevel: .004, grain: 'x' }); for (let i = 0; i < 18; i++) r(); // so that all that comes after stays where it was
+    { const { size: s, gap, from, across, up, z, lean, sheet: [C, R], plate: p } = RACK, h = Math.cos(lean) * s, b = -Math.sin(lean) * s, T = .011; up.forEach((y, q) => { for (let i = 0; i < across; i++) { const n = q * across + i, x = from + i * gap - s / 2; k.leaf('rack', [x, y, z], [s, 0, 0], [0, h, b], (u, v) => [(n % C + .004 + u * .992) / C, 1 - (Math.floor(n / C) + .996 - v * .992) / R]); k.leaf('gloss', [x, y + h, z + b], [s, 0, 0], [0, 0, -T], undefined, 0x8f8f8d); for (const [e, w] of [[x, 1], [x + s, -1]]) k.leaf('gloss', w > 0 ? [e, y, z - T] : [e, y, z], [0, 0, T * w], [0, h, b], undefined, 0x2a2a2c); } }); hourPlate(k, { at: p.at, ry: 0, w: p.w, h: p.h }); k.leaf('signs', [p.at[0] - p.w / 2, p.at[1] - p.h / 2, .0068], [p.w, 0, 0], [0, p.h, 0], sign('shuffle'), undefined, .3); } // its covers: src/rack.js
     washes2(k, .5, L - .5); });
   t.globe(k, 2.75, 2.6, -10.4, SHOP.h, { power: .8, s: .8 });
 }

@@ -16,6 +16,8 @@ export const ZONES = {
 };
 // How to stand each player's screen: the middle of it, its turn, and its size
 export const CDS = { at: [4, 0, -11.85], ry: -Math.PI / 2, screen: { p: [1.35, 1.0, .1], w: .44, tip: -.08 }, drawer: { p: [1.265, .9664, .475], far: .11 }, display: { p: [1.37 + .06, .88 + .052 + .018, .25 + .1805], w: .12, h: .036 } };
+// The two shelves over it, with an album in every place. size: of one. gap: from one to the next. up: where each shelf's stand, and how far they lean. sheet: how their covers lie on the picture of them all: across, down, dots each. plate: the button that shuffles them
+export const RACK = { size: .228, gap: .27, from: .27, across: 9, up: [1.654, 2.004], z: .152, lean: .16, sheet: [6, 3, 320], plate: { at: [1.35, 1.49, 0], w: .27, h: .09 } };
 // The other CD player, by the desk in the room behind the bar. Its screen is turned to the desk chair. deep, wide, high: the cabinet it stands on
 export const CDS2 = { at: [-4.8, -3.4, -7.97], ry: 0, wide: 1.04, deep: .44, high: .78, screen: { p: [0, .892, .19], w: .56, tip: -.06, ry: -.6 }, drawer: { p: [-.085, .8664, .475], far: .11 }, display: { p: [.08, .85, .4305], w: .12, h: .036 } };
 export const CRATE = { at: [-.46, .675, .405], tip: -.17, card: { p: [0, .4, -.3], w: .35, tip: -.2 } }; // beside the turntable, measured like it: where the front sleeve stands
