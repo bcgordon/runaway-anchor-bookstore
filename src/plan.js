@@ -22,14 +22,18 @@ export const VINYL = { at: [.2, -3.4, -4.6], ry: Math.PI, disc: [.02 - .055, .66
 export const ROLL = { x: .2, y: -.65, z: -5.35, w: 2.56, slot: [2.67, .034] };
 // What brings it down: the marble head on the low bookcase. It looks at the sofa; turn it to the screen and the screen comes. ry: which way it looks at rest, turn: how far it turns
 export const HEAD = { at: [3.83, -2.24, -5.62], ry: -2.13, turn: .64, s: .95 };
-// The two tables for two in the middle of the bar: where each stands, and its chairs, turned a little towards the screen
-export const PAIRS = { at: [[.45, -11.0], [.45, -9.3]], chairs: [[-.6, -.42, .66], [.6, -.42, -.66]] };
+// The two tables for two in the middle of the bar: where each stands, and its chairs. They stand square to the bar, a chair on the bar's side and one across from it, halfway between the stools and the booths, with the same room (85 cm) before the first, between the two and after the second
+export const PAIRS = { at: [[.58, -10.972], [.58, -9.42]], chairs: [[-.73, 0, Math.PI / 2], [.73, 0, -Math.PI / 2]] };
 // The two leather chairs under the books, by the way in: [x, z, turn] of each, the table between them and how high it is, and how wide the panels are that they stand against
 export const NOOK = { x: .05, wide: 2.64, chairs: [[-.75, -12.7, .12], [.85, -12.7, -.12]], table: [.05, -12.34], high: .58 };
 // The stained-glass lamp on that table, which is yours to set: the middle of its shade
 export const GLASS = { at: [.05, -2.38, -12.38] };
 // Where the hour is chosen: a small brass plate by the door, outside and in. at: its middle
-export const HOURS = [{ at: [.79, 1.42, .212], ry: 0, w: .13, h: .34 }, { at: [.79, 1.42, -.14], ry: Math.PI, w: .13, h: .34 }];
+export const HOURS = [{ at: [.79, 1.42, .212], ry: 0, w: .13, h: .34 }, { at: [.7, 1.42, -.14], ry: Math.PI, w: .13, h: .34 }];
+// Where the lamps of a room are chosen (src/lights.js): the same kind of plate beside it, one by the way into the bar, one by the door of the room behind it, and a small one that lies on the table between the leather chairs. room: whose lamps; tip: how far it leans back
+export const SWITCHES = [{ room: 'shop', at: [.87, 1.42, -.14], ry: Math.PI, w: .13, h: .34 }, { room: 'bar', at: [3.62, -1.98, -13.3], ry: 0, w: .13, h: .34 }, { room: 'den', at: [-4.14, -2.03, -4.78], ry: -Math.PI / 2, w: .13, h: .34 }, { room: 'bar', at: [.05, -2.807, -12.512], ry: Math.PI, tip: -Math.PI / 2 + .3, w: .15, h: .05 }];
+// What the window of that room looks out on: Fifth Avenue and the park, seen from here, kept as one wide picture for each time of day (tools/view.mjs). wide, low, high: how much of it, in degrees
+export const OUTLOOK = { from: [-2.4, 8, 1.0], wide: 170, low: -52, high: 48 };
 // ---- the hidden room beyond the wall of records. Its door is the middle of that wall: it sinks back, then runs aside on a brass rail. z0, z1, h: the doorway. back, side: how far it goes
 export const DEN = { x0: -8.3, x1: -4.14, z0: -8, z1: -3.9, y: -3.4, h: 2.5 };
 export const GATE = { z0: -6.025, z1: -5.125, h: 2.164, x0: -4.14, x1: -3.64, back: .53, side: .95 };

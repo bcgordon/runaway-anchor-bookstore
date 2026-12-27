@@ -211,4 +211,4 @@ function oldFront(k) {
   put(k, 'metal_trash_can', [2.2, 0, .62], 0, .95, { only: (n) => /^metal_trash_can(_handle.*)?$/.test(n), from: [.5, 0, 0] }); lean(k, -2.6, .19, .6, .1, () => { for (let i = 0; i < 5; i++) { k.box('oldboards', -.4, -.19 + i * .085, -.24, .4, -.13 + i * .085, -.222, { d: .4, c: wood }); k.box('oldboards', -.4, -.19 + i * .085, .222, .4, -.13 + i * .085, .24, { d: .4, c: wood }); } for (const s of [-1, 1]) k.box('oldboards', s * .39 - .012, -.19, -.22, s * .39 + .012, .22, .22, { d: .4, c: wood }); }, .3); k.leaf('town', [-1.5, .012, 1.25], [.42, 0, .12], [.1, 0, -.4], town('news'), [.75, .7, .6]);
 }
 // The brass plate the hour is chosen on (src/hours.js): one by the door outside, one inside
-export function plate(k, { at, ry, w, h }) { k.at(...at, ry, () => k.box('brassOld', -w / 2 - .012, -h / 2 - .012, 0, w / 2 + .012, h / 2 + .012, .006, { bevel: .003, d: 2, skip: 'z' })); }
+export function plate(k, { at, ry, w, h, tip = 0 }) { k.at(...at, ry, () => { k.m.multiply(new THREE.Matrix4().makeRotationX(tip)); k.box('brassOld', -w / 2 - .012, -h / 2 - .012, 0, w / 2 + .012, h / 2 + .012, .006, { bevel: .003, d: 2, skip: 'z' }); }); }

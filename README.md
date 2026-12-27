@@ -10,6 +10,7 @@ A small bookstore and coffee shop on Fifth Avenue in New York, across from Centr
 | Sit down | Point at a seat and pull the trigger | Click a seat |
 | Play a CD | Point at the screen over the CD player. The drawer takes the disc in before the music starts | Click the screen |
 | Change the time of day | Press B or Y, or a button on the brass plate by the door | Daylight, Evening or Night, top left (or T) |
+| Change the lamps in the shop | Press A or X, or a button on the other brass plate by the door | Bright, Warm or Candlelight, under the hours (or L) |
 | See how the headset is keeping up | Press both thumbsticks in | P |
 
 You move in a blink, so nothing slides past you.

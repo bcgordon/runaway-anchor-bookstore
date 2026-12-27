@@ -29,8 +29,8 @@ export function nook(k, r) {
 }
 
 // ---- the lamp, 57 cm tall: poppies on honey glass over a bronze foot. The glass is one picture, three times round the shade, and its rim dips a little under each flower
-function glassLamp(k) {
-  const S = 1.12, TIMES = 3, r = .19, h = .145, rim = .33, turned = (y, turns, n = 24) => k.lathe(BRONZE, turns.map(([a, b]) => [a * S, b * S]), { at: [0, y * S, 0], n });
+export function glassLamp(k, { S = 1.12, own = true, power = 1 } = {}) { // own: yours to set
+  const TIMES = 3, r = .19, h = .145, rim = .33, turned = (y, turns, n = 24) => k.lathe(BRONZE, turns.map(([a, b]) => [a * S, b * S]), { at: [0, y * S, 0], n });
   turned(0, [[.088, 0], [.093, .01], [.08, .022], [.045, .036], [.03, .055], [.042, .09], [.046, .115], [.034, .15], [.016, .18], [.011, .2], [.009, .4], [0, .46]]);
   for (let i = 0; i < 9; i++) { const a = i / 9 * 2 * PI + .3; k.tube(BRONZE, [[.084, .018], [.046, .04], [.034, .06], [.045, .09], [.049, .115], [.036, .15], [.018, .185]].map(([q, y]) => [Math.cos(a) * q * S, y * S, Math.sin(a) * q * S]), .0045 * S, { n: 12, k: 5 }); }
   for (const s of [-1, 1]) { const q = s * .05 * S, y = .365 * S; k.add('litOwn', new THREE.SphereGeometry(.024 * S, 14, 10), { at: [q, y, 0], s: [1, 1.25, 1], c: [1, .72, .42], glow: 6 }); k.cyl(BRONZE, .013 * S, .013 * S, .034 * S, { at: [q, y + .04 * S, 0], n: 10 }); k.cyl(BRONZE, .0013, .0013, .13 * S, { at: [q + s * .022 * S, y - .03 * S, .012], n: 4 }); k.add(BRONZE, new THREE.SphereGeometry(.007 * S, 8, 6), { at: [q + s * .022 * S, y - .1 * S, .012] }); }
@@ -38,6 +38,6 @@ function glassLamp(k) {
   const wall = (m, out) => { const g = sheet(nu, nv, (i, j) => at(i, j, m), [-out, 0, 0]), uv = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) uv.push(i / nu * TIMES, .004 + .992 * j / nv); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); return g; }; k.add('tiffany', wall(1, 1), { glow: 2.8 }); k.add('tiffany', wall(.975, -1), { glow: 3.7 });
   k.add(BRONZE, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: nu }, (_, i) => V(...at(i, 0))), true), nu, .0032 * S, 5, true)); const up = at(0, nv), c = up[0] / S; turned(up[1] / S - .006, [[c + .004, 0], [c + .003, .008], [c * .7, .02], [.012, .028], [.008, .04], [.016, .052], [.012, .066], [0, .074]], 20);
   // what it gives: warm underneath and out of the top, and a little of the glass's own colours all round
-  k.lamp([0, (rim + .02) * S, 0], [1, .62, .3], 1.7, { r: .05, clear: .1, far: 9, own: true }); k.lamp([0, (rim + h + .1) * S, 0], [1, .6, .3], .4, { r: .05, clear: .06, far: 6, own: true });
-  for (let i = 0; i < 6; i++) { const a = i * PI / 3 + .5, q = (r + .06) * S; k.lamp([Math.cos(a) * q, (rim + .07) * S, Math.sin(a) * q], [[1, .5, .12], [.3, .7, .3], [1, .28, .12]][i % 3], .06, { r: .04, clear: .05, far: 5, own: true }); }
+  k.lamp([0, (rim + .02) * S, 0], [1, .62, .3], 1.7 * power, { r: .05, clear: .1, far: 9, own }); k.lamp([0, (rim + h + .1) * S, 0], [1, .6, .3], .4 * power, { r: .05, clear: .06, far: 6, own });
+  for (let i = 0; i < 6; i++) { const a = i * PI / 3 + .5, q = (r + .06) * S; k.lamp([Math.cos(a) * q, (rim + .07) * S, Math.sin(a) * q], [[1, .5, .12], [.3, .7, .3], [1, .28, .12]][i % 3], .06 * power, { r: .04, clear: .05, far: 5, own }); }
 }

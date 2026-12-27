@@ -45,5 +45,5 @@ export function pack(k, light) { // everything in one file. light: cut to the ro
   const list = squash(k, { ...light, rows: k.dotRow }).map(({ zone, mat, kind, ...of }) => ({ zone, mat, kind, of: Object.fromEntries(Object.entries(of).map(([n, a]) => [n, put(a)])) }));
   const solid = solids(k).map((s) => ({ ...s, bits: put(s.bits) })), free = Object.fromEntries(Object.entries(standing(k)).map(([n, f]) => [n, { ...f, a: put(f.a) }])), src = (t) => (t ? new URL(t.image.src).pathname.slice(1) : undefined);
   const used = new Set(list.map((g) => g.mat)), kept = Object.fromEntries(Object.entries(models).filter(([n]) => used.has(n)).map(([n, m]) => [n, { ...m, map: src(m.map), bumps: src(m.bumps), arm: src(m.arm), flip: false }]));
-  const head = new TextEncoder().encode(JSON.stringify({ H: k.dotRow, list, solid, free, models: kept })), top = new Uint8Array(4 + head.length + (4 - head.length % 4) % 4); new DataView(top.buffer).setUint32(0, head.length, true); top.set(head, 4); return new Blob([top, ...parts]);
+  const head = new TextEncoder().encode(JSON.stringify({ H: k.dotRow, rows: k.rows, list, solid, free, models: kept })), top = new Uint8Array(4 + head.length + (4 - head.length % 4) % 4); new DataView(top.buffer).setUint32(0, head.length, true); top.set(head, 4); return new Blob([top, ...parts]);
 }

@@ -10,5 +10,5 @@ tex = {t for m, body in re.findall(r"\b(\w+): \{ ([^}]*)\}", mats) if m in used 
 for f in os.listdir('raw/assets/tex'):
     if any(f.startswith(t + '_') for t in tex): pic(f'assets/tex/{f}', 512 if '_arm' in f else 1024)
 with ThreadPoolExecutor(6) as p: list(p.map(lambda j: subprocess.run(j, check=True), jobs))
-for d in ['sky', 'painted']: shutil.copytree(f'raw/assets/{d}', f'public/assets/{d}')
+for d in ['sky', 'painted', 'view']: shutil.copytree(f'raw/assets/{d}', f'public/assets/{d}')
 s = [os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk('public') for f in fs]; print(len(s), 'files', round(sum(s) / 1e6, 1), 'MB;', len(tex), 'surfaces')
