@@ -10,13 +10,14 @@ A small bookstore and coffee shop on Fifth Avenue in New York, across from Centr
 | Sit down | Point at a seat and pull the trigger | Click a seat |
 | Play a CD | Point at the screen over the CD player. The drawer takes the disc in before the music starts | Click the screen |
 | Play an album | Point at one on the shelves over the CD player. Signed in to Plex, they are your own. The Shuffle button under them puts up others | Click it |
+| Open or shut the door | Take hold of its handle, or point at it and pull the trigger | Click or tap the door |
 | Change the time of day | Press B or Y, or a button on the brass plate by the door | Daylight, Evening or Night, top left (or T) |
 | Change the lamps in the shop | Press A or X, or a button on the other brass plate by the door | Bright, Warm or Candlelight, under the hours (or L) |
 | See how the headset is keeping up | Press both thumbsticks in | P |
 
 You move in a blink, so nothing slides past you.
 
-The music is three house tunes, or your own from Plex: press "Sign in to Plex". The sign-in stays in your own browser, and nothing is sent anywhere but to Plex and your own server.
+The music is four house tunes, or your own from Plex: press "Sign in to Plex". The sign-in stays in your own browser, and nothing is sent anywhere but to Plex and your own server.
 
 ## How it works
 All the light is worked out ahead of time, on a Mac, and stored, once for each time of day (`src/times.js`): how much falls on every surface, and which way most of it comes from. The headset only looks it up. The shapes are packed the same way (`public/shapes`), so opening the app builds nothing.

@@ -7,7 +7,7 @@ import { candle, readingLamp, oil, curtain } from './parlour.js';
 import { records, panelling } from './below.js';
 import { glassLamp } from './nook.js';
 import { wingChair, upholster } from './leather.js';
-import { HATCH, DEN, GATE, HEARTH, DESK, SILL, CASE, CDS2 } from '../plan.js';
+import { HATCH, DEN, GATE, HEARTH, DESK, SILL, CASE, CDS2, COMPANY } from '../plan.js';
 
 // A small room nobody has told you about, beyond the wall of records: a fire, a seat in the window, and a desk with a big screen that can show your own computer. It is made of what the bar is made of: green plaster over walnut, dark brick, brass and leather.
 const PI = Math.PI, V = (...a) => new THREE.Vector3(...a);
@@ -50,8 +50,8 @@ export function den(k) {
     // books either side of the window, with a brass light over each, and velvet drawn back from it
     for (const [x, w] of [[a - .06, a - .08 - X0], [X1 - .06, X1 - .12 - b]]) k.at(x, 0, Z1, PI, () => { cases(k, r, w, 1, { h: 2.12, cornice: false, deep: .28 }); washes(k, w, 1, 2.12, .28, .8); });
     for (const [p, q] of [[a + .02, a + .36], [b - .36, b - .02]]) curtain(k, p, q, Z1 + .1, .02, hood - .07); k.cyl('brassOld', .012, .012, wide - .01, { at: [(a + b) / 2, hood - .055, Z1 + .1], r: [0, 0, PI / 2], n: 12 });
-    // an armchair by the fire, a small table with a stained-glass lamp like the one in the bar, a rug
-    rugged(k, -6.05, -5.35, 1.7, 2.45, PI / 2); put(k, 'ArmChair_01', [-6.35, .012, -4.86], -PI / 2 - .42, .95); put(k, 'side_table_01', [-5.62, .012, -4.62], .2, .85, { c: [.34, .26, .22] }); k.at(-5.63, .482, -4.65, .4, () => glassLamp(k, { S: .92, own: false, power: .2 })); t.rocks(k, -5.5, .482, -4.5); t.book(k, 14, [-5.75, .483, -4.47], [-PI / 2, .5, 0]);
+    // two chairs by the fire to sit and talk in, a small table between them with a stained-glass lamp like the one in the bar, a rug
+    rugged(k, -6.05, -5.35, 1.7, 2.45, PI / 2); for (const [x, z, ry] of COMPANY.chairs) k.at(x, .012, z, ry, () => wingChair(upholster(k, [.74, .62, .56]))); { const [x, z] = COMPANY.table; put(k, 'side_table_01', [x, .012, z], .2, .85, { c: [.34, .26, .22] }); k.at(x - .01, .482, z - .03, .4, () => glassLamp(k, { S: .92, own: false, power: .2 })); t.rocks(k, x + .13, .482, z + .12); t.rocks(k, x - .17, .482, z + .02); t.book(k, 14, [x - .06, .483, z + .15], [-PI / 2, .5, 0]); }
     // the corner by the desk: a low bookcase with a lamp and leaves on it, and a tall plant in the other
     k.at(X0 + .02, 0, Z0 + .05, 0, () => cases(k, r, .8, 1, { h: .92, cornice: false, rooms: [.36, .33], lid: .04, deep: .3 })); put(k, 'calathea_orbifolia_01', [X0 + .28, 1.045, Z0 + .24], .4, 1.0, { only: (n) => n.endsWith('_a') }); k.lathe('brassOld', [[0, 0], [.07, 0], [.095, .13], [.1, .14], [.09, .14], [.085, .12], [0, .12]], { at: [X0 + .28, .92, Z0 + .24], n: 24 }); t.tableLamp(k, X0 + .64, .92, Z0 + .2, { power: 1.2, h: .36 });
     pot(k, -7.98, -7.08); t.sconce(k, X0, 1.72, -4.34, PI / 2, { power: 1.2 }); t.sconce(k, X1, 1.72, -7.45, -PI / 2, { power: 1.2 });

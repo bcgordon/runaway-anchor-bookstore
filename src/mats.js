@@ -19,6 +19,8 @@ export const MATS = {
   hide: { tex: 'brown_leather', size: .6, rough: .8, bump: .7 }, tiffany: { draw: 'tiffany', rough: .22, tint: [.45, .45, .45], ownUV: true, own: true }, litOwn: { flat: [1, 1, 1], rough: 1, own: true }, // own: shines only as much as the lamp by the leather chairs is on
   yoga: { flat: [1, 1, 1], rough: .92, bumpFrom: 'rough_linen', bump: .5, size: .3 }, cork: { flat: [.42, .27, .15], rough: .95, bumpFrom: 'white_plaster_02', bump: 1, size: .5 }, brassBowl: { flat: [.62, .42, .18], metal: 1, rough: .3 }, litPaper: { flat: [1, 1, 1], rough: 1, bumpFrom: 'rough_linen', bump: .15, size: .5 }, // the room underneath
   drawer: { flat: [.02, .02, .022], rough: .36 }, // of the CD player, by itself, because it moves
+  crest: { draw: 'crest', drawBump: 'crest', drawArm: 'crest', metalMap: 1, rough: 1, ownUV: true }, scotland: { print: true, draw: 'scotland', rough: .8, ownUV: true }, // carved and gilded; and ink on old paper
+  brassLever: { flat: [.78, .55, .25], metal: 1, rough: .3 }, // the handles of the shop's door
   brassAnchor: { flat: [.5, .34, .15], metal: 1, rough: .42 }, // the one that turns, by itself
   cobble: { tex: 'worn_brick_wall', size: 1.9, tint: [.95, .82, .68], bump: 1.3 }, outlook: { kind: 'view', flat: [.02, .02, .02], ownUV: true }, moss: { tex: 'velour_velvet', size: .5, mono: true, tint: [.2, .3, .12] },
   petalFar: { flat: [1, 1, 1], rough: 1, both: true }, // the same, for the trees further off, so that they can be left out by themselves
@@ -187,7 +189,7 @@ export function surface(name) {
     const own = models[name] || MATS[name]; if (!own) throw new Error(`No surface called ${name}`); const s = { size: 1, tint: [1, 1, 1], flat: [1, 1, 1], rough: 1, metal: 0, bump: 1, ...own };
     if (s.tex) { const colour = s.tex === 'leather_red_02' ? 'coll1' : 'Diffuse'; [s.map, s.bumps, s.arm] = await Promise.all([picture(`assets/tex/${s.tex}_${colour}.jpg`, true), picture(`assets/tex/${s.tex}_nor_gl.jpg`), picture(`assets/tex/${s.tex}_arm.jpg`)]); if (!s.map) { s.map = null; s.flat = paint.GUESS[s.tex] || [.4, .35, .3]; s.rough *= .7; } }
     if (s.bumpFrom) s.bumps = await picture(`assets/tex/${s.bumpFrom}_nor_gl.jpg`);
-    if (s.draw) { s.map = await paint[s.draw](); if (s.drawBump) s.bumps = await paint[`${s.drawBump}Bump`](); }
+    if (s.draw) { s.map = await paint[s.draw](); if (s.drawBump) s.bumps = await paint[`${s.drawBump}Bump`](); if (s.drawArm) s.arm = await paint[`${s.drawArm}Arm`](); }
     s.avg = s.map ? average(s.map.image) : s.flat; if (s.mono) s.avg = Array(3).fill(.3 * s.avg[0] + .6 * s.avg[1] + .1 * s.avg[2]); s.avg = s.avg.map((v, i) => v * s.tint[i]); return s;
   })();
 }

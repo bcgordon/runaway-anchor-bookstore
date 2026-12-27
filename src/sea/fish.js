@@ -12,6 +12,14 @@ export const FISH = {
   smith: { top: [[0, .02], [.05, .058], [.15, .118], [.36, .16], [.62, .13], [.86, .056], [1, .04]], bot: [[0, .02], [.05, .05], [.15, .1], [.36, .146], [.62, .12], [.86, .052], [1, .038]], wid: [[0, .014], [.05, .036], [.18, .07], [.38, .08], [.64, .055], [.88, .022], [1, .013]],
     eye: [.13, .7, .028], dorsal: [.26, .9, (i) => .06 + .035 * Math.sin(PI * i ** 1.5) - .05 * i ** 6, .06], anal: [.6, .9, (i) => .05 + .04 * Math.sin(PI * i) - .04 * i ** 6, .06], tail: { len: .21, h: .14, notch: .08, round: 0 }, pec: [.32, .14, .075], belly: .1,
     paint: { back: '#2c3f58', side: '#5d7690', under: '#a9b8c0', fin: ['#3d5268', '#22303f'], iris: 0x2a3038 }, gloss: .22 },
+  // a sheephead: a dark head and a dark tail, and red between them
+  sheephead: { top: [[0, .03], [.04, .085], [.12, .165], [.3, .196], [.6, .165], [.85, .085], [1, .062]], bot: [[0, .026], [.05, .075], [.15, .125], [.36, .165], [.6, .15], [.85, .076], [1, .058]], wid: [[0, .02], [.05, .052], [.18, .088], [.38, .098], [.64, .07], [.88, .032], [1, .018]],
+    eye: [.14, .72, .024], dorsal: [.27, .92, (i) => .05 + .05 * Math.sin(PI * i ** 1.7) - .05 * i ** 6, .07], anal: [.56, .92, (i) => .045 + .06 * Math.sin(PI * i ** 1.4) - .045 * i ** 6, .07], tail: { len: .19, h: .15, notch: .03, round: .4 }, pec: [.33, .15, .085], belly: .11,
+    paint: { back: '#a63a30', side: '#c2503f', under: '#d58067', fin: ['#6d2822', '#2b1a1c'], tail: ['#1f191d', '#141114'], iris: 0x8a2a1c, bands: [[-.1, .225, .02, '#26212a', '#4a2426'], [.72, 1.1, .03, '#26212a', '#5a2828']] }, gloss: .14 },
+  // a senorita: small, slim and yellow, with a dark spot by its tail
+  senorita: { top: [[0, .012], [.06, .035], [.2, .062], [.45, .068], [.75, .05], [1, .032]], bot: [[0, .012], [.06, .034], [.2, .06], [.45, .066], [.75, .048], [1, .03]], wid: [[0, .01], [.06, .024], [.22, .042], [.45, .046], [.75, .032], [1, .012]],
+    eye: [.1, .8, .02], dorsal: [.27, .93, (i) => .035 * (1 - i * .3) * sstep(i, -.02, .1), .03], anal: [.55, .93, (i) => .03 * (1 - i * .3) * sstep(i, -.02, .1), .03], tail: { len: .16, h: .085, notch: .02, round: .3 }, pec: [.26, .09, .04], belly: .04,
+    paint: { back: '#c98a2c', side: '#e6b04a', under: '#f4e2ae', fin: ['#e0b050', '#c48a34'], iris: 0x7a4a1c, bands: [[.88, 1.1, .03, '#3a2a22', '#8a5a26']] }, gloss: .45 },
 };
 const mixer = (a, b) => { const A = new THREE.Color(a), B = new THREE.Color(b); return (t) => `#${A.clone().lerp(B, t).getHexString()}`; };
 function paint(q) {
@@ -45,5 +53,5 @@ export function fish(kind) {
   for (const s of [-1, 1]) { const [sp, l, w] = q.pec, b = at(sp, 1.72).z * .96, y0 = -.035; sheet(small ? 4 : 9, small ? 1 : 3, (i) => V(X(sp) - .008 * i, y0 + lerp(.018, -.018, i), s * b), (i) => { const e = Math.sin(i * PI) ** .6; return V(X(sp) - l * (.42 + .6 * e), y0 - .015 + lerp(w * .62, -w * .8, i), s * (b + l * (.3 + .32 * e))); }, (i, j) => [.5 + i * .4, .25 - (.02 + j * .96) * .25], { fold: .003, flap: (r, c) => [r / (small ? 1 : 3) * .05, 1 + c * .2, 0] });
     if (q.belly) { const sb = .36, y = -bot(sb) * .93; sheet(small ? 2 : 5, small ? 1 : 2, (i) => V(X(sb) - .05 * i, y, s * .012), (i) => V(X(sb) - .05 - q.belly * (.75 + .25 * Math.sin(i * PI)) + .02 * i, y - q.belly * lerp(.75, .25, i), s * .035), fu, { fold: .003 }); }
     const [es, ea, er0] = q.eye, er = er0 * .7, e = at(es, s * ea * PI / 1.9), o = V(.12, .08, s).normalize(); f.eye(e.addScaledVector(o, -er * .16), o, er, { iris: q.paint.iris, lid: new THREE.Color(q.paint.back).multiplyScalar(.35), lo: small }); }
-  return { geo: f.done(), map: paint(q), swim: { silver: .1, garibaldi: .065, smith: .085 }[kind], gloss: q.gloss * 1.5, thin: 1, sheen: q.sheen || .22 };
+  return { geo: f.done(), map: paint(q), swim: { silver: .1, garibaldi: .065, smith: .085, sheephead: .07, senorita: .08 }[kind], gloss: q.gloss * 1.5, thin: 1, sheen: q.sheen || .22 };
 }

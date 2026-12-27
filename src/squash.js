@@ -19,7 +19,7 @@ export function squash(k, light) {
 
 // ---- what is solid, in small cubes, for pointing at things; and where there is room to stand
 const CUBE = .05, CELL = .1, ROOM = .23;
-const PARTS = ['street', 'front', 'old', 'shop', 'doorShut', 'doorOpen', 'stairs', 'bar', 'den', 'denSeat', 'denShut', 'denOpen', 'denGap'];
+const PARTS = ['street', 'front', 'old', 'shop', 'doorShut', 'doorOpen', 'entryShut', 'entryOpen', 'stairs', 'bar', 'den', 'denSeat', 'denShut', 'denOpen', 'denGap'];
 export function solids(k, list = PARTS) {
   const out = []; for (const zone of list) {
     const gs = [...k.groups.values()].filter((g) => g.zone === zone && !['pane', 'field'].includes(g.mat)), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], most = ['street', 'front', 'old'].includes(zone) ? [[-24, -1, -.7], [19, 3.6, 27.5]] : [[-12, -9, -20], [9, 9, 9]];

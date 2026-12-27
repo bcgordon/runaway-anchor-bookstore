@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CDS, CDS2, VINYL, CRATE } from './plan.js';
+import { CDS, CDS2, CDS3, VINYL, CRATE } from './plan.js';
 import { canvas, texture } from './canvas.js';
 import { picture, square, clock } from './panel.js';
 import { TUNES } from './tunes.js';
@@ -14,7 +14,7 @@ export function players(scene, group, music, { over }) {
   const screen = (to, w, h, y, x, z, tip, ry = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), plain(music.ui.map)); m.position.set(x, y, z); m.rotation.set(tip, ry, 0, 'YXZ'); m.userData = { kind: 'panel', rows: music.ui.rows, size: [w, h] }; to.add(m); hits.push(m); return m; };
   // ---- a CD player: the screen on its stand, and the green window on the player
   const discOf = (m) => (m.house ? 'house' : String(m.parentRatingKey || m.ratingKey));
-  function cdPlayer(spec, zone) {
+  function cdPlayer(spec, zone, group) {
   const root = stands(spec, zone);
   { const { screen: { p: [x, y, z], w, tip, ry } } = spec, h = w * .6875; root.screen = screen(root, w, h, y + h / 2 + .05, x, z, tip, ry); root.screen.translateZ(.004); }
   const [dc, dg] = canvas(480, 144), dm = texture(dc), disp = new THREE.Mesh(new THREE.PlaneGeometry(spec.display.w, spec.display.h), plain(dm)); disp.position.set(...spec.display.p); root.add(disp); let said = '';
@@ -40,7 +40,7 @@ export function players(scene, group, music, { over }) {
       if (on) show(cd ? String(music.number).padStart(2, '0') : '--', cd ? (state === 'open' ? 'OPEN' : state ? 'READ' : clock(music.time)) : '-:--'); },
   };
   }
-  const cds = { shop: cdPlayer(CDS, 'shop'), den: cdPlayer(CDS2, 'den') };
+  const cds = { shop: cdPlayer(CDS, 'shop', group), den: cdPlayer(CDS2, 'den', group) }; // and one in the room underneath, once that has come: below()
   // ---- the bar: the record goes round, the sleeve of what is on stands beside it, and a screen stands behind it while you choose
   const record = group.children.find((m) => m.userData.zone === 'bar' && m.userData.mat === 'vinyl'), mid = bar.localToWorld(V(...VINYL.disc)), M = new THREE.Matrix4(), R = new THREE.Matrix4(); if (record) record.matrixAutoUpdate = false; let turn = 0, spin = 0, away = 0, puts = 0, onDeck = '', busy = false; // away: 0 on the turntable, 1 in the sleeve
   const [sc, sg] = canvas(512, 512), sm = texture(sc), { p: sp, w: sw, h: sh, tip: st } = VINYL.sleeve, sleeve = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), plain(sm, { color: 0xd8b48c })); sleeve.position.set(...sp); sleeve.rotation.x = st; sleeve.translateZ(.004); bar.add(sleeve); sleeve.visible = false; sleeve.userData = { kind: 'deck', size: [sw, sh] };
@@ -67,7 +67,7 @@ export function players(scene, group, music, { over }) {
   };
   bar.updateMatrixWorld(true); lay();
   return {
-    hits, cds, list, record, deck, sleeve, shop: cds.shop.root, bar, crate, disc: cds.shop.disc, flyer, get spin() { return spin; }, get says() { return cds.shop.says; }, get drawer() { return cds.shop.drawer; }, get lifted() { return cds.shop.lifted; }, get wears() { return cds.shop.wears; }, get away() { return away; }, get onDeck() { return onDeck; }, get changing() { return busy; },
+    hits, cds, below(g) { cds.deep ||= cdPlayer(CDS3, 'deep', g); return cds.deep.root.screen; }, list, record, deck, sleeve, shop: cds.shop.root, bar, crate, disc: cds.shop.disc, flyer, get spin() { return spin; }, get says() { return cds.shop.says; }, get drawer() { return cds.shop.drawer; }, get lifted() { return cds.shop.lifted; }, get wears() { return cds.shop.wears; }, get away() { return away; }, get onDeck() { return onDeck; }, get changing() { return busy; },
     press() { list.visible = !list.visible; return list.visible; }, // the turntable
     tick(dt, on, pointed) { for (const z in cds) cds[z].tick(on.has(z)); bar.visible = on.has('bar'); if (bar.visible) { crate.wake(); crate.tick(dt, pointed); } const go = music.sounding && music.home === 'bar' && !busy; spin += ((go ? 1 : 0) - spin) * Math.min(1, dt * (busy ? 5 : 1.4)); if (record && bar.visible && spin > .002) { turn = (turn - spin * dt * 3.49) % (Math.PI * 2); lay(); } // 33 and a third
       if (bar.visible) dress(); },

@@ -6,12 +6,14 @@ export const HEARTHS = { shop: [[4, 0, -7.4], -Math.PI / 2], den: [[-8.3, -3.39,
 export const DOOR = { x0: -3.28, x1: -2.32, h: 2.234, open: 1.32 }; // the shelf that is a door, in the back wall
 export const BOOK = { x: -2.732, y: [1.112, 1.374], z: -12.884 }; // the one that opens it
 export const FRONT = { holes: [[-3.55, .62, -1.05, 2.72], [-.52, 0, .52, 2.22], [-.52, 2.34, .52, 2.72], [1.05, .62, 3.55, 2.72]] }; // the front wall's openings: two big windows, the glass door and the light over it
+// The glass door in the middle of it: it hangs on the left, seen from the street, and swings into the shop. x, w, h: its left edge, and how wide and high it is; open: how far it swings; lever: the middle of its handle, how far that turns, and how high it is
+export const ENTRY = { x: -.514, w: 1.028, h: 2.202, open: 1.53, lever: { x: .462, y: 1.02, turn: .62 } };
 export const STAIRS = { x0: -3.5, land: -2.3, n: 18, tread: .26, rise: 3.4 / 18, z0: -14.75, z1: -13.55 };
 export const BAR = { x: 4, y: -3.4, z0: -13.3, z1: -4.6, h: 2.95, door: [2.3, 3.3, 2.15] };
 export const PAVE = -.13; // the street lies this much lower
 // Each part of the place: the room its reflections come from, how bright it usually is, and the haze outside
 export const ZONES = {
-  street: { box: [[-60, -.13, 0], [60, 50, 100]], eye: [0, 1.7, 4.2], room: .5 }, shop: { box: [[-3.7, 0, -12.9], [4, 3.5, 0]], eye: [-.1, 1.6, -6], room: .5 }, front: { as: 'street' }, old: { as: 'street' }, doorShut: { as: 'shop' }, doorOpen: { as: 'shop' }, den: { box: [[-8.3, -3.4, -8], [-4.14, -.9, -3.3]], eye: [-6.2, -1.95, -5.7], room: .5 }, denSeat: { as: 'den' }, denShut: { as: 'bar' }, denOpen: { as: 'den' }, denGap: { as: 'bar' },
+  street: { box: [[-60, -.13, 0], [60, 50, 100]], eye: [0, 1.7, 4.2], room: .5 }, shop: { box: [[-3.7, 0, -12.9], [4, 3.5, 0]], eye: [-.1, 1.6, -6], room: .5 }, front: { as: 'street' }, old: { as: 'street' }, doorShut: { as: 'shop' }, doorOpen: { as: 'shop' }, entryShut: { as: 'street' }, entryOpen: { as: 'shop' }, den: { box: [[-8.3, -3.4, -8], [-4.14, -.9, -3.3]], eye: [-6.2, -1.95, -5.7], room: .5 }, denSeat: { as: 'den' }, denShut: { as: 'bar' }, denOpen: { as: 'den' }, denGap: { as: 'bar' },
   stairs: { box: [[-3.5, -3.4, -14.75], [3.45, 2.55, -13.55]], eye: [-1.6, 1.0, -14.15], room: .32 }, bar: { box: [[-4, -3.4, -13.3], [4, -.45, -4.6]], eye: [.4, -1.8, -9.4], room: .5 },
 };
 // How to stand each player's screen: the middle of it, its turn, and its size
@@ -48,10 +50,14 @@ export const ANCHOR = { at: [.2, -1.48, -4.69], turn: Math.PI / 2 };
 export const HEARTH = { z: -5.575, w: .84, h: .66, deep: .42 }; // the fire in there, across from the doorway
 // The desk, the picture of your computer over it, and the chair. w: how wide the picture can be; out: how far it hangs from the wall
 export const DESK = { x: -6.35, z: -7.15, w: 1.9, h: .74, chair: -6.62, screen: { y: -2.1, z: -7.93, w: 1.52, h: .95 } };
+// Two wingback chairs for company, turned toward each other, one of them in the corner inside the door, looking at the fire: [x, z, turn] of each. table: what stands between them, near the first, so that there is a way through to the seat in the window
+export const COMPANY = { chairs: [[-4.7, -4.62, -1.77], [-6.86, -4.7, 1.8]], table: [-5.7, -4.66] };
 // The window with the seat in it: its two sides, how deep it is, the height of the seat, and the opening for the glass
 export const SILL = { a: -7.35, b: -5.25, deep: .56, seat: .46, foot: .82, top: 2.0 };
 // ---- the room under that one. The desk chair stands on a square of the floor that sinks, and comes down in a small chamber behind two paper screens; beyond them is a round room with the sea in front of it.
 // HATCH: the square, and the button in the desk. DEEP: x: its middle; y: its floor; front: where the screens stand; zc, r: the middle of the round part, and how far off the glass is; foot, top: of the glass; h: the ceiling. bay: the chamber: half its width, its back wall, its ceiling
 export const HATCH = { x0: -6.82, x1: -5.88, z0: -7.1, z1: -6.21, jewel: [-5.83, -2.66, -7.235] };
 export const DEEP = { x: -6.35, y: -8, front: -7.75, zc: -12.2, r: 4.5, foot: .3, top: 3.2, h: 3.5, bay: { w: 1.12, back: -5.75, h: 2.75 }, jewel: [-5.66, -7.2, -6.95], bowl: [-6.35, -7.76, -14.05], mats: [-7.02, -5.68], matz: -12.75 };
+// CDS3: the CD player by the mats, on a low bench, turned to whoever sits there
+export const CDS3 = { at: [-8.55, -8, -12.62], ry: Math.PI / 2, wide: 1.04, deep: .42, high: .3, screen: { p: [0, .412, .19], w: .56, tip: -.14 }, drawer: { p: [-.085, .3864, .475], far: .11 }, display: { p: [.08, .37, .4305], w: .12, h: .036 } };
 export const DEEP_ZONES = { deep: { box: [[-10.85, -8, -16.7], [-1.85, -4.5, -7.75]], eye: [-6.35, -6.6, -11.2], room: .5 }, deepSeat: { as: 'deep' }, deepScreen: { as: 'deep' } };

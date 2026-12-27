@@ -9,6 +9,7 @@ import { nook } from './nook.js';
 import { recordWall } from './den.js';
 import { barStool } from './stool.js';
 import { couch, upholster } from './leather.js';
+import shield from '../crest.json';
 import * as plan from '../plan.js';
 const fore = (o) => ({ ...o, ...Object.fromEntries(['z', 'z0', 'z1'].filter((k) => k in o).map((k) => [k, +(o[k] + plan.BACK).toFixed(4)])) }), { DOOR } = plan, SHOP = fore(plan.SHOP), STAIRS = fore(plan.STAIRS), BAR = fore(plan.BAR), ROLL = fore(plan.ROLL); // see BACK in src/plan.js
 
@@ -52,6 +53,7 @@ export function bar(k) {
     // iron lanterns: one over the tables, and one either side of the sofa, out of the way of the screen
     for (const [x, z, p] of [[.45, z0 + 3.63, 2.3], [-1.62, z0 + 6.51, 1.5], [2.45, z0 + 6.51, 1.5]]) k.main(() => { put(k, 'lantern_chandelier_01', [x, H - .2, z], .4, .82, { glow: { Plane001_1: .5, Plane001_2: 2.4 }, tones: { Plane001_2: [1, .62, .3] }, swap: { Plane001_1: null, Plane001_2: 'lit' } }); k.lamp([x, H - .2 - .46, z], [1, .58, .27], p, { r: .07, clear: .42, far: 8 }); });
     k.at(0, 0, z0, 0, () => headBartender(k, -3.0, 1.74)); t.sconce(k, -2.2, 1.75, z0, 0, { power: .8 });
+    k.at(-X, 0, -9.43, Math.PI / 2, () => crest(k, 0, 1.74));
   });
 }
 // The Head Bartender, in a dark wood frame with a brass label and a lamp over it. The same photograph hangs in the first Runaway Anchor, and it is shown exactly as it is
@@ -61,6 +63,15 @@ function headBartender(k, x, y) {
     for (const [a, b, c, d] of [[-w, y0, w, y0 + .006], [-w, y1 - .006, w, y1], [-w, y0, -w + .006, y1], [w - .006, y0, w, y1]]) k.box('brassOld', a, b, .01, c, d, .024, { d: .8, skip: 'z' });
     k.quad('paper', [-w, y0, .012], [2 * w, 0, 0], [0, y1 - y0, 0], { d: 1.2, c: 0x9a8468 }); k.quad('bartender', [-s / 2, -s / 2, .0145], [s, 0, 0], [0, s, 0], { uv: (u, v) => [u, v], d: 1.6 }); k.box('brassOld', -.205, y0 + .024, .012, .205, y0 + .098, .0185, { bevel: .003, d: 1, skip: 'z' }); k.leaf('nameplate', [-.2, y0 + .028, .0192], [.4, 0, 0], [0, .066, 0]);
     k.tube('brass', [[0, y1 + .03, .03], [0, y1 + .09, .06], [0, y1 + .12, .13], [0, y1 + .11, .17]], .0065); k.cyl('brass', .017, .017, .36, { at: [0, y1 + .1, .175], r: [0, 0, Math.PI / 2], n: 16 }); k.main(() => { k.leaf('lit', [-.165, y1 + .0825, .164], [.33, 0, 0], [0, 0, .024], undefined, [1, .72, .44], 4); k.lamp([0, y1 + .075, .17], [1, .7, .44], .3, { size: [[.32, 0, 0], [0, 0, .03]], dir: [0, -1, -.3], far: 4 }); });
+  });
+}
+// The Gordon crest, carved out of wood and gilded, on a shield. How high every part of it stands is in src/crest.json, and the finer cuts are in its pictures (tools/crest.mjs)
+function crest(k, x, y) {
+  const w = .62, h = .8, { nx, ny, half, h: H } = shield, back = .028, deep = .016, at = (v, a) => { const q = v * ny, i = Math.min(ny - 1, Math.floor(q)); return a[i] + (a[i + 1] - a[i]) * (q - i); }, wide = (t) => at(t, half) * w / 2, rise = (i, j) => H[j * (nx + 1) + i] / 1000;
+  k.at(x, y, 0, 0, () => { const N = k.m.clone(), put = (p, n) => { const a = new THREE.Vector3(...p).applyMatrix4(N), b = new THREE.Vector3(...n).transformDirection(N); return [a.x, a.y, a.z, b.x, b.y, b.z]; };
+    k.patch('crest', (u, v) => { const t = 1 - v, i = Math.round(u * nx), j = Math.round(t * ny); return put([(u * 2 - 1) * wide(t), h / 2 - t * h, back + deep * rise(i, j)], [0, 0, 1]); }, w, h, nx, ny, { d: 1.6, uv: (u, v) => [.5 + (u - .5) * at(1 - v, half) * .998, v] });
+    for (const s of [-1, 1]) k.patch('walnut', (u, v) => { const t = s < 0 ? 1 - u : u, j = Math.round(t * ny), e = .004, sl = (wide(Math.min(1, t + e)) - wide(Math.max(0, t - e))) / (h * 2 * e), l = Math.hypot(1, sl); return put([s * wide(t), h / 2 - t * h, v * (back + deep * rise(s < 0 ? 0 : nx, j))], [s / l, sl / l, 0]); }, h, back + deep * .3, ny, 1, { d: .7 }); k.quad('walnut', [-w / 2, h / 2, back + deep * .3], [w, 0, 0], [0, 0, -back - deep * .3], { d: .6 });
+    const y1 = h / 2 + .02; k.tube('brass', [[0, y1 + .03, .004], [0, y1 + .09, .05], [0, y1 + .12, .13], [0, y1 + .11, .19]], .0065); k.cyl('brass', .017, .017, .36, { at: [0, y1 + .1, .2], r: [0, 0, Math.PI / 2], n: 16 }); k.main(() => { k.leaf('lit', [-.165, y1 + .0825, .189], [.33, 0, 0], [0, 0, .024], undefined, [1, .72, .44], 4); k.lamp([0, y1 + .075, .195], [1, .7, .44], .42, { size: [[.32, 0, 0], [0, 0, .03]], dir: [0, -1, -.36], far: 4 }); });
   });
 }
 function menuCard(k, x, y, z, ry) { k.at(x, y, z, ry, () => k.leaf('signs', [-.085, .001, .12], [.17, 0, 0], [0, 0, -.243], sign('card'), 0x9a9284)); }
@@ -102,7 +113,7 @@ function listening(k, r) {
     { const [x, , z] = plan.CRATE.at, y = .66, a = x - .182, b = x + .182, z0 = z - .325, z1 = z + .1; k.box('walnut', a, y, z0, b, y + .012, z1, { d: .8 }); for (const s of [a, b - .012]) k.box('walnut', s, y + .012, z0, s + .012, y + .21, z1, { bevel: .003, grain: 'z', d: 1 }); k.box('walnut', a + .012, y + .012, z0, b - .012, y + .21, z0 + .012, { grain: 'x', d: 1 }); k.box('walnut', a + .012, y + .012, z1 - .012, b - .012, y + .135, z1, { bevel: .003, grain: 'x', d: 1 }); k.box('brassOld', x - .035, y + .06, z1, x + .035, y + .085, z1 + .003, {}); t.flick(k, r, 'sleeves', x, plan.CRATE.at[1], z - .165, .305, 14, .25); } // the crate to flip through: src/crate.js has the front two
     const f = cellOf(5); k.leaf('sleeves', [.42, .665, .2], [.31, 0, 0], [0, .3, -.08], f);
     t.tableLamp(k, .9, .66, .25, { power: 1.6, h: .46 }); t.speaker(k, -1.5, 0, .32, .12, .95); t.speaker(k, 1.52, 0, .32, -.12, .95); t.bigAnchor(k, 0, 1.92, .09, 0, .52, 'brassAnchor'); k.tube('brass', [[0, 2.66, 0], [0, 2.72, .1], [0, 2.7, .3]], .007); k.cyl('brass', .021, .021, .5, { at: [0, 2.69, .32], r: [0, 0, Math.PI / 2], n: 18 }); k.main(() => { k.leaf('lit', [-.24, 2.6685, .305], [.48, 0, 0], [0, 0, .03], undefined, [1, .74, .46], 5); k.lamp([0, 2.66, .31], [1, .62, .32], 1.7, { size: [[.46, 0, 0], [0, 0, .04]], dir: [0, -1, -.5], far: 5 }); });
-    for (const [x, i] of [[-1.62, 'grapes'], [1.62, 'supper']]) { oil(k, i, x, 1.8, .64); k.at(x - .45, 0, 0, 0, () => washes(k, .9, 1, 2.26, 0, .24)); } });
+    for (const [x, i] of [[-1.62, 'grapes'], [1.62, 'beach']]) { oil(k, i, x, 1.8, .64); k.at(x - .45, 0, 0, 0, () => washes(k, .9, 1, 2.26, 0, .24)); } });
   // velvet either side of where the big screen comes down (src/screen.js)
   for (const [a, b] of [[-2.72, -2.12], [2.5, 3.1]]) { curtain(k, a, b, Z - .1, .03, 2.66); k.cyl('brassOld', .014, .014, b - a + .1, { at: [(a + b) / 2, 2.68, Z - .1], r: [0, 0, Math.PI / 2], n: 12 }); for (const x of [a - .05, b + .05]) k.add('brassOld', new THREE.SphereGeometry(.026, 14, 10), { at: [x, 2.68, Z - .1] }); }
   // records from floor to ceiling, on the left wall of this corner. The middle of them is a door (src/world/den.js)
@@ -110,7 +121,7 @@ function listening(k, r) {
   rugged(k, .3, -3.6, 2.4, 3.6, Math.PI / 2); k.at(.35, .012, -4.6, 0, () => couch(upholster(k, [.74, .62, .56]))); put(k, 'ArmChair_01', [-1.02, .012, -3.36], 1.05, .95); put(k, 'ArmChair_01', [2.15, .012, -3.72], -.95, .95);
   lowTable(k, r, .35, -3.42, Math.PI / 2, (h) => { t.rocks(k, -.14, h, -.2); t.coupe(k, .1, h, .18); t.pile(k, r, .02, h, -.38, 3); for (const [a, b, c] of [[.04, .4, .14], [-.05, .45, .09]]) candle(k, a, h, b, c); });
   // a low bookcase along the wall to the right of the sofa, with things on it and a picture over it
-  k.at(BAR.x, 0, -3.92, -Math.PI / 2, () => { const T = 1.16; cases(k, r, 1.9, 2, { h: T, cornice: false, rooms: [.36, .32, .3], lid: .04 }); t.tableLamp(k, .3, T, .17, { power: 1.5 }); put(k, 'marble_bust_01', [1.5, T, .17], plan.HEAD.ry + Math.PI / 2, plan.HEAD.s); candle(k, 1.16, T, .2, .18); candle(k, 1.07, T, .15, .11); t.pile(k, r, .72, T, .16, 4); oil(k, 'beach', .95, 1.92, .82); k.at(.5, 0, 0, 0, () => washes(k, .9, 1, 2.36, 0, .6)); });
+  k.at(BAR.x, 0, -3.92, -Math.PI / 2, () => { const T = 1.16; cases(k, r, 1.9, 2, { h: T, cornice: false, rooms: [.36, .32, .3], lid: .04 }); t.tableLamp(k, .3, T, .17, { power: 1.5 }); put(k, 'marble_bust_01', [1.5, T, .17], plan.HEAD.ry + Math.PI / 2, plan.HEAD.s); candle(k, 1.16, T, .2, .18); candle(k, 1.07, T, .15, .11); t.pile(k, r, .72, T, .16, 4); oil(k, 'scotland', .95, 1.84, .76, 1.25); k.at(.5, 0, 0, 0, () => washes(k, .9, 1, 2.46, 0, .6)); });
   palm(k, 3.5, 0, -1.72, .95, 'a');
 }
 const cellOf = (i) => (u, v) => [(i % 8 + .003 + u * .994) / 8, 1 - (Math.floor(i / 8) + .997 - v * .994) / 4];

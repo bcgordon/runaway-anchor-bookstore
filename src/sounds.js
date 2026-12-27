@@ -15,6 +15,8 @@ export function swing(c, name, loud = .5, long = 1.6) {
   const wood = (at, much) => { knock(at, much, [[78, 1, .06], [128, .6, .045], [212, .35, .03], [335, .16, .018]]); air(at, .09, much * .9, 'lowpass', [900, 260], .6, DROP); };
   if (name === 'open') { latch(0, .5); latch(.11, .95); wood(.125, .45); sweep(.13, long, .42); wood(.06 + long, .3); } // the handle, the catch, the weight of it coming free, and a soft stop
   if (name === 'shut') { sweep(0, long, .4); wood(long, .5); latch(long + .04, .7); }
+  if (name === 'enter') { latch(0, .32); latch(.13, .3); sweep(.16, long, .2); wood(.14 + long, .12); } // the glass door of the shop: its handle, the air, and a soft stop
+  if (name === 'leave') { sweep(0, long, .17); wood(long, .22); latch(long + .03, .4); }
   if (name === 'helm') { latch(0, .3); sweep(.05, long * .85, .16); latch(long * .92, .45); } // the brass turning, and catching
   if (name === 'lift') { latch(0, .4); wood(.12, .3); air(.15, long, .13, 'lowpass', [110, 150, 190, 200, 190, 150, 110], .5, HUMP); wood(long + .02, .34); latch(long + .1, .35); } // the chair on its way down or up: a breath of air, and a soft stop
   if (name === 'paper') { air(0, long, .1, 'lowpass', [300, 480, 620, 600, 460, 280], .6, HUMP); wood(long * .96, .14); } // the paper screens

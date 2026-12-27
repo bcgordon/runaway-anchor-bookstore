@@ -5,7 +5,7 @@ import { dice } from '../kit.js';
 import { candle } from './parlour.js';
 import { panelling } from './below.js';
 import { liftSeat, jewel } from './den.js';
-import { DEEP, DEN, HATCH } from '../plan.js';
+import { DEEP, DEN, HATCH, CDS3 } from '../plan.js';
 
 // Far under the hidden room, a quiet one: half of it is round, and all of that half is glass, with the sea behind it (src/tank.js). Two mats, two paper lamps, candles, tea. Here x is measured from its middle and y from its floor; z is the world's.
 const PI = Math.PI, { front: F, zc: C, r: R, foot, top, h: H, bay } = DEEP, S = F - C;
@@ -38,7 +38,7 @@ export function deep(k) {
     for (const s of [-1, 1]) k.box('mahog', s < 0 ? -O - .08 : O, 0, F - .03, s < 0 ? -O : O + .08, OH, F + .12, { grain: 'y', bevel: .006, skip: 'yY' }); k.box('mahog', -O - .08, OH, F - .03, O + .08, OH + .1, F + .12, { grain: 'x', bevel: .006 }); k.box('walnut', -2.32, OH + .03, F - .1, 2.32, OH + .1, F - .03, { grain: 'x', bevel: .008, d: .8 });
     for (const s of [-1, 1]) k.box('walnut', s * R - .2, 0, C - .07, s * R + .2, H, C + .07, { grain: 'y', bevel: .01, d: .8, skip: 'yY' }); // where the wall ends and the glass begins
     for (const X of DEEP.mats) { const x = X - DEEP.x; k.lathe('brassOld', [[.04, .06], [.045, 0], [.036, 0], [.034, .02]].reverse(), { at: [x, H - .36, C - .02], n: 22 }); k.lathe('lit', [[.034, .012], [0, .012]], { at: [x, H - .36, C - .02], n: 18, c: [1, .7, .42], glow: 2.2 }); k.lamp([x, H - .37, C - .02], [1, .68, .4], 1.25, { r: .04, clear: .06, dir: [0, -1, -.12], cone: .8, soft: .16, far: 6 }); } // a small lamp over each mat
-    chamber(k, x0, x1); benches(k, r); mats(k); tea(k, r);
+    chamber(k, x0, x1); benches(k, r); mats(k); tea(k, r); listening(k, r);
     for (const s of [-1, 1]) lantern(k, s * 3.95, C + .55, .3, .78, 1); lantern(k, -R + .42, F - .95, .24, .46, .55);
     { const old = k.zone; k.zone = 'deepScreen'; for (const s of [-1, 1]) screen(k, s); k.zone = 'deepSeat'; k.at(-DEEP.x, .001, 0, 0, () => liftSeat(k, [HATCH.x0 - DEN.x0, DEN.z1 - HATCH.z1])); k.zone = old; }
     // what the sea throws into the room
@@ -85,6 +85,10 @@ function benches(k, r) {
   put(k, 'calathea_orbifolia_01', [q - .28, 1.0, F - .21], 2.4, 1.05, { only: (n) => n.endsWith('_b') }); k.lathe('brassOld', [[0, 0], [.07, 0], [.095, .13], [.1, .14], [.09, .14], [.085, .12], [0, .12]], { at: [q - .28, .88, F - .21], n: 24 }); candle(k, p + .16, .88, F - .18, .15); candle(k, p + .27, .88, F - .22, .09); k.lamp([p + .2, 1.12, F - .24], [1, .56, .2], .2, { r: .02, clear: .06, far: 5 });
   for (const [x, z, s, ry] of [[-R + .42, C + 1.35, 1.7, 1.2], [R - .42, C + 1.4, 1.6, 4]]) { k.lathe('brassOld', [[0, 0], [.15, 0], [.2, .3], [.21, .32], [.19, .32], [.18, .28], [0, .28]], { at: [x, 0, z], n: 28 }); for (const [n, a, dx, dz] of [['_a', 0, 0, 0], ['_b', 2.4, .04, -.03]]) put(k, 'calathea_orbifolia_01', [x + dx, .29, z + dz], ry + a, s, { only: (q) => q.endsWith(n) }); }
 }
+// The CD player, on a long low bench beside the mats, with a row of discs under it and a small speaker at each end
+function listening(k, r) { const { at: [x, , z], ry, wide, deep: d, high: h } = CDS3, w = wide / 2; k.at(x - DEEP.x, 0, z, ry, () => {
+  k.box('mahog', -w - .02, h - .035, 0, w + .02, h, d + .02, { bevel: .009, fine: 2, grain: 'x', d: 1.4 }); k.box('walnut', -w + .02, .045, .02, w - .02, .07, d - .01, { grain: 'x', d: .7 }); for (const s of [-w, w - .03]) k.box('walnut', s, 0, .01, s + .03, h - .035, d, { grain: 'y', d: .8, skip: 'Y' }); k.box('walnut', -w + .03, .07, .02, w - .03, h - .035, .035, { grain: 'x', d: .6, skip: 'xXyY' }); k.box('walnut', -.012, .07, .035, .012, h - .035, d - .02, { grain: 'y', d: .6, skip: 'yYz' });
+  for (const s of [-1, 0]) t.cdRow(k, r, s * w + (s ? .04 : .022), s * w + w - .05 - r() * .12, .071, d - .05); t.cdDeck(k, 0, h, .25, 0); for (const q of [-1, 1]) t.speaker(k, q * .42, h, .19, -q * .14, .2); t.screen(k, ...CDS3.screen.p, 0, CDS3.screen.w, CDS3.screen.tip); }); }
 // Tea on a low table, by the wall, for afterwards
 function tea(k) { const x = 2.55, z = -9.75; k.box('mahog', x - .42, .27, z - .42, x + .42, .31, z + .42, { bevel: .01, fine: 2, grain: 'x', d: 1.3 }); for (const a of [-1, 1]) for (const b of [-1, 1]) k.box('mahog', x + a * .34 - .03, 0, z + b * .34 - .03, x + a * .34 + .03, .27, z + b * .34 + .03, { grain: 'y', d: .6, skip: 'yY' }); k.box('walnut', x - .24, .312, z - .15, x + .24, .326, z + .15, { bevel: .004, grain: 'x' });
   put(k, 'tea_set_01', [x - .08, .327, z], -.5, .95, { only: (n) => n.includes('teapot'), from: [-.34, 0, .06] }); for (const [a, b] of [[.12, .06], [.13, -.07]]) k.lathe('china', [[0, 0], [.022, 0], [.026, .006], [.036, .036], [.038, .05], [.0355, .05], [.033, .036], [.02, .009], [0, .008]], { at: [x + a, .327, z + b], n: 24, c: [.3, .42, .38] }); zafu(k, x - .85, 0, z, [.16, .1, .06]); zafu(k, x, 0, z + .82, [.1, .115, .1]); candle(k, x + .3, .31, z - .28, .08); k.lamp([x + .3, .5, z - .28], [1, .56, .2], .16, { r: .02, clear: .05, far: 4 }); }
