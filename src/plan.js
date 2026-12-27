@@ -35,7 +35,7 @@ export const CASE = { at: [-6.35, .74, -7.8], size: [.3, .056, .19], light: [.11
 // Where the hour is chosen: a small brass plate by the door, outside and in. at: its middle
 export const HOURS = [{ at: [.79, 1.42, .212], ry: 0, w: .13, h: .34 }, { at: [.7, 1.42, -.14], ry: Math.PI, w: .13, h: .34 }];
 // Where the lamps of a room are chosen (src/lights.js): the same kind of plate beside it, one by the way into the bar, one by the door of the room behind it, and a small one that lies on the table between the leather chairs. room: whose lamps; tip: how far it leans back
-export const SWITCHES = [{ room: 'shop', at: [.87, 1.42, -.14], ry: Math.PI, w: .13, h: .34 }, { room: 'bar', at: [3.62, -1.98, -13.3], ry: 0, w: .13, h: .34 }, { room: 'den', at: [-4.14, -2.03, -4.78], ry: -Math.PI / 2, w: .13, h: .34 }, { room: 'bar', at: [.05, -2.807, -12.512], ry: Math.PI, tip: -Math.PI / 2 + .3, w: .15, h: .05 }];
+export const SWITCHES = [{ room: 'shop', at: [.87, 1.42, -.14], ry: Math.PI, w: .13, h: .34 }, { room: 'bar', at: [3.62, -1.98, -13.3], ry: 0, w: .13, h: .45 }, { room: 'den', at: [-4.14, -2.03, -4.78], ry: -Math.PI / 2, w: .13, h: .45 }, { room: 'bar', at: [.05, -2.807, -12.512], ry: Math.PI, tip: -Math.PI / 2 + .3, w: .2, h: .05 }];
 // What the window of that room looks out on: Fifth Avenue and the park, seen from here, kept as one wide picture for each time of day (tools/view.mjs). wide, low, high: how much of it, in degrees
 export const OUTLOOK = { from: [-2.4, 8, 1.0], wide: 170, low: -52, high: 48 };
 // ---- the hidden room beyond the wall of records. Its door is the middle of that wall: it sinks back, then runs aside on a brass rail. z0, z1, h: the doorway. back, side: how far it goes

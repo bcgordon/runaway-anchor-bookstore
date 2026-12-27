@@ -11,7 +11,7 @@ const seats = () => {
   for (const [x, z, ry] of NOOK.chairs) list.push([x + Math.sin(ry) * .06, Y + .49, z + Math.cos(ry) * .06, ry, 'club']);
   for (let i = 0; i < 6; i++) list.push([-1.62, Y + .69, Z + 1.35 + .55 + i * .82, -Math.PI / 2, 'stool']);
   for (let i = 0; i < 3; i++) for (const [s, ry] of [[-1, 0], [1, Math.PI]]) list.push([BAR.x - .95, Y + .47, Z + 1.55 + i * 1.78 + s * .56, ry, 'booth']);
-  for (const x of [-.15, .35, .85]) list.push([x, Y + .45, -4.51 - BACK, 0, 'sofa']); list.push([-1.02, Y + .47, -3.36 - BACK, 1.05], [2.15, Y + .47, -3.72 - BACK, -.95]); for (const [x, z] of PAIRS.at) for (const [a, b, ry] of PAIRS.chairs) list.push([x + a, Y + .44, z + b, ry]);
+  for (const x of [-.165, .35, .865]) list.push([x, Y + .5, -4.51 - BACK, 0, 'sofa']); list.push([-1.02, Y + .47, -3.36 - BACK, 1.05], [2.15, Y + .47, -3.72 - BACK, -.95]); for (const [x, z] of PAIRS.at) for (const [a, b, ry] of PAIRS.chairs) list.push([x + a, Y + .44, z + b, ry]);
   list.push([DESK.x, Y + .49, DESK.chair - .06, Math.PI, 'desk'], [-6.35, Y + .47, -4.86, -Math.PI / 2 - .42]); for (const x of [-6.75, -5.85]) list.push([x, Y + SILL.seat + .015, -3.72, Math.PI, 'bench']); // the hidden room
   return list.map(([x, y, z, ry, kind = 'chair']) => ({ x, y, z, ry, kind, foot: y < -1 ? Y : 0 }));
 };
@@ -50,7 +50,7 @@ export function placed({ group, solid, free }) {
     if (s.open === 1 && from === 'shop' && p.z < SHOP.z + .38 && p.x > DOOR.x0 - .02 && p.x < DOOR.x1 + .04 && p.y < DOOR.h) { const to = stand(-2.75, 0, MID); return { kind: 'floor', to, p: V(...to), way: true }; }
     if (!s.open && (from === 'shop' || from === 'street') && p.z < SHOP.z - .02) return null;
     if (Math.abs(p.z) < .22 && Math.abs(p.x) < .56 && p.y < 2.25 && upstairs && (from === 'shop' || (from === 'street' && s.awake > .1))) { const to = stand(0, 0, from === 'shop' ? 1.2 : -.9); return { kind: 'floor', to, p: V(...to), way: true }; } // the glass door: you go through it
-    let best = null, near = .5; for (const q of SEATS) { if ((q.foot < -1) !== (p.y < -1) || (q.x < -4.07) !== (p.x < -4.07)) continue; const e = Math.hypot(q.x - p.x, q.z - p.z) - (q === held ? .12 : 0) - (q.kind === 'desk' ? .12 : 0); /* its back is tall, and leans out */ if (e < near && p.y > q.foot + .2 && p.y < q.y + .75) { near = e; best = q; } } if (best) return { kind: 'seat', seat: best, p: V(best.x, best.y + .02, best.z) };
+    let best = null, near = .5; for (const q of SEATS) { if ((q.foot < -1) !== (p.y < -1) || (q.x < -4.07) !== (p.x < -4.07)) continue; const e = Math.hypot(q.x - p.x, q.z - p.z) - (q === held ? .12 : 0); if (e < near && p.y > q.foot + .2 && p.y < q.y + .75) { near = e; best = q; } } if (best) return { kind: 'seat', seat: best, p: V(best.x, best.y + .02, best.z) };
     const flat = p.y - floor < .11 && d.y < 0; if (flat) { const t = (floor - o.y) / d.y; if (t < h.t + .6) p.copy(o).addScaledVector(d, t); } else p.addScaledVector(V(d.x, 0, d.z).normalize(), -.45);
     const to = stand(p.x, p.y < -1 || (!upstairs && p.z > BAR.z0) ? -3 : 0, p.z); if (!to) return null; return { kind: flat && Math.hypot(to[0] - p.x, to[2] - p.z) < .5 ? 'floor' : 'near', to, p: V(...to) };
   }

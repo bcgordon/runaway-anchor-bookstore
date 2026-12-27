@@ -8,6 +8,7 @@ import { candle, readingLamp, curtain, cafeTable, lowTable, oil } from './parlou
 import { nook } from './nook.js';
 import { recordWall } from './den.js';
 import { barStool } from './stool.js';
+import { couch, upholster } from './leather.js';
 import * as plan from '../plan.js';
 const fore = (o) => ({ ...o, ...Object.fromEntries(['z', 'z0', 'z1'].filter((k) => k in o).map((k) => [k, +(o[k] + plan.BACK).toFixed(4)])) }), { DOOR } = plan, SHOP = fore(plan.SHOP), STAIRS = fore(plan.STAIRS), BAR = fore(plan.BAR), ROLL = fore(plan.ROLL); // see BACK in src/plan.js
 
@@ -106,7 +107,7 @@ function listening(k, r) {
   for (const [a, b] of [[-2.72, -2.12], [2.5, 3.1]]) { curtain(k, a, b, Z - .1, .03, 2.66); k.cyl('brassOld', .014, .014, b - a + .1, { at: [(a + b) / 2, 2.68, Z - .1], r: [0, 0, Math.PI / 2], n: 12 }); for (const x of [a - .05, b + .05]) k.add('brassOld', new THREE.SphereGeometry(.026, 14, 10), { at: [x, 2.68, Z - .1] }); }
   // records from floor to ceiling, on the left wall of this corner. The middle of them is a door (src/world/den.js)
   k.at(-BAR.x, 0, -1.45, Math.PI / 2, () => recordWall(k, r));
-  rugged(k, .3, -3.6, 2.4, 3.6, Math.PI / 2); put(k, 'sofa_03', [.35, .012, -4.62], 0, .82); put(k, 'ArmChair_01', [-1.02, .012, -3.36], 1.05, .95); put(k, 'ArmChair_01', [2.15, .012, -3.72], -.95, .95);
+  rugged(k, .3, -3.6, 2.4, 3.6, Math.PI / 2); k.at(.35, .012, -4.6, 0, () => couch(upholster(k, [.74, .62, .56]))); put(k, 'ArmChair_01', [-1.02, .012, -3.36], 1.05, .95); put(k, 'ArmChair_01', [2.15, .012, -3.72], -.95, .95);
   lowTable(k, r, .35, -3.42, Math.PI / 2, (h) => { t.rocks(k, -.14, h, -.2); t.coupe(k, .1, h, .18); t.pile(k, r, .02, h, -.38, 3); for (const [a, b, c] of [[.04, .4, .14], [-.05, .45, .09]]) candle(k, a, h, b, c); });
   // a low bookcase along the wall to the right of the sofa, with things on it and a picture over it
   k.at(BAR.x, 0, -3.92, -Math.PI / 2, () => { const T = 1.16; cases(k, r, 1.9, 2, { h: T, cornice: false, rooms: [.36, .32, .3], lid: .04 }); t.tableLamp(k, .3, T, .17, { power: 1.5 }); put(k, 'marble_bust_01', [1.5, T, .17], plan.HEAD.ry + Math.PI / 2, plan.HEAD.s); candle(k, 1.16, T, .2, .18); candle(k, 1.07, T, .15, .11); t.pile(k, r, .72, T, .16, 4); oil(k, 'beach', .95, 1.92, .82); k.at(.5, 0, 0, 0, () => washes(k, .9, 1, 2.36, 0, .6)); });

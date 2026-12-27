@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import * as t from '../things.js';
 import { cases, washes, rugged } from './shop.js';
 import { oil } from './parlour.js';
-import { readingChair, sheet } from './leather.js';
+import { readingChair, sheet, upholster } from './leather.js';
 import { NOOK, BAR, BACK } from '../plan.js';
 
 // Two leather chairs under the books, against the wall with the way in, and a stained-glass lamp between them that is yours to set (src/lamp.js).
@@ -18,9 +18,7 @@ export function nook(k, r) {
     k.at(0, 0, .016, 0, () => oil(k, 'flowers', x, 1.43, .3));
   });
   rugged(k, x, z0 + .78, 1.24, 2.5, PI / 2);
-  for (const [cx, cz, ry] of chairs) k.at(cx, .011, cz + BACK, ry, () => readingChair((geo, at, c, mat, turn = [0, 0, 0]) => { // the folds are in its `tone`
-    const T = geo.attributes.tone, A = new Float32Array(geo.attributes.position.count * 3); for (let i = 0; i < A.length / 3; i++) for (let j = 0; j < 3; j++) A[i * 3 + j] = T ? T.getX(i) : 1; geo.setAttribute('color', new THREE.BufferAttribute(A, 3)); k.add(mat, geo, { at, r: turn, c });
-  }));
+  for (const [cx, cz, ry] of chairs) k.at(cx, .011, cz + BACK, ry, () => readingChair(upholster(k)));
   k.at(tx, 0, tz + BACK, 0, () => { // a round table on a turned column
     const R = .25; k.lathe('mahog', [[R - .012, high - .0015], [R - .006, high - .004], [R, high - .012], [R - .004, high - .022], [R - .03, high - .03], [.06, high - .036], [.05, high - .05], [.022, high - .07], [.03, high - .11], [.036, high - .17], [.024, high - .25], [.02, high - .29], [.034, high - .33], [.04, high - .38], [.028, high - .43], [0, high - .44]].reverse(), { n: 40 });
     const m = k.m; k.patch('mahog', (u, v) => { const q = u * 2 * PI, p = V(Math.cos(q) * (R - .012) * v, high - .0015, Math.sin(q) * (R - .012) * v).applyMatrix4(m); return [p.x, p.y, p.z, 0, 1, 0]; }, R * 4.4, R, 40, 5, { d: 1.8, uv: (u, v) => [Math.cos(u * 2 * PI) * R * v + .5, Math.sin(u * 2 * PI) * R * v + .5] }); for (let i = 0; i < 3; i++) { const q = i * 2 * PI / 3 + PI / 2, c = Math.cos(q), s = Math.sin(q); k.tube('mahog', [[c * .02, .2, s * .02], [c * .09, .185, s * .09], [c * .17, .09, s * .17], [c * .235, .03, s * .235]], .017, { n: 18, k: 10 }); k.add('brassOld', new THREE.SphereGeometry(.021, 12, 8), { at: [c * .238, .021, s * .238] }); }

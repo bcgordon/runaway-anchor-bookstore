@@ -6,7 +6,7 @@ import { cases, rugged, washes } from './shop.js';
 import { candle, readingLamp, oil, curtain } from './parlour.js';
 import { records, panelling } from './below.js';
 import { glassLamp } from './nook.js';
-import { readingChair, sheet, studs } from './leather.js';
+import { deskChair } from './stool.js';
 import { DEN, GATE, HEARTH, DESK, SILL, CASE, CDS2 } from '../plan.js';
 
 // A small room nobody has told you about, beyond the wall of records: a fire, a seat in the window, and a desk with a big screen that can show your own computer. It is made of what the bar is made of: green plaster over walnut, dark brick, brass and leather.
@@ -119,7 +119,7 @@ function listening(k, r) {
     t.cdDeck(k, 0, h, .25, 0); for (const q of [-1, 1]) t.speaker(k, q * .42, h, .17, -.12 - q * .1, .21); t.screen(k, ...s.p, s.ry, s.w, s.tip);
   });
 }
-// ---- the desk: dark mahogany, a big screen on the wall over it, and a buttoned chair
+// ---- the desk: dark mahogany, a big screen on the wall over it, and a chair low enough to see the room over
 function desk(k, r) {
   const { x, z, w, h, screen: s } = DESK, a = x - w / 2, b = x + w / 2, back = Z0 + .03; k.box('mahog', a, h - .05, back, b, h, z, { grain: 'x', bevel: .014, fine: 3, d: 1.6, skip: 'z' }); k.box('mahog', a + .05, h - .16, back, b - .05, h - .05, z - .05, { grain: 'x', d: .8, skip: 'zY' });
   for (const [p, q] of [[a + .04, a + .46], [b - .46, b - .04]]) { k.box('mahog', p, .05, back, q, h - .05, z - .05, { grain: 'y', d: .8, skip: 'zY' }); for (let i = 0; i < 3; i++) { const y = .1 + i * .195; k.box('mahog', p + .025, y, z - .05, q - .025, y + .175, z - .036, { grain: 'x', bevel: .007, skip: 'z' }); k.add('brass', new THREE.SphereGeometry(.012, 12, 8), { at: [(p + q) / 2, y + .09, z - .024] }); } }
@@ -136,11 +136,5 @@ function desk(k, r) {
   // the frame of the screen (the picture itself is src/computer.js), and a soft light behind it
   const e = .022, x0 = x - s.w / 2, x1 = x + s.w / 2, yy = s.y - DEN.y, y0 = yy - s.h / 2, y1 = yy + s.h / 2, f0 = s.z - .02, f1 = s.z + .012; k.at(0, 0, 0, 0, () => { for (const [p, q, u, v] of [[x0 - e, y0 - e, x1 + e, y0], [x0 - e, y1, x1 + e, y1 + e], [x0 - e, y0, x0, y1], [x1, y0, x1 + e, y1]]) k.box('black', p, q, f0, u, v, f1, { bevel: .004, d: .6, skip: 'z' }); k.quad('black', [x0, y0, s.z - .004], [s.w, 0, 0], [0, s.h, 0], { d: .2 }); });
   k.lamp([x, y1 + .05, Z0 + .04], [1, .7, .42], .3, { size: [[s.w - .1, 0, 0], [0, 0, .02]], dir: [0, 1, .25], far: 3 }); for (const q of [-1, 1]) k.lamp([x + q * (s.w / 2 + .05), yy, Z0 + .04], [1, .7, .42], .16, { size: [[0, s.h - .1, 0], [0, 0, .02]], dir: [q, 0, .25], far: 3 });
-  const lay = (geo, at, c, mat, turn = [0, 0, 0]) => { const tone = geo.attributes.tone, C = new Float32Array(geo.attributes.position.count * 3); for (let i = 0; i < C.length / 3; i++) for (let j = 0; j < 3; j++) C[i * 3 + j] = tone ? tone.getX(i) : 1; geo.setAttribute('color', new THREE.BufferAttribute(C, 3)); k.add(mat, geo, { at, r: turn, c }); }; k.at(DESK.x, .011, DESK.chair, PI, () => { readingChair(lay); backing(lay); });
-}
-// These chairs were made to stand against a wall. This one can be walked round, so it has a leather back, drawn tight round the frame and nailed down
-function backing(lay) {
-  const half = [[0, -.462], [.2, -.461], [.36, -.458], [.415, -.446], [.445, -.415], [.456, -.37], [.458, -.28], [.458, -.19], [.45, -.172], [.4, -.166]], path = [...half.slice(1).reverse().map(([x, z]) => [-x, z]), ...half], ys = [.165, .17, .4, .65, .9, .985, 1.015, 1.03, 1.03], tuck = [.02, 0, -.004, -.008, -.004, 0, .012, .035, .09], n = path.length - 1;
-  lay(sheet(n, ys.length - 1, (i, j) => { const [x, z] = path[i], q = tuck[j]; return [x * (1 - q * 1.6), ys[j], z + q * (z < -.3 ? 1 : 0), .8 + .2 * Math.min(1, (ys[j] - .16) * 4)]; }, [0, 0, -1]), [0, 0, 0], [.92, .88, .86], 'hide');
-  const list = []; for (const s of [-1, 1]) for (let y = .2; y < 1; y += .034) list.push([s * .4595, y, -.2, s, 0, 0, .0062]); for (let x = -.4; x <= .401; x += .036) list.push([x, .19, -.463 + (Math.abs(x) > .37 ? .008 : 0), 0, 0, -1, .0062]); lay(studs(list), [0, 0, 0], [1, 1, 1], 'brassOld');
+  deskChair(k, DESK.x, DESK.chair, PI);
 }
