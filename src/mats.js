@@ -5,7 +5,7 @@ import * as paint from './paint.js';
 // draw: painted by paint.js instead. All of it runs in one small shader, with light worked out ahead of time, which is what a Quest 3 can keep up with.
 export const MATS = {
   brick: { tex: 'red_brick', size: 2, tint: [.6, .6, .6], bump: 1.1 }, brickOld: { tex: 'worn_brick_wall', size: 2.4, bump: 1.2, tint: [.8, .74, .68] }, brickDark: { tex: 'dark_brick_wall', size: 2, bump: 1 }, brickBar: { tex: 'red_brick', size: 2, tint: [.48, .47, .46], bump: 1.2 }, brickPale: { tex: 'red_brick', size: 2, tint: [1.25, 1.2, 1.1], bump: 1 },
-  pave: { tex: 'concrete_pavement', size: 2.6, rough: .95, tint: [.72, .72, .74] }, road: { tex: 'asphalt_02', size: 3, rough: .9, tint: [.95, .95, .98], bump: 1.1 }, stone: { tex: 'marble_01', size: 2.2, rough: 1 }, slate: { tex: 'slate_floor_02', size: 2, rough: .7 },
+  pave: { tex: 'concrete_pavement', size: 2.6, rough: .95, tint: [.8, .76, .69] }, road: { tex: 'red_brick', size: 1.7, rough: 1, tint: [.54, .53, .49], bump: 1 }, stone: { tex: 'marble_01', size: 2.2, rough: 1 }, slate: { tex: 'slate_floor_02', size: 2, rough: .7 },
   parquet: { tex: 'herringbone_parquet', size: 1.9, rough: .85, tint: [.62, .5, .42] }, planks: { tex: 'dark_wooden_planks', size: 2, rough: .62, tint: [.85, .8, .76] }, oldboards: { tex: 'old_wooden_floor_02', size: 2 },
   oak: { tex: 'oak_veneer_01', size: 1.2, rough: .8, tint: [.86, .78, .68], bump: .5 }, walnut: { tex: 'black_walnut_veneer_01', size: 1.2, rough: .62, bump: .5, tint: [.27, .19, .135] }, mahog: { tex: 'sapele_veneer', size: 1.2, rough: .4, bump: .35, tint: [.19, .17, .17] },
   green: { flat: [.018, .036, .03], rough: .38, bumpFrom: 'oak_veneer_01', bump: .35, size: 1.4 }, navy: { flat: [.018, .026, .044], rough: .4, bumpFrom: 'oak_veneer_01', bump: .35, size: 1.4 }, black: { flat: [.012, .012, .013], rough: .45 }, white: { flat: [.72, .7, .65], rough: .6 },
@@ -19,6 +19,8 @@ export const MATS = {
   drawer: { flat: [.02, .02, .022], rough: .36 }, // of the CD player, by itself, because it moves
   brassAnchor: { flat: [.5, .34, .15], metal: 1, rough: .42 }, // the one that turns, by itself
   cream: { tex: 'white_plaster_02', size: 2.2, tint: [1.12, .96, .74], bump: .8, rough: .95 }, timber: { tex: 'oak_veneer_01', size: 1.1, tint: [.29, .225, .155], rough: .85, bump: 1 }, cobble: { tex: 'worn_brick_wall', size: 1.9, tint: [.95, .82, .68], bump: 1.3 }, meadow: { draw: 'meadow', rough: .9, ownUV: true }, moss: { tex: 'velour_velvet', size: .5, mono: true, tint: [.2, .3, .12] },
+  petalFar: { flat: [1, 1, 1], rough: 1, both: true }, // the same, for the trees further off, so that they can be left out by themselves
+  stucco: { flat: [1, 1, 1], bumpFrom: 'white_plaster_02', size: 2.4, bump: 1.1, rough: .95 }, paintwork: { flat: [1, 1, 1], rough: .5, bumpFrom: 'oak_veneer_01', bump: .25, size: 1.4 }, cloth: { flat: [1, 1, 1], rough: .95, both: true }, roof: { tex: 'slate_floor_02', size: 1.6, rough: .9, tint: [.62, .6, .62] }, grass: { tex: 'velour_velvet', size: 1.3, mono: true, tint: [.36, .58, .13], rough: 1.2 }, field: { flat: [1, 1, 1], rough: 1 }, gravel: { flat: [.5, .41, .28], rough: 1 }, town: { draw: 'townSigns', rough: .75, ownUV: true }, peel: { draw: 'peel', rough: .95, size: 1.5 }, // the street
   pane: { kind: 'pane' }, flask: { kind: 'flask', flat: [1, 1, 1], rough: .06 }, liquid: { kind: 'flask', flat: [1, 1, 1], rough: .3 },
 };
 export const RANGE = 15, LOW = -10; // light is kept as how many doublings it is above 2^LOW
@@ -66,7 +68,15 @@ vec3 toWall(vec3 r) { vec3 d = max((boxMax - vAt) / r, (boxMin - vAt) / r); retu
 vec3 film(vec3 c) { // the Hill fit of ACES, held back a little so that warm light keeps its colour
   c = mat3(.59719, .07600, .02840, .35458, .90834, .13383, .04823, .01566, .83777) * c * .78; c = (c * (c + .0245786) - .000090537) / (c * (.983729 * c + .4329510) + .238081);
   c = mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * c; return clamp(c, 0., 1.); }
+#ifdef VEIL // our shop from outside is here twice, forgotten and alive. awake: how far it has come from the one to the other, 0 to 1. It spreads from the door, in small patches with a warm edge
+uniform float awake;
+float speck(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+float cloud(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 o = vec2(0., 1.); return mix(mix(mix(speck(i), speck(i + o.yxx), f.x), mix(speck(i + o.xyx), speck(i + o.yyx), f.x), f.y), mix(mix(speck(i + o.xxy), speck(i + o.yxy), f.x), mix(speck(i + o.xyy), speck(i + o.yyy), f.x), f.y), f.z); }
+#endif
 void main() {
+#ifdef VEIL
+  float turn = .01 + .58 * min(1., distance(vAt, vec3(0., 1.2, .2)) / 12.) + .4 * (.65 * cloud(vAt * 2.1 + 40.) + .35 * cloud(vAt * 9. + 90.)); if (VEIL > 0 ? turn > awake : turn <= awake) discard;
+#endif
   vec3 N = normalize(vN), G, V = normalize(cameraPosition - vAt); if (dot(N, V) < 0. && !gl_FrontFacing) N = -N; G = N;
   vec2 q = vUv / size; vec3 base = flat3 * tint * vTone; float ao = 1., r = rough, m = metal;
 #ifdef MAP
@@ -129,7 +139,11 @@ void main() {
 #endif
   if (haze > 0.) c = mix(c, fog, 1. - exp(-haze * max(0., distance(cameraPosition, vAt) - 6.)));
   if (raw > .5) { colour = vec4(c, 1.); return; }
-  c = pow(film(c * expose), vec3(1. / 2.2)); c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.; colour = vec4(c, 1.);
+  c = pow(film(c * expose), vec3(1. / 2.2));
+#ifdef VEIL
+  if (awake > 0. && awake < 1.) c += vec3(1., .74, .36) * .6 * smoothstep(.05, 0., abs(turn - awake));
+#endif
+  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.; colour = vec4(c, 1.);
 }`;
 
 const loader = new THREE.TextureLoader(), blank = (v) => { const t = new THREE.DataTexture(new Uint8Array(v), 1, 1); t.needsUpdate = true; return t; };
@@ -150,8 +164,8 @@ export function surface(name) {
 }
 export const models = {}; // surfaces that came with a model: models.js
 
-export async function material(name, kind, zone, common) {
-  const s = await surface(name), D = {}; if (kind === 'lm') D.MAPPED = 1; if (s.map) D.MAP = 1; if (s.arm) D.ARM = 1; if (s.bumps && s.bump) D.BUMPS = 1; if (s.kind === 'pane') D.PANE = 1; if (s.kind === 'flask') D.FLASK = 1; if (name.startsWith('lit')) D.LAMP = 1; if (common.ownSheet?.value && zone.own?.value) { D.OWN = 1; if (s.own) D.MINE = 1; }
+export async function material(name, kind, zone, common, veil) { // veil: 1 for our shop as it is, -1 for it forgotten
+  const s = await surface(name), D = {}; if (kind === 'lm') D.MAPPED = 1; if (s.map) D.MAP = 1; if (s.arm) D.ARM = 1; if (s.bumps && s.bump) D.BUMPS = 1; if (s.kind === 'pane') D.PANE = 1; if (s.kind === 'flask') D.FLASK = 1; if (name.startsWith('lit')) D.LAMP = 1; if (veil) D.VEIL = veil; if (common.ownSheet?.value && zone.own?.value) { D.OWN = 1; if (s.own) D.MINE = 1; }
   const none = blank([255, 255, 255, 255]), v = (a) => new THREE.Vector3(...a), m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vert, fragmentShader: frag, defines: D, uniforms: {
     map: { value: s.map || none }, bumps: { value: s.bumps || none }, arm: { value: s.arm || none }, flat3: { value: v(s.flat) }, tint: { value: v(s.tint) }, rough: { value: s.rough }, metal: { value: s.metal }, bump: { value: s.bump }, size: { value: s.ownUV ? 1 : s.size }, mono: { value: s.mono ? 1 : 0 }, metalMap: { value: s.metalMap || 0 },
     ...common, ...zone } });

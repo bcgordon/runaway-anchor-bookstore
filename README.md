@@ -1,6 +1,6 @@
 # The Meadows
 
-A small bookstore and coffee shop on a regular street, by day, in the evening or at night, with a fire going and somewhere to sit. It is made to walk around in on a Meta Quest 3. It runs in the Quest's own browser, so there is nothing to install, and it opens in any ordinary browser too. Not a game, and not a real place: a companion to [The Runaway Anchor VR](https://github.com/bcgordon/runaway-anchor-vr), made to look as real as the headset can keep up with.
+A small bookstore and coffee shop on a regular street, by day, in the evening or at night, with a fire going and somewhere to sit. From a couple of doors down it looks shut up and forgotten; walk up to it and it comes to life. It is made to walk around in on a Meta Quest 3. It runs in the Quest's own browser, so there is nothing to install, and it opens in any ordinary browser too. Not a game, and not a real place: a companion to [The Runaway Anchor VR](https://github.com/bcgordon/runaway-anchor-vr), made to look as real as the headset can keep up with.
 
 ## Getting around
 | | Quest 3 | Computer or phone |

@@ -5,8 +5,8 @@ import * as THREE from 'three';
 // Small or fancy ones (books, bottles, chairs) keep their light at their corners.
 // Everything that catches light has a place in one big sheet, W wide: pieces of the map first, then one dot for each corner.
 export const W = 4096;
-const POWER = { street: 2.2, shop: 1, stairs: 1.6, bar: 3.4, den: 3.4 }; // how strong the lamps are in each part, all together
-const ZONE = ['bar', 'stairs', 'den', 'denShut', 'denOpen', 'denGap', 'doorOpen', 'shop', 'doorShut', 'street'];
+const POWER = { street: 2.2, front: 2.2, old: 2.2, shop: 1, stairs: 1.6, bar: 3.4, den: 3.4 }; // how strong the lamps are in each part, all together
+const ZONE = ['bar', 'stairs', 'den', 'denShut', 'denOpen', 'denGap', 'doorOpen', 'shop', 'doorShut', 'front', 'old', 'street'];
 const V = (...a) => new THREE.Vector3(...a);
 const _c = new THREE.Color();
 const rgb = (c) => { if (Array.isArray(c)) return c; _c.set(c ?? 0xffffff); return [_c.r, _c.g, _c.b]; };

@@ -11,7 +11,7 @@ export const BAR = { x: 4, y: -3.4, z0: -13.3, z1: -4.6, h: 2.95, door: [2.3, 3.
 export const PAVE = -.13; // the street lies this much lower
 // Each part of the place: the room its reflections come from, how bright it usually is, and the haze outside
 export const ZONES = {
-  street: { box: [[-30, -.13, 0], [30, 14, 13.2]], eye: [0, 1.7, 4.2], room: .5 }, shop: { box: [[-3.7, 0, -12.9], [4, 3.5, 0]], eye: [-.1, 1.6, -6], room: .5 }, doorShut: { as: 'shop' }, doorOpen: { as: 'shop' }, den: { box: [[-8.3, -3.4, -8], [-4.14, -.9, -3.3]], eye: [-6.2, -1.95, -5.7], room: .5 }, denShut: { as: 'bar' }, denOpen: { as: 'den' }, denGap: { as: 'bar' },
+  street: { box: [[-60, -.13, 0], [60, 40, 70]], eye: [0, 1.7, 4.2], room: .5 }, shop: { box: [[-3.7, 0, -12.9], [4, 3.5, 0]], eye: [-.1, 1.6, -6], room: .5 }, front: { as: 'street' }, old: { as: 'street' }, doorShut: { as: 'shop' }, doorOpen: { as: 'shop' }, den: { box: [[-8.3, -3.4, -8], [-4.14, -.9, -3.3]], eye: [-6.2, -1.95, -5.7], room: .5 }, denShut: { as: 'bar' }, denOpen: { as: 'den' }, denGap: { as: 'bar' },
   stairs: { box: [[-3.5, -3.4, -14.75], [3.45, 2.55, -13.55]], eye: [-1.6, 1.0, -14.15], room: .32 }, bar: { box: [[-4, -3.4, -13.3], [4, -.45, -4.6]], eye: [.4, -1.8, -9.4], room: .5 },
 };
 // How to stand each player's screen: the middle of it, its turn, and its size
