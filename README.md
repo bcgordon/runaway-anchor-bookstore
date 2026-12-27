@@ -21,10 +21,10 @@ The music is three house tunes, or your own from Plex: press "Sign in to Plex". 
 All the light is worked out ahead of time, on a Mac, and stored, once for each time of day (`src/times.js`): how much falls on every surface, and which way most of it comes from. The headset only looks it up. The shapes are packed the same way (`public/shapes`), so opening the app builds nothing.
 
 - `src/` is the app, and the drawings of the place it is made from (`src/world`, `src/things.js`)
-- `tools/` makes what is in `public/`: `shoot.mjs` works out the light, `shapes.mjs` packs the shapes, `pictures.py` shrinks the pictures, `hands.mjs` models the hands, `portraits.mjs` paints the old portraits, `seats.mjs` measures every seat against its cushion. They need the full-size pictures and furniture in `raw/`, which is not kept here; `tools/downloads.json` lists where each one comes from
+- `tools/` makes what is in `public/`: `shoot.mjs` works out the light, `shapes.mjs` packs the shapes, `pictures.py` shrinks the pictures, `hands.mjs` models the hands, `gallery.mjs` puts the paintings on one sheet, `seats.mjs` measures every seat against its cushion. They need the full-size pictures and furniture in `raw/`, which is not kept here; `tools/downloads.json` lists where each one comes from
 - `tools/check.mjs` tries everything with a pretend Quest 3 and a pretend Plex
 
 `npm install`, then `npm run dev`. `tools/online.sh` builds it and puts it online, from the `gh-pages` branch.
 
 ## Credits
-Surfaces, furniture and sky from [Poly Haven](https://polyhaven.com) (CC0). [three.js](https://threejs.org) (MIT) and [hls.js](https://github.com/video-dev/hls.js) (Apache 2.0). The bones of the hands, and the pretend headset, from Meta's [iwer](https://github.com/meta-quest/immersive-web-emulation-runtime) (MIT). Lato (OFL). Every book, record and shop name is made up, and nobody real sat for the old portraits.
+Surfaces, furniture and sky from [Poly Haven](https://polyhaven.com) (CC0). The paintings from the [Art Institute of Chicago](https://www.artic.edu) (public domain, CC0). [three.js](https://threejs.org) (MIT) and [hls.js](https://github.com/video-dev/hls.js) (Apache 2.0). The bones of the hands, and the pretend headset, from Meta's [iwer](https://github.com/meta-quest/immersive-web-emulation-runtime) (MIT). Lato (OFL). Every book, record and shop name is made up.

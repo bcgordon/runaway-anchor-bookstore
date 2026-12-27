@@ -1,0 +1,13 @@
+// The paintings on the walls: real ones, all free for anybody to use, from the Art Institute of Chicago (https://www.artic.edu, public domain, CC0).
+// `node tools/gallery.mjs` puts them on one sheet, raw/assets/painted/gallery.jpg, so that every picture in a room costs the headset one draw.
+// Name: [the museum's number, how wide for its height, title, painter]. The rows are how they lie on the sheet; each row fills it from side to side.
+const ART = {
+  bridge: [30928, 1.457, 'The Terrace Bridge, Central Park', 'Maurice Prendergast'], lilies: [87088, 1.124, 'Water Lily Pond', 'Claude Monet'],
+  wheat: [64818, 1.692, 'Stacks of Wheat (End of Summer)', 'Claude Monet'], bedroom: [28560, 1.277, 'The Bedroom', 'Vincent van Gogh'], garden: [14586, 1.268, 'The Poet’s Garden', 'Vincent van Gogh'],
+  park: [28849, 1.442, 'A City Park', 'William Merritt Chase'], house: [16554, 1.224, 'The Artist’s House at Argenteuil', 'Claude Monet'], pond: [105462, 1.395, 'The Little Pond, Appledore', 'Childe Hassam'],
+  cliff: [14620, 1.249, 'Cliff Walk at Pourville', 'Claude Monet'], beach: [14598, 1.353, 'The Beach at Sainte-Adresse', 'Claude Monet'], bay: [16487, 1.248, 'The Bay of Marseille, Seen from L’Estaque', 'Paul Cezanne'], fireworks: [26522, .683, 'Fireworks at Ryogoku', 'Utagawa Hiroshige'], irises: [34100, .684, 'Irises at Horikiri', 'Utagawa Hiroshige'],
+  fruit: [16629, 1.297, 'Fruits of the Midi', 'Pierre-Auguste Renoir'], grapes: [64957, 1.208, 'Grapes, Lemons, Pears, and Apples', 'Vincent van Gogh'], supper: [75507, 1.307, 'Still Life: Corner of a Table', 'Henri Fantin-Latour'], flowers: [110982, .684, 'Still Life with Flowers', 'Odilon Redon'], plum: [26577, .679, 'Plum Garden at Kameido', 'Utagawa Hiroshige'], snow: [34096, .679, 'Kinryuzan Temple at Asakusa', 'Utagawa Hiroshige'] };
+const ROWS = ['bridge wheat lilies', 'bedroom garden park', 'house pond cliff', 'beach bay fireworks irises snow', 'supper fruit grapes flowers plum'].map((r) => r.split(' ')), W = 2048;
+export const GALLERY = {}, SHEET = [W, 0]; for (const row of ROWS) { const h = Math.round(W / row.reduce((s, n) => s + ART[n][1], 0)); let x = 0; for (const n of row) { const [id, wide, title, by] = ART[n]; GALLERY[n] = { id, wide, title, by, x: Math.round(x), y: SHEET[1], w: Math.round(h * wide), h }; x += h * wide; } SHEET[1] += h; }
+// Where a picture lies on the sheet, for something u, v (0 to 1, from the bottom left) across it. A hair is kept off the edges, so that no neighbour shows
+export const onSheet = (n) => { const { x, y, w, h } = GALLERY[n], e = 3; return (u, v) => [(x + e + u * (w - 2 * e)) / W, 1 - (y + h - e - v * (h - 2 * e)) / SHEET[1]]; };

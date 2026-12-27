@@ -55,7 +55,7 @@ export function den(k) {
     k.at(X0 + .02, 0, Z0 + .05, 0, () => cases(k, r, .8, 1, { h: .92, cornice: false, rooms: [.36, .33], lid: .04, deep: .3 })); put(k, 'calathea_orbifolia_01', [X0 + .28, 1.045, Z0 + .24], .4, 1.0, { only: (n) => n.endsWith('_a') }); k.lathe('brassOld', [[0, 0], [.07, 0], [.095, .13], [.1, .14], [.09, .14], [.085, .12], [0, .12]], { at: [X0 + .28, .92, Z0 + .24], n: 24 }); t.tableLamp(k, X0 + .64, .92, Z0 + .2, { power: 1.2, h: .36 });
     pot(k, -7.98, -7.08); t.sconce(k, X0, 1.72, -4.34, PI / 2, { power: 1.2 }); t.sconce(k, X1, 1.72, -7.45, -PI / 2, { power: 1.2 });
     // paintings, each under its own brass lamp
-    k.at(X1, 0, -4.41, -PI / 2, () => oil(k, 5, 0, 1.66, .28)); for (const [x, y, i, w] of [[-7.66, 1.86, 4, .3], [-4.78, 1.74, 2, .4]]) { k.at(0, 0, Z0, 0, () => oil(k, i, x, y, w)); k.at(x - .3, 0, Z0, 0, () => washes(k, .6, 1, 2.2, -.04, .42)); }
+    for (const [x, y, i, w] of [[-7.66, 1.86, 'garden', .4], [-4.78, 1.78, 'bedroom', .46]]) { k.at(0, 0, Z0, 0, () => oil(k, i, x, y, w)); k.at(x - .3, 0, Z0, 0, () => washes(k, .6, 1, 2.2, -.04, .42)); }
   });
 }
 function pot(k, x, z) { k.lathe('brassOld', [[0, 0], [.13, 0], [.17, .26], [.18, .28], [.165, .28], [.155, .25], [0, .25]], { at: [x, 0, z], n: 28 }); for (const [n, s, ry, dx, dz] of [['_a', 1.5, 1.2, 0, 0], ['_b', 1.5, 4, .03, -.03]]) put(k, 'calathea_orbifolia_01', [x + dx, .26, z + dz], ry, s, { only: (q) => q.endsWith(n) }); }
@@ -99,7 +99,7 @@ function fireplace(k, r) {
     for (const [i, [x, y]] of [[0, 0], [.1, 0], [.2, 0], [.05, .085], [.15, .085], [.1, .17]].entries()) k.add('bark', new THREE.CylinderGeometry(.047, .047, .3, 11, 2), { at: [-hw + .04 + x, f + .048 + y, d + .24], r: [PI / 2 + (i % 2) * .05, 0, 0], c: [.75, .6, .48] });
     // on the beam: a cottage you might have built, under glass, and a few candles
     const y = 1.29, zz = d + .08; k.at(.02, y, zz, .35, () => cottage(k)); candle(k, -.52, y, zz, .17); candle(k, -.42, y, zz + .03, .11); candle(k, .5, y, zz + .02, .14); t.pile(k, r, .72, y, zz - .02, 3); put(k, 'potted_plant_04', [-.76, y, zz - .01], 1, .62); for (const x of [-.62, .62]) t.sconce(k, x, 1.86, d, 0, { power: 1.5 });
-    k.at(0, 0, d - .012, 0, () => oil(k, 6, 0, 1.9, .74, .62));
+    k.at(0, 0, d - .012, 0, () => oil(k, 'wheat', 0, 1.9, .74));
   });
 }
 // A stone cottage and a round tower on a green mound, a hand high, with somebody at home

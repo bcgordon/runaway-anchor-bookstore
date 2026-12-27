@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { put } from '../models.js';
 import * as t from '../things.js';
 import { SHOP, FIRE } from '../plan.js';
+import { GALLERY, onSheet } from '../gallery.js';
 import { cases, rugged, washes } from './shop.js';
 
 // The living room of the café: a fire, a leather sofa, two armchairs, and somewhere to put your cup down. It sits against the right-hand wall, past the counter.
@@ -19,10 +20,8 @@ export function cafeTable(k, x, z, ry, i, { chairs = [[0, -.72, 0], [0, .72, Mat
 // A low table with a shelf under it, 58 cm by 1.15 m, its length along z. dress: what is on it, given how high it is
 export function lowTable(k, r, x, z, ry, dress) { const w = .58, d = 1.15, h = .42; k.at(x, 0, z, ry, () => { k.box('mahog', -w / 2, h - .035, -d / 2, w / 2, h, d / 2, { bevel: .01, fine: 3, grain: 'z', d: 1.6 }); k.box('mahog', -w / 2 + .05, h - .1, -d / 2 + .05, w / 2 - .05, h - .035, d / 2 - .05, { grain: 'z', skip: 'yY' }); k.box('mahog', -w / 2 + .05, .12, -d / 2 + .05, w / 2 - .05, .14, d / 2 - .05, { grain: 'z', bevel: .004 }); for (const a of [-1, 1]) for (const b of [-1, 1]) k.lathe('mahog', [[.018, 0], [.024, .03], [.02, .09], [.026, .13], [.026, .15], [.018, .2], [.024, .3], [.028, h - .035]], { at: [a * (w / 2 - .07), .01, b * (d / 2 - .07)], n: 16 }); dress(h); t.pile(k, r, 0, .14, .2, 4); t.pile(k, r, 0, .14, -.22, 3); }); }
 
-// An oil painting in a gilt frame, leaning a little off the wall. i: which of the portraits, or the name of a picture of its own
-const PIC = (i) => (i === 6 ? [.5, 0, 1, .5] : [i % 4 / 4, i < 4 ? .5 : 0, i % 4 / 4 + .25, i < 4 ? 1 : .5]);
-export function oil(k, i, x, y, w, tall = 1.25, flip = false) { const own = typeof i === 'string', h = w * tall, b = .035 + w * .06, [a, c, d, e] = own ? [0, 0, 1, 1] : PIC(i); k.at(x, y, .012, 0, () => { for (const [p, q, r, s] of [[-w / 2 - b, -h / 2 - b, w / 2 + b, -h / 2], [-w / 2 - b, h / 2, w / 2 + b, h / 2 + b], [-w / 2 - b, -h / 2, -w / 2, h / 2], [w / 2, -h / 2, w / 2 + b, h / 2]]) { k.box('brassOld', p, q, 0, r, s, .03, { bevel: .009, d: .8, skip: 'z' }); } const g = b * .3; for (const [p, q, r, s] of [[-w / 2 - g, -h / 2 - g, w / 2 + g, -h / 2 + .004], [-w / 2 - g, h / 2 - .004, w / 2 + g, h / 2 + g], [-w / 2 - g, -h / 2, -w / 2 + .004, h / 2], [w / 2 - .004, -h / 2, w / 2 + g, h / 2]]) k.box('brassOld', p, q, .02, r, s, .042, { bevel: .006, d: .6, skip: 'z' }); k.quad(own ? i : 'portraits', [-w / 2, -h / 2, .012], [w, 0, 0], [0, h, 0], { uv: (u, v) => [a + (.004 + (flip ? 1 - u : u) * .992) * (d - a), c + (.004 + v * .992) * (e - c)], d: 1.4 }); }); }
-const gilt = (k, i, x, y, ry, w) => t.frame(k, i, x, y, .012, ry, w, 'brassOld');
+// An oil painting in a gilt frame, leaning a little off the wall. name: one of the paintings in src/gallery.js, which know their own height, or a picture of its own, tall for its width
+export function oil(k, name, x, y, w, tall) { const art = GALLERY[name], h = art ? w / art.wide : w * tall, b = .035 + w * .06; k.at(x, y, .012, 0, () => { for (const [p, q, r, s] of [[-w / 2 - b, -h / 2 - b, w / 2 + b, -h / 2], [-w / 2 - b, h / 2, w / 2 + b, h / 2 + b], [-w / 2 - b, -h / 2, -w / 2, h / 2], [w / 2, -h / 2, w / 2 + b, h / 2]]) { k.box('brassOld', p, q, 0, r, s, .03, { bevel: .009, d: .8, skip: 'z' }); } const g = b * .3; for (const [p, q, r, s] of [[-w / 2 - g, -h / 2 - g, w / 2 + g, -h / 2 + .004], [-w / 2 - g, h / 2 - .004, w / 2 + g, h / 2 + g], [-w / 2 - g, -h / 2, -w / 2 + .004, h / 2], [w / 2 - .004, -h / 2, w / 2 + g, h / 2]]) k.box('brassOld', p, q, .02, r, s, .042, { bevel: .006, d: .6, skip: 'z' }); k.quad(art ? 'gallery' : name, [-w / 2, -h / 2, .012], [w, 0, 0], [0, h, 0], { uv: art ? onSheet(name) : (u, v) => [.004 + u * .992, .004 + v * .992], d: 1.4 }); }); }
 export function parlour(k, r) {
   const Z = FIRE.z, D = FIRE.deep, W = FIRE.w / 2, top = FIRE.h, B = .82, H = SHOP.h, foot = .05;
   k.at(SHOP.x, 0, Z, -Math.PI / 2, () => { // from here +x runs towards the street, and +z into the room
@@ -46,7 +45,7 @@ export function parlour(k, r) {
     // ---- a low bookcase either side, with things on top and pictures over it
     for (const a of [-1.78, B + .01]) k.at(a, 0, 0, 0, () => cases(k, r, .95, 1, { h: 1.16, cornice: false, rooms: [.36, .32, .3], lid: .04 }));
     const T = 1.16; put(k, 'potted_plant_04', [-1.6, T, .17], 1, 1.1); t.tableLamp(k, -1.2, T, .18, { power: 1.3 }); t.pile(k, r, -1.42, T, .16, 3); put(k, 'marble_bust_01', [1.46, T, .17], -.35, .95); candle(k, 1.14, T, .2, .2); candle(k, 1.05, T, .15, .13); t.pile(k, r, 1.2, T, .14, 2);
-    oil(k, 1, -1.51, 2.02, .4); oil(k, 5, -1.09, 2.22, .23); gilt(k, 1, -1.09, 1.8, 0, .2); oil(k, 6, 1.31, 2.27, .62, .62); oil(k, 3, 1.13, 1.79, .22);
+    oil(k, 'park', -1.31, 2.3, .52); oil(k, 'house', -1.545, 1.83, .36); oil(k, 'fruit', -1.06, 1.82, .3); oil(k, 'bridge', 1.31, 2.27, .62); oil(k, 'pond', 1.1, 1.8, .27);
   });
   // brass picture lamps over the pictures on either side
   k.at(SHOP.x, 0, Z, -Math.PI / 2, () => { k.at(-1.76, 0, 0, 0, () => washes(k, .9, 1, 2.62, 0, .8)); k.at(B + .06, 0, 0, 0, () => washes(k, .9, 1, 2.62, 0, .8)); });

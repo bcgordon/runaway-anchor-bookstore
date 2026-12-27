@@ -15,7 +15,7 @@ export function nook(k, r) {
     // green panels between the books
     k.quad('green', [a, 0, .02], [wide, 0, 0], [0, y1, 0], { d: 1 }); k.box('green', a, 0, .02, b, .14, .05, { bevel: .006, skip: 'yz', grain: 'x' }); k.box('green', a, 1.03, .02, b, 1.08, .052, { bevel: .01, skip: 'z', grain: 'x' });
     const n = 5, w = wide / n; for (let i = 0; i < n; i++) for (const [c, d] of [[.22, .95], [1.16, 1.7]]) if (i !== 2 || c < 1) k.box('green', a + i * w + .06, c, .02, a + (i + 1) * w - .06, d, .036, { bevel: .012, skip: 'z', grain: 'y', d: .9 });
-    k.at(0, 0, .016, 0, () => oil(k, 7, x, 1.43, .34, 1.3));
+    k.at(0, 0, .016, 0, () => oil(k, 'flowers', x, 1.43, .3));
   });
   rugged(k, x, z0 + .78, 1.24, 2.5, PI / 2);
   for (const [cx, cz, ry] of chairs) k.at(cx, .011, cz + BACK, ry, () => readingChair((geo, at, c, mat, turn = [0, 0, 0]) => { // the folds are in its `tone`
