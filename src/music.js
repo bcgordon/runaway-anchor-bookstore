@@ -4,7 +4,7 @@ import { TUNES } from './tunes.js';
 
 // One music for the whole place, started from a CD player or from the turntable in the bar, and heard from where it was started.
 // It plays the house tunes, or the visitor's own Plex music, which is the same library myStereo uses. Taken from the first Runaway Anchor.
-const HEARD = { shop: { shop: 1, street: .1, stairs: .32, bar: .06, den: 0 }, bar: { bar: 1, stairs: .4, shop: 0, street: 0, den: .28 }, den: { den: 1, bar: .28, stairs: .08, shop: 0, street: 0 } }; // how much of it reaches where you are. Nothing of the bar comes through the shelf: that would give it away
+const HEARD = { shop: { shop: 1, street: .1, stairs: .32, bar: .06, den: 0, deep: 0 }, bar: { bar: 1, deep: .07, stairs: .4, shop: 0, street: 0, den: .28 }, den: { den: 1, deep: .2, bar: .28, stairs: .08, shop: 0, street: 0 } }; // how much of it reaches where you are. Nothing of the bar comes through the shelf: that would give it away
 export function music({ say, hushVideo }) {
   const ui = panel(1500, 1020), el = new Audio(); el.preload = 'auto';
   const house = { title: 'House tunes', songs: true, load: async (s, n) => ({ items: TUNES.slice(s, s + n), total: TUNES.length }) };

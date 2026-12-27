@@ -2,6 +2,7 @@
 import gzip, json, os, re, shutil, struct, subprocess
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); b = gzip.open('public/shapes/shapes.gz').read(); n = struct.unpack('<I', b[:4])[0]; h = json.loads(b[4:4 + n])
+b2 = gzip.open('public/shapes/deep.gz').read(); n2 = struct.unpack('<I', b2[:4])[0]; h2 = json.loads(b2[4:4 + n2]); h['list'] += h2['list']; h['models'].update(h2['models'])  # and the room underneath
 used = {g['mat'] for g in h['list']}; mats = open('src/mats.js').read(); jobs = []; shutil.rmtree('public/assets', ignore_errors=True)  # only ever made by this script
 def pic(a, w):
     a = 'raw/' + a; o = 'public/' + a[4:]; os.makedirs(os.path.dirname(o), exist_ok=True); jobs.append(['ffmpeg', '-v', 'error', '-y', '-i', a, '-vf', f"scale='min({w},iw)':-1:flags=lanczos"] + (['-q:v', '4', '-pix_fmt', 'yuvj420p'] if a.endswith('.jpg') else []) + [o])

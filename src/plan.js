@@ -11,7 +11,7 @@ export const BAR = { x: 4, y: -3.4, z0: -13.3, z1: -4.6, h: 2.95, door: [2.3, 3.
 export const PAVE = -.13; // the street lies this much lower
 // Each part of the place: the room its reflections come from, how bright it usually is, and the haze outside
 export const ZONES = {
-  street: { box: [[-60, -.13, 0], [60, 50, 100]], eye: [0, 1.7, 4.2], room: .5 }, shop: { box: [[-3.7, 0, -12.9], [4, 3.5, 0]], eye: [-.1, 1.6, -6], room: .5 }, front: { as: 'street' }, old: { as: 'street' }, doorShut: { as: 'shop' }, doorOpen: { as: 'shop' }, den: { box: [[-8.3, -3.4, -8], [-4.14, -.9, -3.3]], eye: [-6.2, -1.95, -5.7], room: .5 }, denShut: { as: 'bar' }, denOpen: { as: 'den' }, denGap: { as: 'bar' },
+  street: { box: [[-60, -.13, 0], [60, 50, 100]], eye: [0, 1.7, 4.2], room: .5 }, shop: { box: [[-3.7, 0, -12.9], [4, 3.5, 0]], eye: [-.1, 1.6, -6], room: .5 }, front: { as: 'street' }, old: { as: 'street' }, doorShut: { as: 'shop' }, doorOpen: { as: 'shop' }, den: { box: [[-8.3, -3.4, -8], [-4.14, -.9, -3.3]], eye: [-6.2, -1.95, -5.7], room: .5 }, denSeat: { as: 'den' }, denShut: { as: 'bar' }, denOpen: { as: 'den' }, denGap: { as: 'bar' },
   stairs: { box: [[-3.5, -3.4, -14.75], [3.45, 2.55, -13.55]], eye: [-1.6, 1.0, -14.15], room: .32 }, bar: { box: [[-4, -3.4, -13.3], [4, -.45, -4.6]], eye: [.4, -1.8, -9.4], room: .5 },
 };
 // How to stand each player's screen: the middle of it, its turn, and its size
@@ -50,3 +50,8 @@ export const HEARTH = { z: -5.575, w: .84, h: .66, deep: .42 }; // the fire in t
 export const DESK = { x: -6.35, z: -7.15, w: 1.9, h: .74, chair: -6.62, screen: { y: -2.1, z: -7.93, w: 1.52, h: .95 } };
 // The window with the seat in it: its two sides, how deep it is, the height of the seat, and the opening for the glass
 export const SILL = { a: -7.35, b: -5.25, deep: .56, seat: .46, foot: .82, top: 2.0 };
+// ---- the room under that one. The desk chair stands on a square of the floor that sinks, and comes down in a small chamber behind two paper screens; beyond them is a round room with the sea in front of it.
+// HATCH: the square, and the button in the desk. DEEP: x: its middle; y: its floor; front: where the screens stand; zc, r: the middle of the round part, and how far off the glass is; foot, top: of the glass; h: the ceiling. bay: the chamber: half its width, its back wall, its ceiling
+export const HATCH = { x0: -6.82, x1: -5.88, z0: -7.1, z1: -6.21, jewel: [-5.83, -2.66, -7.235] };
+export const DEEP = { x: -6.35, y: -8, front: -7.75, zc: -12.2, r: 4.5, foot: .3, top: 3.2, h: 3.5, bay: { w: 1.12, back: -5.75, h: 2.75 }, jewel: [-5.66, -7.2, -6.95], bowl: [-6.35, -7.76, -14.05], mats: [-7.02, -5.68], matz: -12.75 };
+export const DEEP_ZONES = { deep: { box: [[-10.85, -8, -16.7], [-1.85, -4.5, -7.75]], eye: [-6.35, -6.6, -11.2], room: .5 }, deepSeat: { as: 'deep' }, deepScreen: { as: 'deep' } };

@@ -17,6 +17,7 @@ export const MATS = {
   plastic: { flat: [1, 1, 1], rough: .42 }, matt: { flat: [1, 1, 1], rough: .85 }, gloss: { flat: [1, 1, 1], rough: .12 }, china: { flat: [.8, .77, .72], rough: .16 }, paper: { flat: [.72, .66, .54], rough: .95 }, vinyl: { draw: 'vinyl', rough: .22, ownUV: true }, lit: { flat: [1, 1, 1], rough: 1 },
   books: { draw: 'books', rough: .62, soft: .6, ownUV: true }, covers: { draw: 'covers', rough: .4, ownUV: true }, sleeves: { draw: 'sleeves', rough: .55, ownUV: true }, cds: { draw: 'cds', rough: .18, ownUV: true }, signs: { draw: 'signs', rough: .6, ownUV: true }, labels: { draw: 'labels', rough: .7, ownUV: true }, rug: { draw: 'rug', rough: .95, ownUV: true }, tin: { draw: 'tin', drawBump: 'tin', tint: [.5, .44, .34], rough: .55, size: .61, bump: 1 }, facade: { draw: 'facade', rough: .8, ownUV: true }, stacks: { draw: 'stacks', rough: .6, soft: 1.7, ownUV: true }, rack: { print: true, draw: 'rack', rough: .5, ownUV: true, tint: [1.25, 1.25, 1.25] }, gallery: { print: true, draw: 'gallery', rough: .5, ownUV: true, tint: [1.3, 1.3, 1.3] }, runaway: { print: true, draw: 'runaway', rough: .5, ownUV: true, tint: [2.9, 2.8, 2.7] }, bartender: { print: true, draw: 'bartender', rough: .45, ownUV: true, tint: [1.1, 1.1, 1.1] }, nameplate: { print: true, draw: 'nameplate', rough: .4, ownUV: true }, petal: { flat: [1, 1, 1], rough: 1, both: true },
   hide: { tex: 'brown_leather', size: .6, rough: .8, bump: .7 }, tiffany: { draw: 'tiffany', rough: .22, tint: [.45, .45, .45], ownUV: true, own: true }, litOwn: { flat: [1, 1, 1], rough: 1, own: true }, // own: shines only as much as the lamp by the leather chairs is on
+  yoga: { flat: [1, 1, 1], rough: .92, bumpFrom: 'rough_linen', bump: .5, size: .3 }, cork: { flat: [.42, .27, .15], rough: .95, bumpFrom: 'white_plaster_02', bump: 1, size: .5 }, brassBowl: { flat: [.62, .42, .18], metal: 1, rough: .3 }, litPaper: { flat: [1, 1, 1], rough: 1, bumpFrom: 'rough_linen', bump: .15, size: .5 }, // the room underneath
   drawer: { flat: [.02, .02, .022], rough: .36 }, // of the CD player, by itself, because it moves
   brassAnchor: { flat: [.5, .34, .15], metal: 1, rough: .42 }, // the one that turns, by itself
   cobble: { tex: 'worn_brick_wall', size: 1.9, tint: [.95, .82, .68], bump: 1.3 }, outlook: { kind: 'view', flat: [.02, .02, .02], ownUV: true }, moss: { tex: 'velour_velvet', size: .5, mono: true, tint: [.2, .3, .12] },
@@ -78,6 +79,10 @@ uniform float awake;
 float speck(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float cloud(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 o = vec2(0., 1.); return mix(mix(mix(speck(i), speck(i + o.yxx), f.x), mix(speck(i + o.xyx), speck(i + o.yyx), f.x), f.y), mix(mix(speck(i + o.xxy), speck(i + o.yxy), f.x), mix(speck(i + o.xyy), speck(i + o.yyy), f.x), f.y), f.z); }
 #endif
+#ifdef TIDE // the room under the sea: the light that comes in through the water moves, a little, and the light of the lamps can breathe
+uniform float tide, breath, ajar;
+float ripple(vec2 g) { g += vec2(sin(g.y * 1.3 + tide * .31), sin(g.x * 1.1 - tide * .27)) * .6; float a = 1. - abs(sin(g.x + sin(g.y * .8 + tide * .22))), b = 1. - abs(sin(g.y * 1.2 + sin(g.x * .7 - tide * .2))); return pow(max(a, b), 4.) + a * b * .5; }
+#endif
 void main() {
 #ifdef VEIL
   float turn = .01 + .58 * min(1., distance(vAt, vec3(0., 1.2, .2)) / 12.) + .4 * (.65 * cloud(vAt * 2.1 + 40.) + .35 * cloud(vAt * 9. + 90.)); if (VEIL > 0 ? turn > awake : turn <= awake) discard;
@@ -108,6 +113,9 @@ void main() {
 #ifdef LAMP
   if (vGlow < 0.) E = min(E, 3. * mains); // the glass of a lamp that is off is not lit by itself
 #endif
+#ifdef TIDE
+  { float wet = clamp((E.g - E.r) / max(E.g, 1e-4) * 1.6, 0., 1.), w = ripple(vAt.xz * 1.7 + vAt.y * vec2(.9, 1.4)); E *= mix(1. + .4 * breath, (.72 + .55 * w) * (vAt.z > -7.8 ? ajar : 1.), wet); }
+#endif
   float co = min(length(A), 1.); vec3 D = A / max(co, 1e-3);
 #ifdef BUMPS
   E *= mix(1., clamp(max(dot(N, D), 0.) / max(dot(G, D), .3), 0., 1.8), co);
@@ -131,7 +139,11 @@ void main() {
   r = clamp(r, .05, 1.);
   float nv = clamp(dot(N, V), .02, 1.); vec3 R = reflect(-V, N), F0 = mix(vec3(.04), base, m);
 #ifdef PANE
-  { float f = .04 + .96 * pow(1. - nv, 5.); vec3 e = textureLod(env, toWall(R), .6).rgb; vec3 c = e * f * 1.6 * expose; colour = vec4(pow(film(c), vec3(1. / 2.2)) - pow(film(vec3(0.)), vec3(1. / 2.2)), f * .5 + .03); return; }
+  { float f = .04 + .96 * pow(1. - nv, 5.);
+#ifdef TIDE
+    f *= .3;
+#endif
+    vec3 e = textureLod(env, toWall(R), .6).rgb; vec3 c = e * f * 1.6 * expose; colour = vec4(pow(film(c), vec3(1. / 2.2)) - pow(film(vec3(0.)), vec3(1. / 2.2)), f * .5 + .03); return; }
 #endif
   vec4 k = r * vec4(-1., -.0275, -.572, .022) + vec4(1., .0425, 1.04, -.04); float a4 = min(k.x * k.x, exp2(-9.28 * nv)) * k.x + k.y; vec2 ab = vec2(-1.04, 1.04) * a4 + k.zw;
   vec3 e = textureLod(env, toWall(R), r * (1.7 - .7 * r) * 6.).rgb; float so = clamp(lum / room, 0., 1.); so = mix(sqrt(so), 1., m * .35) * mix(1., ao, .6);
@@ -186,5 +198,5 @@ export async function material(name, kind, zone, common, veil) { // veil: 1 for 
   const none = blank([255, 255, 255, 255]), v = (a) => new THREE.Vector3(...a), m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vert, fragmentShader: frag, defines: D, uniforms: {
     map: { value: s.map || none }, bumps: { value: s.bumps || none }, arm: { value: s.arm || none }, flat3: { value: v(s.flat) }, tint: { value: v(s.tint) }, rough: { value: s.rough }, metal: { value: s.metal }, bump: { value: s.bump }, size: { value: s.ownUV ? 1 : s.size }, mono: { value: s.mono ? 1 : 0 }, metalMap: { value: s.metalMap || 0 },
     ...common, ...zone } });
-  if (s.kind === 'pane') { m.transparent = true; m.depthWrite = false; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.side = THREE.DoubleSide; } if (s.both) m.side = THREE.DoubleSide; if (s.cut) { m.defines.CUT = 1; } m.name = name; return m;
+  if (common.tide) m.defines.TIDE = 1; if (s.kind === 'pane') { m.transparent = true; m.depthWrite = false; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.side = THREE.DoubleSide; } if (s.both) m.side = THREE.DoubleSide; if (s.cut) { m.defines.CUT = 1; } m.name = name; return m;
 }

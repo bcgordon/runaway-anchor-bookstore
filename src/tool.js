@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { stage, kept, lone, rendering } from './stage.js';
 import { sky } from './sky.js';
 import { TIMES, FIRST, OUTSIDE, DOWN } from './times.js';
-import { shapes, averageOf } from './build.js';
+import { shapes, below, averageOf } from './build.js';
+import { under } from './deep.js';
 import { squash, pack } from './squash.js';
 import { W, GROUPS } from './kit.js';
 import { LIGHTS } from './lights.js';
@@ -10,6 +11,8 @@ import { fire } from './fire.js';
 import { HEARTHS, OUTLOOK } from './plan.js';
 // For the tools only: builds the place from its drawings, works out the light (?bake), and packs both for the app (tools/pack.py)
 const q = new URLSearchParams(location.search), num = (k, d) => (q.has(k) ? Number(q.get(k)) : d), renderer = rendering(document.getElementById('view'), { keepDrawing: true });
+const base64 = (b) => new Promise((ok) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.readAsDataURL(b); });
+if (q.has('below')) await beneath(); else {
 const t0 = performance.now(), k = await shapes(num('density', 45)), time = q.get('time') || FIRST, air = await sky(renderer, time); console.log(`shapes ${((performance.now() - t0) / 1000).toFixed(1)} s, sheet ${k.H} high, ${[...k.groups.values()].reduce((a, g) => a + g.idx.length / 3, 0)} triangles, ${k.groups.size} meshes`);
 let light = null; if (q.has('bake')) { const { bake } = await import('./bake.js'), how = { time, lampRays: num('lamps', 32), rays: (q.get('rays') || '48,64,96').split(',').map(Number) }; const base = time === FIRST || q.has('alone') ? null : await kept(`light/${FIRST}.gz`); if (base) base.rest = await kept(`light/${FIRST}-rest.gz`); light = await bake(renderer, k, averageOf, air, { ...how, base }); if (time === FIRST) light.own = await bake(renderer, k, averageOf, air, { ...how, own: true }); } else light = await kept(`light/${time}.gz`).catch((e) => { console.log(String(e)); return null; }); if (light && !light.own) light.own = await lone().catch(() => null); if (light && !light.rest?.light) light.rest = await kept(`light/${time}-rest.gz`).catch(() => null); if (light?.rest && light.rest.H !== undefined && light.rest.H !== k.H) light.rest = null; const rest = light?.rest; if (light?.own && light.own.H !== k.H) light.own = null;
 if (!light || light.H !== k.H) { console.log(`no light that fits (${light?.H} for ${k.H})`); const n = W * k.H * 4; light = { H: k.H, light: new Uint8ClampedArray(n).fill(165), aim: new Uint8ClampedArray(n).fill(128) }; }
@@ -18,7 +21,6 @@ const cornersOf = (light, zones) => { const list = squash(k, { ...light, rows: k
 const zonesOf = (which) => (which === 'bar' ? ['bar'] : ['den', 'shop']).flatMap((g) => GROUPS[g]);
 if (light) delete light.rest; const s = await stage(renderer, squash(k, light), light, air, { cut: false, first: time, rows: k.rows, fetchFew: async (which) => ({ l: rest.light, a: rest.aim, s: 4, from: 0, corners: cornersOf(rest, zonesOf(which)) }) }), cam = new THREE.PerspectiveCamera(65, 1, .03, 220);
 const flames = fire(...HEARTHS.shop), flames2 = fire(...HEARTHS.den); s.scene.add(flames.group, flames2.group);
-const base64 = (b) => new Promise((ok) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.readAsDataURL(b); });
 window.app = { ...s, THREE, cam, light, k, flames, async packed(send) { const b = await new Response(pack(k, light).stream().pipeThrough(new CompressionStream('gzip'))).blob(); for (let i = 0; i < b.size; i += 6e6) await send(await base64(b.slice(i, i + 6e6))); return { rows: k.dotRow, size: b.size }; },
   rows: () => k.charts.reduce((a, c) => (c.zone === 'bar' ? Math.max(a, c.y + c.h) : a), 0),
   corners: () => base64(new Blob([cornersOf(light, OUTSIDE)])), rest,
@@ -29,3 +31,12 @@ window.app = { ...s, THREE, cam, light, k, flames, async packed(send) { const b 
     const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, uniforms: { cube: { value: cube.texture } }, vertexShader: 'out vec2 u; void main() { u = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: `precision highp float; in vec2 u; out vec4 o; uniform samplerCube cube; void main() { float a = (u.x - .5) * ${(wide * R).toFixed(5)}, e = ${(low * R).toFixed(5)} + u.y * ${((high - low) * R).toFixed(5)}; o = vec4(texture(cube, vec3(-sin(a) * cos(e), sin(e), cos(a) * cos(e))).rgb, 1.); }` }), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), one = new THREE.Scene(); q.frustumCulled = false; one.add(q); s.renderer.setPixelRatio(1); s.renderer.setSize(w, h, false); s.renderer.setRenderTarget(null); s.renderer.render(one, new THREE.Camera()); return s.renderer.domElement.toDataURL('image/jpeg', .9).split(',')[1]; },
   draw(p, to, { fov = 65, w = innerWidth, h = innerHeight, expose = 1, zones, lamp = .34 } = {}) { s.common.ownOn.value = lamp; s.renderer.setPixelRatio(1); s.renderer.setSize(w, h, false); cam.fov = fov; cam.aspect = w / h; cam.updateProjectionMatrix(); cam.position.set(...p); cam.lookAt(...to); s.common.expose.value = expose * LIGHTS[s.chosen[p[1] < -1 || p[2] < -13.3 ? 'bar' : 'shop']].eye * (p[1] < -1 || p[2] < -13.3 ? DOWN : p[2] < 0 ? TIMES[time].in : TIMES[time].out); s.show(zones); s.common.awake.value = zones.includes('old') ? (zones.includes('front') ? .5 : 0) : 1; flames.group.visible = zones.includes('shop'); flames2.group.visible = zones.includes('den'); s.renderer.info.reset(); s.renderer.render(s.scene, cam); return { calls: s.renderer.info.render.calls, tris: s.renderer.info.render.triangles }; } };
 document.body.dataset.ready = 1;
+}
+// ?below: the room underneath, which has a light of its own
+async function beneath() {
+  const k = await below(num('density', 45)), W4 = W * k.H * 4; console.log(`below: sheet ${k.H} high, ${[...k.groups.values()].reduce((a, g) => a + g.idx.length / 3, 0)} triangles, ${k.groups.size} meshes`); let light = null;
+  if (q.has('bake')) { const { bake } = await import('./bake.js'), sky = new THREE.DataTexture(new Uint8Array(4), 1, 1); sky.needsUpdate = true; light = await bake(renderer, k, averageOf, { tex: sky, gain: 0 }, { time: 'night', lampRays: num('lamps', 32), rays: (q.get('rays') || '48,64,96').split(',').map(Number), below: true }); } else light = await kept('light/deep.gz').catch(() => null);
+  if (light?.H !== k.H) light = { H: k.H, light: new Uint8ClampedArray(W4).fill(150), aim: new Uint8ClampedArray(W4).fill(128) }; const scene = new THREE.Scene(), common = { raw: { value: 0 } }, cam = new THREE.PerspectiveCamera(65, 1, .03, 220), u = await under(renderer, scene, common, { list: squash(k, light), light }, false); u.look(); u.part(1); renderer.info.autoReset = false;
+  window.app = { THREE, renderer, light, k, u, scene, cam, lights() {}, async packed(send) { const b = await new Response(pack(k, light, true).stream().pipeThrough(new CompressionStream('gzip'))).blob(); for (let i = 0; i < b.size; i += 6e6) await send(await base64(b.slice(i, i + 6e6))); return { rows: k.dotRow, size: b.size }; },
+    draw(p, to, { fov = 65, w = innerWidth, h = innerHeight, zones = 1 } = {}) { renderer.setPixelRatio(1); renderer.setSize(w, h, false); cam.fov = fov; cam.aspect = w / h; cam.updateProjectionMatrix(); cam.position.set(...p); cam.lookAt(...to); u.part(zones); u.tick(0); renderer.info.reset(); renderer.render(scene, cam); return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; } }; document.body.dataset.ready = 1;
+}

@@ -7,7 +7,7 @@ import { candle, readingLamp, oil, curtain } from './parlour.js';
 import { records, panelling } from './below.js';
 import { glassLamp } from './nook.js';
 import { wingChair, upholster } from './leather.js';
-import { DEN, GATE, HEARTH, DESK, SILL, CASE, CDS2 } from '../plan.js';
+import { HATCH, DEN, GATE, HEARTH, DESK, SILL, CASE, CDS2 } from '../plan.js';
 
 // A small room nobody has told you about, beyond the wall of records: a fire, a seat in the window, and a desk with a big screen that can show your own computer. It is made of what the bar is made of: green plaster over walnut, dark brick, brass and leather.
 const PI = Math.PI, V = (...a) => new THREE.Vector3(...a);
@@ -40,7 +40,7 @@ export function den(k) {
   const r = dice(64); k.zone = 'den'; k.rnd = r;
   k.at(0, DEN.y, 0, 0, () => {
     const { a, b, deep, top } = SILL, hood = 2.12, back = Z1 + deep, P = { d: .9 };
-    k.quad('oldboards', [X0, 0, Z1], [W, 0, 0], [0, 0, -L], { d: 1.2 }); k.quad('plasterDark', [X0, H, Z0], [W, 0, 0], [0, 0, L], { d: .7 }); k.quad('plaster', [X0, 0, Z1], [0, 0, -L], [0, H, 0], P); k.quad('plaster', [X0, 0, Z0], [W, 0, 0], [0, H, 0], P);
+    k.wall('oldboards', [X0, 0, Z1], [W, 0, 0], [0, 0, -L], [[HATCH.x0 - X0, Z1 - HATCH.z1, HATCH.x1 - X0, Z1 - HATCH.z0]], { d: 1.2 }); pit(k); k.quad('plasterDark', [X0, H, Z0], [W, 0, 0], [0, 0, L], { d: .7 }); k.quad('plaster', [X0, 0, Z1], [0, 0, -L], [0, H, 0], P); k.quad('plaster', [X0, 0, Z0], [W, 0, 0], [0, H, 0], P);
     k.wall('plaster', [X1, 0, Z0], [0, 0, L], [0, H, 0], [[GATE.z0 - Z0, 0, GATE.z1 - Z0, GATE.h]], P); k.wall('plaster', [X1, 0, Z1], [-W, 0, 0], [0, H, 0], [[X1 - b, 0, X1 - a, hood]], P);
     // the window's own little room, in the brick of the bar
     k.quad('brickBar', [a, 0, back], [0, 0, -deep], [0, hood, 0], {}); k.quad('brickBar', [b, 0, Z1], [0, 0, deep], [0, hood, 0], {}); k.quad('walnut', [a, hood, Z1], [b - a, 0, 0], [0, 0, deep], {}); const w0 = .24, wide = b - a; k.wall('brickBar', [b, 0, back], [-wide, 0, 0], [0, hood, 0], [[w0, SILL.foot, wide - w0, top]], {});
@@ -137,5 +137,16 @@ function desk(k, r) {
   // the frame of the screen (the picture itself is src/computer.js), and a soft light behind it
   const e = .022, x0 = x - s.w / 2, x1 = x + s.w / 2, yy = s.y - DEN.y, y0 = yy - s.h / 2, y1 = yy + s.h / 2, f0 = s.z - .02, f1 = s.z + .012; k.at(0, 0, 0, 0, () => { for (const [p, q, u, v] of [[x0 - e, y0 - e, x1 + e, y0], [x0 - e, y1, x1 + e, y1 + e], [x0 - e, y0, x0, y1], [x1, y0, x1 + e, y1]]) k.box('black', p, q, f0, u, v, f1, { bevel: .004, d: .6, skip: 'z' }); k.quad('black', [x0, y0, s.z - .004], [s.w, 0, 0], [0, s.h, 0], { d: .2 }); });
   k.lamp([x, y1 + .05, Z0 + .04], [1, .7, .42], .3, { size: [[s.w - .1, 0, 0], [0, 0, .02]], dir: [0, 1, .25], far: 3 }); for (const q of [-1, 1]) k.lamp([x + q * (s.w / 2 + .05), yy, Z0 + .04], [1, .7, .42], .16, { size: [[0, s.h - .1, 0], [0, 0, .02]], dir: [q, 0, .25], far: 3 });
+  { const old = k.zone; k.zone = 'denSeat'; liftSeat(k, [HATCH.x0 - X0, Z1 - HATCH.z1]); k.zone = old; }
+  jewel(k, HATCH.jewel[0], h, HATCH.jewel[2]);
+}
+// The desk chair, on the square of floor that it stands on, which can sink (src/visit.js). at: where on the boards that square was cut from. The same one stands in the room below
+export function liftSeat(k, at) {
+  const { x0, x1, z0, z1 } = HATCH, g = .004, w = x1 - x0 - 2 * g, d = z1 - z0 - 2 * g, b = .012; k.quad('oldboards', [x0 + g + b, 0, z1 - g - b], [w - 2 * b, 0, 0], [0, 0, 2 * b - d], { d: 1.2, at });
+  for (const [a, c, e, f] of [[x0 + g, z0 + g, x1 - g, z0 + g + b], [x0 + g, z1 - g - b, x1 - g, z1 - g], [x0 + g, z0 + g + b, x0 + g + b, z1 - g - b], [x1 - g - b, z0 + g + b, x1 - g, z1 - g - b]]) k.box('brassOld', a, -.05, c, e, .001, f, { d: .6, skip: 'y' }); // a thin brass line round it
   k.at(DESK.x, .002, DESK.chair, PI, () => wingChair(upholster(k, [.74, .62, .56])));
 }
+// What you see of the way down: the thickness of the floor, and then dark wood
+function pit(k) { const { x0, x1, z0, z1 } = HATCH, D = 1.1; for (const [P, U] of [[[x0, 0, z0], [x1 - x0, 0, 0]], [[x1, 0, z1], [x0 - x1, 0, 0]], [[x0, 0, z1], [0, 0, z0 - z1]], [[x1, 0, z0], [0, 0, z1 - z0]]]) { k.quad('walnut', P.map((v, i) => (i === 1 ? -.06 : v)), U, [0, .06, 0], { d: .5 }); k.quad('black', P.map((v, i) => (i === 1 ? -D : v)), U, [0, D - .06, 0], { d: .3 }); } }
+// A small stone the colour of deep water, in a brass ring: the button
+export function jewel(k, x, y, z, tip = 0) { k.at(x, y, z, 0, () => { if (tip) k.m.multiply(new THREE.Matrix4().makeRotationX(tip)); k.lathe('brass', [[.0125, .002], [.0135, .0055], [.0165, .0055], [.019, .003], [.0195, 0]].reverse(), { n: 28 }); k.lathe('gloss', [[0, .0095], [.005, .0088], [.0095, .0062], [.0125, .002]].reverse(), { n: 24, c: [.01, .2, .2], glow: .25 }); }); }

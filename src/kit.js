@@ -5,9 +5,9 @@ import * as THREE from 'three';
 // Small or fancy ones (books, bottles, chairs) keep their light at their corners.
 // Everything that catches light has a place in one big sheet, W wide: pieces of the map first, then one dot for each corner.
 export const W = 4096;
-const POWER = { street: 2.2, front: 2.2, old: 2.2, shop: 1, stairs: 1.6, bar: 3.4, den: 3.4 }; // how strong the lamps are in each part, all together
+const POWER = { street: 2.2, front: 2.2, old: 2.2, shop: 1, stairs: 1.6, bar: 3.4, den: 3.4, denSeat: 3.4, deep: 3.6, deepSeat: 3.6 }; // how strong the lamps are in each part, all together
 // The parts in the order they lie on the sheet, and in groups, each on rows of its own: the light in a group can be set by itself (src/lights.js)
-export const GROUPS = { bar: ['bar', 'stairs', 'denShut', 'denOpen', 'denGap'], den: ['den'], shop: ['doorOpen', 'shop', 'doorShut'], out: ['front', 'old', 'street'] };
+export const GROUPS = { bar: ['bar', 'stairs', 'denShut', 'denOpen', 'denGap'], den: ['den', 'denSeat'], shop: ['doorOpen', 'shop', 'doorShut'], out: ['front', 'old', 'street'], deep: ['deep', 'deepSeat', 'deepScreen'] };
 const ZONE = Object.values(GROUPS).flat(), GROUP = Object.fromEntries(Object.entries(GROUPS).flatMap(([g, l]) => l.map((z) => [z, g])));
 const V = (...a) => new THREE.Vector3(...a);
 const _c = new THREE.Color();

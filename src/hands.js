@@ -5,7 +5,7 @@ import { unzip } from './meshes.js';
 const V = (...a) => new THREE.Vector3(...a);
 async function shapes() { const b = await unzip(url), head = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 0, 64))), out = {}; let at = 64; const take = (T, n) => { const a = new T(b, at, n); at += a.byteLength + (4 - a.byteLength % 4) % 4; return a; }; for (const [name, { n, t }] of Object.entries(head)) out[name] = { pos: Float32Array.from(take(Int16Array, n * 3), (v) => v / 1e5), idx: take(Uint16Array, t), nor: Float32Array.from(take(Int8Array, n * 3), (v) => v / 127), of: Float32Array.from(take(Uint8Array, n)) }; return out; }
 const LAX = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), .44); // bent back a little at the wrist, so the sleeve comes from your side and not from above
-const TONE = { street: [.5, .52, .62], shop: [1.05, .84, .6], stairs: [.5, .34, .2], bar: [.62, .4, .24], den: [.9, .6, .36] };
+const TONE = { street: [.5, .52, .62], shop: [1.05, .84, .6], stairs: [.5, .34, .2], bar: [.62, .4, .24], den: [.9, .6, .36], deep: [.34, .6, .54] };
 export function hands() {
   // of: 0 the sleeve; 1 skin; 2 a nail. Lit mostly from above, with a little of the room from below, and a soft edge
   const mat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { tone: { value: V(...TONE.street) } }, vertexShader: 'in float of; out float k; out vec3 n, v, p; void main() { k = of; p = position; vec4 a = modelMatrix * vec4(position, 1.); n = mat3(modelMatrix) * normal; v = cameraPosition - a.xyz; gl_Position = projectionMatrix * viewMatrix * a; }',

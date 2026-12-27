@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { material, models, picture } from './mats.js';
-import { ZONES, GLASS } from './plan.js';
+import { ZONES as HERE, GLASS } from './plan.js';
 
 // The whole place as three.js meshes: one for each surface in each part of it. list: what src/squash.js made of the shapes
 export const W = 4096;
-export async function meshes(list, sheet, aimed, own) { // own: what the lamp by the leather chairs adds, on a sheet of its own
-  const common = { sheet: { value: sheet }, aimed: { value: aimed }, expose: { value: 1.45 }, raw: { value: 0 }, ownSheet: { value: own?.sheet || null }, ownRows: { value: own?.rows || 1 }, ownOn: { value: 0 }, awake: { value: 1 }, view: { value: new THREE.DataTexture(new Uint8Array([40, 44, 52, 255]), 1, 1) },  ownAt: { value: new THREE.Vector3(...GLASS.at) } }, group = new THREE.Group(), zones = {}, blackCube = new THREE.WebGLCubeRenderTarget(1).texture;
+export async function meshes(list, sheet, aimed, own, ZONES = HERE, shared) { // own: what the lamp by the leather chairs adds, on a sheet of its own. shared: what the room underneath has in common with the rest
+  const common = { sheet: { value: sheet }, aimed: { value: aimed }, expose: { value: 1.45 }, raw: { value: 0 }, ownSheet: { value: own?.sheet || null }, ownRows: { value: own?.rows || 1 }, ownOn: { value: 0 }, awake: { value: 1 }, view: { value: new THREE.DataTexture(new Uint8Array([40, 44, 52, 255]), 1, 1) },  ownAt: { value: new THREE.Vector3(...GLASS.at) }, ...shared }, group = new THREE.Group(), zones = {}, blackCube = new THREE.WebGLCubeRenderTarget(1).texture;
   for (const [n, z] of Object.entries(ZONES)) if (!z.as) zones[n] = { env: { value: blackCube }, boxMin: { value: new THREE.Vector3(...z.box[0]) }, boxMax: { value: new THREE.Vector3(...z.box[1]) }, eye: { value: new THREE.Vector3(...z.eye) }, room: { value: z.room }, glows: { value: 1 }, mains: { value: new THREE.Vector3(1, 1, 1) }, lift: { value: new THREE.Vector3() }, dusk: { value: new THREE.Vector3(1, 1, 1) }, fog: { value: new THREE.Vector3() }, haze: { value: n === 'street' ? .012 : 0 }, own: { value: n === 'bar' ? 1 : 0 } };
   for (const g of list) {
     const geo = new THREE.BufferGeometry(), F = (name, a, s, norm, T = THREE.BufferAttribute) => geo.setAttribute(name, new T(a, s, norm)); F('position', g.pos, 3); F('normal', g.nor, 4, true); F('uv', g.uv, 2); F('tone', g.tone, 4, false, THREE.Float16BufferAttribute);

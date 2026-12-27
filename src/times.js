@@ -6,4 +6,4 @@ export const TIMES = {
   night: { name: 'Night', sky: .62, fill: 1, moon: [.82, .56, .16], lamps: 1, out: 1.75, in: 1.45, fog: [.03, .036, .055], haze: .006 },
 };
 export const ORDER = Object.keys(TIMES), FIRST = 'evening', START = 'day', DOWN = 1.45; // FIRST: the one the others are worked out from. START: what a new visitor sees. DOWN: how wide they open in the bar, and on the stairs
-export const OUTSIDE = ['street', 'front', 'old', 'shop', 'doorShut', 'doorOpen', 'den']; // the parts that change with the hour
+export const OUTSIDE = ['street', 'front', 'old', 'shop', 'doorShut', 'doorOpen', 'den', 'denSeat']; // the parts that change with the hour

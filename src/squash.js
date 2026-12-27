@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { W } from './kit.js';
 import { models } from './mats.js';
-import { SHOP, BAR, DEN } from './plan.js';
+import { SHOP, BAR, DEN, DEEP } from './plan.js';
 
 // Makes the shapes small: what the headset needs of each corner, with its light, and nothing else. Used by the tools only; the app opens the result (src/meshes.js).
 export function squash(k, light) {
@@ -19,9 +19,10 @@ export function squash(k, light) {
 
 // ---- what is solid, in small cubes, for pointing at things; and where there is room to stand
 const CUBE = .05, CELL = .1, ROOM = .23;
-export function solids(k) {
-  const out = []; for (const zone of ['street', 'front', 'old', 'shop', 'doorShut', 'doorOpen', 'stairs', 'bar', 'den', 'denShut', 'denOpen', 'denGap']) {
-    const gs = [...k.groups.values()].filter((g) => g.zone === zone && !['pane', 'field'].includes(g.mat)), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], most = ['street', 'front', 'old'].includes(zone) ? [[-24, -1, -.7], [19, 3.6, 27.5]] : [[-9, -9, -20], [9, 9, 9]];
+const PARTS = ['street', 'front', 'old', 'shop', 'doorShut', 'doorOpen', 'stairs', 'bar', 'den', 'denSeat', 'denShut', 'denOpen', 'denGap'];
+export function solids(k, list = PARTS) {
+  const out = []; for (const zone of list) {
+    const gs = [...k.groups.values()].filter((g) => g.zone === zone && !['pane', 'field'].includes(g.mat)), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], most = ['street', 'front', 'old'].includes(zone) ? [[-24, -1, -.7], [19, 3.6, 27.5]] : [[-12, -9, -20], [9, 9, 9]];
     for (const g of gs) for (let i = 0; i < g.pos.length; i += 3) for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], g.pos[i + j]); hi[j] = Math.max(hi[j], g.pos[i + j]); }
     const min = lo.map((v, j) => Math.max(v, most[0][j]) - .001), n = hi.map((v, j) => Math.ceil((Math.min(v, most[1][j]) - min[j]) / CUBE) + 1), bits = new Uint8Array(Math.ceil(n[0] * n[1] * n[2] / 8));
     const mark = (x, y, z) => { const a = Math.floor((x - min[0]) / CUBE), b = Math.floor((y - min[1]) / CUBE), c = Math.floor((z - min[2]) / CUBE); if (a < 0 || b < 0 || c < 0 || a >= n[0] || b >= n[1] || c >= n[2]) return; const i = (b * n[2] + c) * n[0] + a; bits[i >> 3] |= 1 << (i & 7); };
@@ -37,13 +38,14 @@ const grid = (k, x0, z0, x1, z1, floor, zones) => {
   for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) { let hit = x < R || z < R || x >= w - R || z >= h - R; for (let j = -R; j <= R && !hit; j++) for (let i = -R; i <= R && !hit; i++) hit = a[(z + j) * w + x + i] === 1; b[z * w + x] = hit ? 1 : 0; }
   return { x0, z0, w, h, cell: CELL, a: b };
 };
-export const standing = (k) => ({ out: grid(k, -23, .3, 18.6, 27, 0, ['street', 'front', 'old']), shut: grid(k, -SHOP.x, SHOP.z, SHOP.x, -.05, 0, ['shop']), ajar: grid(k, -SHOP.x, SHOP.z, SHOP.x, -.05, 0, ['shop', 'doorOpen']), bar: grid(k, -BAR.x, BAR.z0, BAR.x, BAR.z1, BAR.y, ['bar', 'denShut']), den: grid(k, DEN.x0, DEN.z0, DEN.x1, DEN.z1, DEN.y, ['den', 'denOpen']) });
+export const standing = (k) => ({ out: grid(k, -23, .3, 18.6, 27, 0, ['street', 'front', 'old']), shut: grid(k, -SHOP.x, SHOP.z, SHOP.x, -.05, 0, ['shop']), ajar: grid(k, -SHOP.x, SHOP.z, SHOP.x, -.05, 0, ['shop', 'doorOpen']), bar: grid(k, -BAR.x, BAR.z0, BAR.x, BAR.z1, BAR.y, ['bar', 'denShut']), den: grid(k, DEN.x0, DEN.z0, DEN.x1, DEN.z1, DEN.y, ['den', 'denSeat', 'denOpen']) });
+export const standingBelow = (k) => { const { x, r, zc, y, bay } = DEEP, f = grid(k, x - r, zc - r, x + r, bay.back, y, ['deep', 'deepSeat']); for (let j = 0; j < f.h; j++) for (let i = 0; i < f.w; i++) { const X = f.x0 + (i + .5) * f.cell - x, Z = f.z0 + (j + .5) * f.cell; if ((Z < zc && Math.hypot(X, Z - zc) > r - .62) || (Z > DEEP.front - .15 && Math.abs(X) > bay.w - .25)) f.a[j * f.w + i] = 1; } return { deep: f }; }; // the round room: not in the glass
 
 const NAME = new Map([[Float32Array, 'f'], [Int16Array, 'i'], [Uint16Array, 'h'], [Uint8Array, 'b'], [Uint32Array, 'u']]);
-export function pack(k, light) { // everything in one file. light: cut to the rows that hold pieces of the map, since the corners carry their own
+export function pack(k, light, below = false) { // everything in one file. light: cut to the rows that hold pieces of the map, since the corners carry their own
   const parts = []; let at = 0; const put = (a) => { const r = [NAME.get(a.constructor), at, a.length]; parts.push(a); at += a.byteLength; const pad = (4 - at % 4) % 4; if (pad) { parts.push(new Uint8Array(pad)); at += pad; } return r; };
   const list = squash(k, { ...light, rows: k.dotRow }).map(({ zone, mat, kind, ...of }) => ({ zone, mat, kind, of: Object.fromEntries(Object.entries(of).map(([n, a]) => [n, put(a)])) }));
-  const solid = solids(k).map((s) => ({ ...s, bits: put(s.bits) })), free = Object.fromEntries(Object.entries(standing(k)).map(([n, f]) => [n, { ...f, a: put(f.a) }])), src = (t) => (t ? new URL(t.image.src).pathname.slice(1) : undefined);
+  const solid = solids(k, below ? ['deep', 'deepSeat', 'deepScreen'] : undefined).map((s) => ({ ...s, bits: put(s.bits) })), free = Object.fromEntries(Object.entries(below ? standingBelow(k) : standing(k)).map(([n, f]) => [n, { ...f, a: put(f.a) }])), src = (t) => (t ? new URL(t.image.src).pathname.slice(1) : undefined);
   const used = new Set(list.map((g) => g.mat)), kept = Object.fromEntries(Object.entries(models).filter(([n]) => used.has(n)).map(([n, m]) => [n, { ...m, map: src(m.map), bumps: src(m.bumps), arm: src(m.arm), flip: false }]));
   const head = new TextEncoder().encode(JSON.stringify({ H: k.dotRow, rows: k.rows, list, solid, free, models: kept })), top = new Uint8Array(4 + head.length + (4 - head.length % 4) % 4); new DataView(top.buffer).setUint32(0, head.length, true); top.set(head, 4); return new Blob([top, ...parts]);
 }
