@@ -2,9 +2,9 @@ import { panel, picture, square, clock, INK } from './panel.js';
 import { plex, onPlex, signIn, cancel, wake, get, page, art, hasArt, songUrl } from './plex.js';
 import { TUNES } from './tunes.js';
 
-// One music for the whole place, started from the CD player in the shop or the turntable in the bar, and heard from where it was started.
+// One music for the whole place, started from a CD player or from the turntable in the bar, and heard from where it was started.
 // It plays the house tunes, or the visitor's own Plex music, which is the same library myStereo uses. Taken from the first Runaway Anchor.
-const HEARD = { shop: { shop: 1, street: .1, stairs: .32, bar: .06, den: 0 }, bar: { bar: 1, stairs: .4, shop: 0, street: 0, den: .28 } }; // how much of it reaches where you are. Nothing of the bar comes through the shelf: that would give it away
+const HEARD = { shop: { shop: 1, street: .1, stairs: .32, bar: .06, den: 0 }, bar: { bar: 1, stairs: .4, shop: 0, street: 0, den: .28 }, den: { den: 1, bar: .28, stairs: .08, shop: 0, street: 0 } }; // how much of it reaches where you are. Nothing of the bar comes through the shelf: that would give it away
 export function music({ say, hushVideo }) {
   const ui = panel(1500, 1020), el = new Audio(); el.preload = 'auto';
   const house = { title: 'House tunes', songs: true, load: async (s, n) => ({ items: TUNES.slice(s, s + n), total: TUNES.length }) };
@@ -49,13 +49,14 @@ export function music({ say, hushVideo }) {
   onPlex(() => { if (plex.status === 'in') { if (tabs.length === 1) shelves(); } else if (tabs.length > 1) { tabs = [house]; shelf = null; hunt++; clearTimeout(pause); q = ''; found = null; listening = false; if (own() && !own().house) { turns++; waiting = false; el.pause(); el.removeAttribute('src'); queue = []; at = -1; } pickTab(0); } draw(); });
 
   const refused = (e) => { if (e.name === 'NotAllowedError') { note = 'Press play to start.'; draw(); } }, halt = () => { turns++; waiting = false; el.pause(); level(); draw(); };
+  function ready(then) { const first = me.ritual?.(own(), home), mine = ++turns; waiting = !!first; first?.then(() => { if (mine !== turns) return; waiting = false; level(); then?.(); el.play().catch(refused); draw(); }); return waiting; } // the disc goes in, or the record on, before it can be heard
   function start(convert = false, open = false) { // open: without asking leave to pass the sound on, for a server that gives none
-    const m = own(); if (!m) return; if (!convert && !open) { const first = me.ritual?.(m, home), mine = ++turns; waiting = !!first; first?.then(() => { if (mine !== turns) return; waiting = false; level(); try { el.currentTime = 0; } catch { /* it starts where it is */ } el.play().catch(refused); draw(); }); } converted = convert; note = ''; level(); // it is fetched, and allowed to play, while you still have your finger on it, and then waits
+    const m = own(); if (!m) return; if (!convert && !open) { ready(() => { try { el.currentTime = 0; } catch { /* it starts where it is */ } }); } converted = convert; note = ''; level(); // it is fetched, and allowed to play, while you still have your finger on it, and then waits
     if (open) el.removeAttribute('crossorigin'); else el.crossOrigin = 'anonymous'; el.src = m.house ? m.url : songUrl(m, convert); el.play().then(() => { if (waiting) el.pause(); }).catch(refused); if (!convert && !open) say(`Playing ${m.title}${who(m) ? `, ${who(m)}` : ''}.`); draw(); }
   async function playAlbum(m) { here(); const mine = ++picks; try { const r = await page(`/library/metadata/${m.ratingKey}/children`)(0, 300); if (mine !== picks) return; if (!r.items.length) throw Object.assign(new Error(), { say: `${m.title} has no songs on it.` }); queue = r.items; at = 0; missed = 0; start(); } catch (e) { if (mine !== picks) return; note = e.say || `${m.title} won’t play here.`; say(note); draw(); } }
   function playHouse(m) { here(); picks++; const k = TUNES.indexOf(m); queue = [...TUNES.slice(k), ...TUNES.slice(0, k)]; at = 0; missed = 0; start(); }
   function step(d) { if (!queue.length) return; at = (at + d + queue.length) % queue.length; start(); }
-  const toggle = () => { if (el.paused && !waiting) here(); if (!own()) { queue = TUNES.slice(); at = 0; missed = 0; start(); } else if (waiting) halt(); else if (el.paused) { el.play().catch(() => {}); } else el.pause(); };
+  const toggle = () => { const was = home; if (el.paused && !waiting) here(); if (!own()) { queue = TUNES.slice(); at = 0; missed = 0; start(); } else if (waiting) halt(); else if (el.paused) { if (home !== was && ready()) { level(); draw(); } else el.play().catch(() => {}); } else el.pause(); }; // carried on from another player, it has to go into this one first
   const louder = (d) => { loud = Math.max(0, Math.min(1, Math.round((loud + d) * 10) / 10)); level(); draw(); }, level = () => { const v = waiting ? 0 : loud * (HEARD[home][place] || 0); el.volume = v; el.muted = !v; };
   el.addEventListener('ended', () => step(1)); el.addEventListener('play', () => { if (place === 'bar') hushVideo?.(); draw(); }); el.addEventListener('pause', draw); el.addEventListener('playing', () => { missed = 0; });
   el.addEventListener('error', () => { const m = own(); if (!m || !el.getAttribute('src')) return; if (!m.house && !converted) { start(true, !el.crossOrigin); return; } if (!m.house && el.crossOrigin) { start(false, true); return; } note = m.house ? 'The house tunes can’t play in this window.' : `${m.title} won’t play here.`; draw(); if (!m.house && ++missed < 3 && queue.length > 1) setTimeout(() => step(1), 1200); });
@@ -105,7 +106,7 @@ export function music({ say, hushVideo }) {
     drawPlayer(); ui.done();
   }
   pickTab(0); level();
-  const me = { ritual: null, el, ui, toggle, step, typed, deaf() { listening = false; }, quiet() { if (waiting) halt(); else if (!el.paused) el.pause(); }, move(to) { if (to === place) return; place = to; listening = false; level(); if (to === 'shop' || to === 'bar') wake(); }, playAlbum, playHouse,
+  const me = { ritual: null, el, ui, toggle, step, typed, deaf() { listening = false; }, quiet() { if (waiting) halt(); else if (!el.paused) el.pause(); }, move(to) { if (to === place) return; place = to; listening = false; level(); if (HEARD[to]) wake(); }, playAlbum, playHouse,
     coverOf: (m, px) => { const t = cover(m); return t && hasArt(t) ? art(t, px, px) : null; }, get waiting() { return waiting; }, get sounding() { return !waiting && !el.paused; },
     cover: (px) => { const m = song(), t = m && cover(m); return t && hasArt(t) ? art(t, px, px) : null; },
     get song() { return song(); }, get playing() { return playing(); }, get time() { return time(); }, get number() { return at + 1; }, get list() { return list; }, get queue() { return queue; }, get home() { return home; }, get place() { return place; } };

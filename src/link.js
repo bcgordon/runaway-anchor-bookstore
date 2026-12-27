@@ -2,6 +2,7 @@
 // To start, the two swap one offer and one answer. A free public service, PeerJS, passes those along, in its own standard form:
 // its server hangs up on anything else. It can read them (how to reach each side, not the code), so once connected the two
 // prove to each other that they know the code, over their own encrypted connection. Nothing private is sent before that.
+import { after, every, cancel } from './beat.js';
 const HOST = import.meta.env.VITE_LINK || 'wss://0.peerjs.com/peerjs', LETTERS = '23456789ABCDEFGHJKMNPQRSTVWXYZ', utf = (s) => new TextEncoder().encode(s);
 export const newCode = (long = 8) => { let s = ''; while (s.length < long) { const [n] = crypto.getRandomValues(new Uint8Array(1)); if (n < 240) s += LETTERS[n % 30]; } return s; };
 export const tidy = (s, long = 8) => s.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, long), pretty = (s, long = 8) => `${s.slice(0, long / 2)}-${s.slice(long / 2)}`, whole = (s, long = 8) => s.length === long && [...s].every((c) => LETTERS.includes(c));
@@ -24,10 +25,10 @@ export function link(code, side, { heard, state = () => {}, pair = PAIR }) {
   async function dial() {
     keys ||= await derive(code, pair); if (shut) return; const mine = ws = new WebSocket(`${HOST}?${new URLSearchParams({ key: 'peerjs', id: keys[side], token: keys.token[side], version: '1.5.5' })}`);
     mine.onmessage = (e) => {
-      let m; try { m = JSON.parse(e.data); } catch { return; } if (m.type === 'OPEN') { wait = 1000; clearInterval(beat); beat = setInterval(() => mine.readyState === 1 && mine.send('{"type":"HEARTBEAT"}'), 5000); state('on'); return; } if (m.type === 'ID-TAKEN') { state('taken'); return; }
+      let m; try { m = JSON.parse(e.data); } catch { return; } if (m.type === 'OPEN') { wait = 1000; cancel(beat); beat = every(() => mine.readyState === 1 && mine.send('{"type":"HEARTBEAT"}'), 5000); state('on'); return; } if (m.type === 'ID-TAKEN') { state('taken'); return; }
       if (m.src === keys[other] && m.type === (offers ? 'ANSWER' : 'OFFER') && typeof m.payload?.sdp?.sdp === 'string') heard(m.payload);
     };
-    mine.onclose = () => { clearInterval(beat); if (shut || ws !== mine) return; state('off'); again = setTimeout(dial, wait); wait = Math.min(30000, wait * 2); };
+    mine.onclose = () => { cancel(beat); if (shut || ws !== mine) return; state('off'); again = after(dial, wait); wait = Math.min(30000, wait * 2); };
   }
   dial();
   return {
@@ -39,10 +40,10 @@ export function link(code, side, { heard, state = () => {}, pair = PAIR }) {
       first.catch(() => {}); const mine = hex(await crypto.subtle.sign('HMAC', keys.key, words(side))); if (channel.readyState === 'connecting') await new Promise((ok) => { channel.addEventListener('open', ok, { once: true }); }); channel.send(mine);
       const theirs = await first; if (!/^[0-9a-f]{64}$/.test(theirs) || !await crypto.subtle.verify('HMAC', keys.key, Uint8Array.from(theirs.match(/../g), (h) => parseInt(h, 16)), words(other))) throw new Error('That was not someone with the code');
     },
-    close() { shut = true; clearTimeout(again); clearInterval(beat); ws?.close(); },
+    close() { shut = true; cancel(again); cancel(beat); ws?.close(); },
   };
 }
 // Waits until a connection has listed the ways it can be reached, so one message each way is enough.
-export const gathered = (pc) => new Promise((ok) => { if (pc.iceGatheringState === 'complete') { ok(); return; } const t = setTimeout(ok, 2500); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); ok(); } }); });
+export const gathered = (pc) => new Promise((ok) => { if (pc.iceGatheringState === 'complete') { ok(); return; } const t = after(ok, 2500); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { cancel(t); ok(); } }); });
 // Says goodbye and closes, leaving a moment for the word to get there.
-export const farewell = (pc, channel) => { if (!pc) return; pc.onconnectionstatechange = null; try { channel.send('bye'); setTimeout(() => pc.close(), 300); } catch { pc.close(); } };
+export const farewell = (pc, channel) => { if (!pc) return; pc.onconnectionstatechange = null; try { channel.send('bye'); after(() => pc.close(), 300); } catch { pc.close(); } };

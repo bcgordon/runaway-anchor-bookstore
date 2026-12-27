@@ -7,7 +7,7 @@ import { candle, readingLamp, oil, curtain } from './parlour.js';
 import { records, panelling } from './below.js';
 import { glassLamp } from './nook.js';
 import { readingChair, sheet, studs } from './leather.js';
-import { DEN, GATE, HEARTH, DESK, SILL } from '../plan.js';
+import { DEN, GATE, HEARTH, DESK, SILL, CASE, CDS2 } from '../plan.js';
 
 // A small room nobody has told you about, beyond the wall of records: a fire, a seat in the window, and a desk with a big screen that can show your own computer. It is made of what the bar is made of: green plaster over walnut, dark brick, brass and leather.
 const PI = Math.PI, V = (...a) => new THREE.Vector3(...a);
@@ -45,7 +45,7 @@ export function den(k) {
     k.quad('brickBar', [a, 0, back], [0, 0, -deep], [0, hood, 0], {}); k.quad('brickBar', [b, 0, Z1], [0, 0, deep], [0, hood, 0], {}); k.quad('walnut', [a, hood, Z1], [b - a, 0, 0], [0, 0, deep], {}); const w0 = .24, wide = b - a; k.wall('brickBar', [b, 0, back], [-wide, 0, 0], [0, hood, 0], [[w0, SILL.foot, wide - w0, top]], {});
     // walnut panels, and beams overhead
     panelling(k, [X0, 0, Z0], 0, W); const h0 = HEARTH.z - .86, h1 = HEARTH.z + .86; panelling(k, [X0, 0, h0], PI / 2, h0 - Z0); panelling(k, [X0, 0, Z1], PI / 2, Z1 - h1); panelling(k, [X1, 0, GATE.z1 + .11], -PI / 2, Z1 - GATE.z1 - .11); woodwork(k); outlook(k, a + w0, b - w0, back); seat(k, r);
-    fireplace(k, r); desk(k, r);
+    fireplace(k, r); desk(k, r); listening(k, r);
     // books either side of the window, with a brass light over each, and velvet drawn back from it
     for (const [x, w] of [[a - .06, a - .08 - X0], [X1 - .06, X1 - .12 - b]]) k.at(x, 0, Z1, PI, () => { cases(k, r, w, 1, { h: 2.12, cornice: false, deep: .28 }); washes(k, w, 1, 2.12, .28, .8); });
     for (const [p, q] of [[a + .02, a + .36], [b - .36, b - .02]]) curtain(k, p, q, Z1 + .1, .02, hood - .07); k.cyl('brassOld', .012, .012, wide - .01, { at: [(a + b) / 2, hood - .055, Z1 + .1], r: [0, 0, PI / 2], n: 12 });
@@ -53,7 +53,7 @@ export function den(k) {
     rugged(k, -6.05, -5.35, 1.7, 2.45, PI / 2); put(k, 'ArmChair_01', [-6.35, .012, -4.86], -PI / 2 - .42, .95); put(k, 'side_table_01', [-5.62, .012, -4.62], .2, .85, { c: [.34, .26, .22] }); k.at(-5.63, .482, -4.65, .4, () => glassLamp(k, { S: .92, own: false, power: .2 })); t.rocks(k, -5.5, .482, -4.5); t.book(k, 14, [-5.75, .483, -4.47], [-PI / 2, .5, 0]);
     // the corner by the desk: a low bookcase with a lamp and leaves on it, and a tall plant in the other
     k.at(X0 + .02, 0, Z0 + .05, 0, () => cases(k, r, .8, 1, { h: .92, cornice: false, rooms: [.36, .33], lid: .04, deep: .3 })); put(k, 'calathea_orbifolia_01', [X0 + .28, 1.045, Z0 + .24], .4, 1.0, { only: (n) => n.endsWith('_a') }); k.lathe('brassOld', [[0, 0], [.07, 0], [.095, .13], [.1, .14], [.09, .14], [.085, .12], [0, .12]], { at: [X0 + .28, .92, Z0 + .24], n: 24 }); t.tableLamp(k, X0 + .64, .92, Z0 + .2, { power: 1.2, h: .36 });
-    pot(k, -4.62, -7.5); t.sconce(k, X0, 1.72, -4.34, PI / 2, { power: 1.2 }); t.sconce(k, X1, 1.72, -7.45, -PI / 2, { power: 1.2 });
+    pot(k, -7.98, -7.08); t.sconce(k, X0, 1.72, -4.34, PI / 2, { power: 1.2 }); t.sconce(k, X1, 1.72, -7.45, -PI / 2, { power: 1.2 });
     // paintings, each under its own brass lamp
     k.at(X1, 0, -4.41, -PI / 2, () => oil(k, 5, 0, 1.66, .28)); for (const [x, y, i, w] of [[-7.66, 1.86, 4, .3], [-4.78, 1.74, 2, .4]]) { k.at(0, 0, Z0, 0, () => oil(k, i, x, y, w)); k.at(x - .3, 0, Z0, 0, () => washes(k, .6, 1, 2.2, -.04, .42)); }
   });
@@ -111,6 +111,14 @@ function cottage(k) {
   house(.012, .004, .062, .08, .042, .3); house(.052, -.034, .044, .05, .03, -.5); k.at(-.046, .0435, -.012, 0, () => { k.lathe('matt', [[.024, 0], [.0232, .02], [.0224, .045], [.0217, .068], [.0212, .08], [.021, .0885]], { n: 18, c: wall }); k.add('matt', new THREE.ConeGeometry(.031, .05, 18), { at: [0, .112, 0], c: roof }); for (const [a, y] of [[.5, .058], [1.6, .03], [-.6, .062]]) k.at(0, y, 0, a, () => k.leaf('lit', [-.005, 0, .0236], [.01, 0, 0], [0, .015, 0], undefined, [1, .5, .16], 1)); });
   for (const [x, z, s] of [[-.02, .058, .014], [.07, .03, .012], [-.075, .03, .015], [-.01, -.07, .017], [.03, -.075, .012], [-.066, -.05, .012]]) { k.cyl('matt', .002, .003, .02, { at: [x, .042, z], n: 5, c: [.2, .12, .06] }); k.add('petal', new THREE.IcosahedronGeometry(s, 1), { at: [x, .05 + s, z], c: new THREE.Color(g).multiplyScalar(.8 + s * 20) }); }
 }
+// ---- a low cabinet of discs by the desk, with a CD player on it, the myStereo screen turned to the chair, and a speaker either side
+function listening(k, r) {
+  const { at, wide, deep: d, high: h, screen: s } = CDS2, w = wide / 2; k.at(at[0], 0, at[2], 0, () => {
+    k.box('black', -w + .02, 0, 0, w - .02, .07, d - .05, { d: .5, skip: 'yYz' }); k.box('walnut', -w, .07, 0, w, h - .04, d, { grain: 'y', d: .8, skip: 'yYzZ' }); k.box('mahog', -w - .015, h - .04, 0, w + .015, h, d + .02, { bevel: .008, grain: 'x', d: 1.4, skip: 'z' }); k.quad('walnut', [-w, .07, .2], [wide, 0, 0], [0, h - .11, 0], { d: .5 });
+    for (const x of [-w, -.01, w - .02]) k.box('walnut', x, .07, .2, x + .02, h - .04, d, { grain: 'y', d: .6, skip: 'yYz' }); for (const y of [.09, .3, .51]) { k.box('walnut', -w, y - .02, .2, w, y, d - .002, { grain: 'x', d: .5, skip: 'xXz' }); for (const x of [-w, 0]) t.cdRow(k, r, x + .024, x + w - .024 - r() * .1, y, d - .02); }
+    t.cdDeck(k, 0, h, .25, 0); for (const q of [-1, 1]) t.speaker(k, q * .42, h, .17, -.12 - q * .1, .21); t.screen(k, ...s.p, s.ry, s.w, s.tip);
+  });
+}
 // ---- the desk: dark mahogany, a big screen on the wall over it, and a buttoned chair
 function desk(k, r) {
   const { x, z, w, h, screen: s } = DESK, a = x - w / 2, b = x + w / 2, back = Z0 + .03; k.box('mahog', a, h - .05, back, b, h, z, { grain: 'x', bevel: .014, fine: 3, d: 1.6, skip: 'z' }); k.box('mahog', a + .05, h - .16, back, b - .05, h - .05, z - .05, { grain: 'x', d: .8, skip: 'zY' });
@@ -119,6 +127,11 @@ function desk(k, r) {
   // a keyboard and a mouse, for when you can't see your own
   k.at(x - .06, h + .003, z - .235, 0, () => { k.add('black', t.RB(.4, .018, .14, .005, 2), { at: [0, .009, 0] }); for (let j = 0; j < 5; j++) { const n = [14, 14, 13, 12, 7][j]; for (let i = 0; i < n; i++) { const kw = .38 / n; k.box('china', -.19 + i * kw + .0015, .018, -.06 + j * .0245, -.19 + (i + 1) * kw - .0015, .0245, -.06 + j * .0245 + .021, { d: .3, still: true, skip: 'y', c: j === 2 && i > 0 && i < 12 ? [.55, .5, .42] : [.32, .36, .3] }); } } });
   k.add('china', new THREE.SphereGeometry(.5, 20, 12, 0, 2 * PI, 0, PI / 2), { at: [x + .28, h + .003, z - .23], s: [.062, .07, .11], c: [.3, .34, .28] });
+  { // the computer, wired to the screen, the keyboard and the mouse. The light on it is src/computer.js
+    const [cx, cy, cz] = CASE.at, [cw, ch, cd] = CASE.size, f = cz + cd / 2, y = h + .005; k.add('black', t.RB(cw, ch - .006, cd, .008, 3), { at: [cx, cy + .006 + (ch - .006) / 2, cz] }); k.add('brassOld', t.RB(cw - .03, ch - .022, .004, .0015, 1), { at: [cx, cy + .006 + (ch - .006) / 2, f + .0005] }); for (let i = 0; i < 9; i++) k.box('black', cx - .12 + i * .02, cy + .02, f + .002, cx - .112 + i * .02, cy + .042, f + .0032, { skip: 'z', d: .3 }); for (const s of [-1, 1]) k.box('black', cx + s * .12 - .015, cy, cz - .06, cx + s * .12 + .015, cy + .007, cz + .06, { d: .3, skip: 'yY' });
+    const wire = (p, R = .0028) => k.tube('black', p, R, { n: 22 }); wire([[x - .08, y + .004, z - .3], [x - .1, y, z - .37], [x - .19, y, z - .47], [cx - cw / 2 - .035, y, cz + .06], [cx - cw / 2 - .03, y + .006, cz - .02], [cx - cw / 2 + .004, cy + .028, cz - .03]]); wire([[x + .28, y + .006, z - .284], [x + .27, y, z - .36], [x + .2, y, z - .47], [cx + cw / 2 + .04, y, cz + .06], [cx + cw / 2 + .03, y + .006, cz - .01], [cx + cw / 2 - .004, cy + .024, cz - .02]]);
+    wire([[cx + cw / 2 - .004, cy + .034, cz - .06], [cx + cw / 2 + .05, cy + .03, cz - .062], [cx + cw / 2 + .1, y + .004, cz - .07], [cx + cw / 2 + .15, y + .01, cz - .1], [cx + cw / 2 + .16, cy + .06, cz - .118], [cx + cw / 2 + .16, cy + .12, cz - .122]], .0042);
+  }
   readingLamp(k, a + .2, h, back + .3, .5, { power: 1.5 }); t.headphones(k, b - .2, h, back + .24, -.5); t.mug(k, b - .42, h, z - .3, 0x2c4a3e, .7); put(k, 'potted_plant_04', [b - .42, h, back + .14], 2, .6); t.pile(k, r, a + .5, h, back + .1, 3); candle(k, a + .42, h, z - .2, .07);
   // the frame of the screen (the picture itself is src/computer.js), and a soft light behind it
   const e = .022, x0 = x - s.w / 2, x1 = x + s.w / 2, yy = s.y - DEN.y, y0 = yy - s.h / 2, y1 = yy + s.h / 2, f0 = s.z - .02, f1 = s.z + .012; k.at(0, 0, 0, 0, () => { for (const [p, q, u, v] of [[x0 - e, y0 - e, x1 + e, y0], [x0 - e, y1, x1 + e, y1 + e], [x0 - e, y0, x0, y1], [x1, y0, x1 + e, y1]]) k.box('black', p, q, f0, u, v, f1, { bevel: .004, d: .6, skip: 'z' }); k.quad('black', [x0, y0, s.z - .004], [s.w, 0, 0], [0, s.h, 0], { d: .2 }); });

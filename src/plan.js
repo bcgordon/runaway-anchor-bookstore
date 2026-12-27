@@ -16,6 +16,8 @@ export const ZONES = {
 };
 // How to stand each player's screen: the middle of it, its turn, and its size
 export const CDS = { at: [4, 0, -11.85], ry: -Math.PI / 2, screen: { p: [1.35, 1.0, .1], w: .44, tip: -.08 }, drawer: { p: [1.265, .9664, .475], far: .11 }, display: { p: [1.37 + .06, .88 + .052 + .018, .25 + .1805], w: .12, h: .036 } };
+// The other CD player, by the desk in the room behind the bar. Its screen is turned to the desk chair. deep, wide, high: the cabinet it stands on
+export const CDS2 = { at: [-4.8, -3.4, -7.97], ry: 0, wide: 1.04, deep: .44, high: .78, screen: { p: [0, .892, .19], w: .56, tip: -.06, ry: -.6 }, drawer: { p: [-.085, .8664, .475], far: .11 }, display: { p: [.08, .85, .4305], w: .12, h: .036 } };
 export const CRATE = { at: [-.46, .675, .405], tip: -.17, card: { p: [0, .4, -.3], w: .35, tip: -.2 } }; // beside the turntable, measured like it: where the front sleeve stands
 export const VINYL = { at: [.2, -3.4, -4.6], ry: Math.PI, disc: [.02 - .055, .66 + .1305, .27], sleeve: { p: [.575, .815, .16], w: .31, h: .31, tip: -.2606 }, deck: [.02, .72, .27] };
 // The big screen in the bar: it lives inside the last beam, before the records, and comes out of a slot in its underside, facing the leather sofa. w: how wide the picture is; y: the underside of the beam; slot: how long and how wide the slot is
@@ -28,6 +30,8 @@ export const PAIRS = { at: [[.58, -10.972], [.58, -9.42]], chairs: [[-.73, 0, Ma
 export const NOOK = { x: .05, wide: 2.64, chairs: [[-.75, -12.7, .12], [.85, -12.7, -.12]], table: [.05, -12.34], high: .58 };
 // The stained-glass lamp on that table, which is yours to set: the middle of its shade
 export const GLASS = { at: [.05, -2.38, -12.38] };
+// The computer itself: a small case on the desk, under that screen, with a light on it. It is pressed to wire yours in. at: the middle of its foot, measured on the desk; size: across, up and deep; light: the lamp on its front
+export const CASE = { at: [-6.35, .74, -7.8], size: [.3, .056, .19], light: [.115, .03, .0965] };
 // Where the hour is chosen: a small brass plate by the door, outside and in. at: its middle
 export const HOURS = [{ at: [.79, 1.42, .212], ry: 0, w: .13, h: .34 }, { at: [.7, 1.42, -.14], ry: Math.PI, w: .13, h: .34 }];
 // Where the lamps of a room are chosen (src/lights.js): the same kind of plate beside it, one by the way into the bar, one by the door of the room behind it, and a small one that lies on the table between the leather chairs. room: whose lamps; tip: how far it leans back

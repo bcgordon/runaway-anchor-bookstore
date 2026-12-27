@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { panel, INK } from './panel.js';
 import { link, newCode, pretty, memory, gathered, farewell, ICE } from './link.js';
-import { DESK } from './plan.js';
+import { DESK, CASE, DEN } from './plan.js';
 
 // The big screen over the desk. It shows the visitor's own computer, sent from the page they open there (computer.html), and it is made for playing a game on: quick, and as smooth as the game itself.
 // It can only be looked at. The mouse and the keyboard are the real ones, on the visitor's own desk; desk.js can open a window onto them. The picture goes straight from one to the other and is only ever drawn here.
@@ -10,6 +10,8 @@ const saved = memory('meadows-computer'), W = 1520, H = 950, STRIP = 82; // STRI
 export function computer(scene, { say, keyboard }) {
   const { w, h, y, z } = DESK.screen, video = Object.assign(document.createElement('video'), { muted: true, autoplay: true, playsInline: true }), film = new THREE.VideoTexture(video), ui = panel(W, H), root = new THREE.Group(); root.position.set(DESK.x, y, z + .012); root.name = 'computer'; scene.add(root);
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: ui.map })), picture = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: film })); mesh.userData = { kind: 'panel', rows: ui.rows, size: [w, h] }; picture.position.set(0, STRIP / H * h / 2, .002); picture.visible = false; root.add(mesh, picture); root.updateMatrixWorld(true);
+  // the computer on the desk: press it to wire yours in. Its light is dark before that, amber while it waits for yours, and green once it is on the screen
+  const [cw, ch, cd] = CASE.size, box = new THREE.Mesh(new THREE.BoxGeometry(cw + .04, ch + .02, cd + .03), new THREE.MeshBasicMaterial({ visible: false })), light = new THREE.Mesh(new THREE.SphereGeometry(.0065, 14, 10), new THREE.MeshBasicMaterial({ color: 0x3a1a10 })); box.position.set(CASE.at[0], DEN.y + CASE.at[1] + ch / 2, CASE.at[2]).sub(root.position); light.position.set(CASE.at[0] + CASE.light[0], DEN.y + CASE.at[1] + CASE.light[1], CASE.at[2] + CASE.light[2]).sub(root.position); box.userData = { kind: 'case' }; root.add(box, light); root.updateMatrixWorld(true);
   let code = saved.get(), status = 'idle', line = null, pc = null, channel = null, timer = 0, here = false, note = ''; // status: idle, asking (the code is up), live
 
   const address = () => `${location.host}${location.pathname.replace(/[^/]*$/, '')}computer`.replace(/^www\./, '');
@@ -21,7 +23,8 @@ export function computer(scene, { say, keyboard }) {
   }
   function draw() {
     ui.clear(INK.deep); picture.visible = status === 'live';
-    if (status === 'idle') { dusk(); ui.button('Connect my computer', W / 2 - 320, H - 138, 640, 100, ask, { size: 52 }); }
+    light.material.color.set(status === 'live' ? 0x5dff9a : status === 'asking' || saved.get() ? 0xffa53a : 0x3a1a10);
+    if (status === 'idle') { dusk(); const known = saved.get(); if (known) { ui.box(W / 2 - 590, H - 330, 1180, 170, INK.deep, 20); ui.text('Your computer is wired in.', W / 2, H - 262, { size: 54, weight: 900, align: 'center', color: INK.gold }); ui.text('Press Share my screen on it, and it comes up here.', W / 2, H - 194, { size: 46, weight: 400, align: 'center' }); } ui.button(known ? 'Show the code' : 'Connect my computer', W / 2 - 320, H - 138, 640, 100, ask, { size: 52 }); }
     if (status === 'asking') {
       ui.text('On your computer, open this page in Chrome:', W / 2, 150, { size: 54, weight: 400, align: 'center' }); ui.text(address(), W / 2, 236, { size: 56, weight: 900, align: 'center', color: INK.gold, max: W - 80 });
       ui.text('Type this code, then press Share my screen:', W / 2, 368, { size: 54, weight: 400, align: 'center' }); ui.text(pretty(code).split('').join(' '), W / 2, 550, { size: 160, weight: 900, align: 'center', color: INK.gold }); ui.text(note || 'Waiting for your computer…', W / 2, 670, { size: 46, weight: 400, align: 'center', color: INK.soft, max: W - 80 });
@@ -53,5 +56,5 @@ export function computer(scene, { say, keyboard }) {
   }
   // A computer that has been here before can come straight back. Nothing is contacted until there is a code, or while you are somewhere else
   function attend() { if (here) { if (saved.get() && !line) { code = saved.get(); listen(); } } else if (status !== 'live') { if (line) { line.close(); line = null; hang(); } if (status !== 'idle') { status = 'idle'; draw(); } } }
-  const me = { root, mesh, picture, video, ask, draw, putAway, changed() {}, get stats() { return pc?.getStats(); }, get status() { return status; }, get code() { return code; }, moved(to) { const was = here; here = to; if (was !== to) attend(); } }; draw(); return me;
+  const me = { root, mesh, box, light, picture, video, ask, press() { if (status === 'live') say('Your computer is on the big screen.'); else if (status === 'asking') putAway(); else ask(); }, draw, putAway, changed() {}, get stats() { return pc?.getStats(); }, get status() { return status; }, get code() { return code; }, moved(to) { const was = here; here = to; if (was !== to) attend(); } }; draw(); return me;
 }
