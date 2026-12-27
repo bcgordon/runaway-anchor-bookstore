@@ -16,7 +16,7 @@ import { door as doorSound, press, shopBell, ambience, wakeSound } from './sound
 
 // Somebody visiting: on a page, with a finger or a mouse, or in a headset. Wherever you point, you are there after a blink, so nothing ever slides past you. The way down stays a secret until somebody finds it.
 const EYE = 1.62, SEATED = .77, REACH = Math.PI / 2 - .12, SWING = 2800, V = (...a) => new THREE.Vector3(...a); // EYE, SEATED: how high your eyes are, standing, and over the top of a seat
-const UP = { Street: [[-13, 5.9], [.4, 2.3, .6]], Window: [[.9, 3.0], [-.6, 1.55, -3]], Shop: [[-.5, -.75], [-.6, 1.4, -8]], Coffee: [[-.9, -5.4], [2.8, 1.2, -2.4]], Fire: [[-.35, -5.6], [3.2, .85, -7.7]], CDs: [[2.95, -10.4], [3.9, 1.05, -10.5]], Reading: [[-.35, -8.6], [1.1, .8, -12.4]], Shelves: [[-1.35, -10.9], [-3.1, 1.35, -13.1]] };
+const UP = { Street: [[-13, 3.2], [-2, 2.7, 2.7]], Window: [[.9, 3.0], [-.6, 1.55, -3]], Shop: [[-.5, -.75], [-.6, 1.4, -8]], Coffee: [[-.9, -5.4], [2.8, 1.2, -2.4]], Fire: [[-.35, -5.6], [3.2, .85, -7.7]], CDs: [[2.95, -10.4], [3.9, 1.05, -10.5]], Reading: [[-.35, -8.6], [1.1, .8, -12.4]], Shelves: [[-1.35, -10.9], [-3.1, 1.35, -13.1]] };
 const DOWN = { Stairs: [[-2.75, -14.15], [1.6, -2.3, -14.15]], Bar: [[-.75, -8.6], [-3.4, -2.1, -10.4]], Chairs: [[-.68, -12.6]], Tables: [[1.9, -11.6], [-.3, -2.6, -9.3]], Booth: [[1.75, -9.6], [4, -2.4, -11.1]], Movies: [[.35, -7.8]], Vinyl: [[.18, -5.65], [.18, -2.4, -4.6]], Den: [[-4.75, -5.35], [-7.4, -2.25, -6.1]] };
 const FACE = { land: [1.6, -2.3, -14.15], up: [-2.3, .9, -14.15], bar: [-1.6, -2.4, -7.7], shop: [-.4, 1.3, -7.7], den: [-7.4, -2.25, -5.7] }; // through a doorway you come out facing the way on
 

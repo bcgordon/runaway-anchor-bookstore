@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { TIMES } from './times.js';
 
-// The sky over the street. In the evening it is a photograph of a real one, just after sunset, turned so the glow is over the end of the street. By day and by night it is painted here: blue with a few soft clouds, or dark with stars.
-const TURN = .06, W = 2048, H = 1024;
+// The sky over the street. In the evening it is a photograph of a real one, just after sunset, turned so the glow is over the far side of the park. By day and by night it is painted here: blue with a few soft clouds, or dark with stars.
+const TURN = -.13, W = 2048, H = 1024;
 const noise = /* glsl */`float h(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float n(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(mix(h(vec3(i, 1.)), h(vec3(i + vec2(1., 0.), 1.)), f.x), mix(h(vec3(i + vec2(0., 1.), 1.)), h(vec3(i + 1., 1.)), f.x), f.y); }
 float fbm(vec2 p) { float a = .5, s = 0.; for (int i = 0; i < 7; i++) { s += a * n(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.7; a *= .5; } return s; }`;

@@ -21,7 +21,7 @@ export function squash(k, light) {
 const CUBE = .05, CELL = .1, ROOM = .23;
 export function solids(k) {
   const out = []; for (const zone of ['street', 'front', 'old', 'shop', 'doorShut', 'doorOpen', 'stairs', 'bar', 'den', 'denShut', 'denOpen', 'denGap']) {
-    const gs = [...k.groups.values()].filter((g) => g.zone === zone && !['pane', 'field'].includes(g.mat)), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], most = ['street', 'front', 'old'].includes(zone) ? [[-24, -1, -.7], [18, 3.6, 24]] : [[-9, -9, -20], [9, 9, 9]];
+    const gs = [...k.groups.values()].filter((g) => g.zone === zone && !['pane', 'field'].includes(g.mat)), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], most = ['street', 'front', 'old'].includes(zone) ? [[-24, -1, -.7], [19, 3.6, 27.5]] : [[-9, -9, -20], [9, 9, 9]];
     for (const g of gs) for (let i = 0; i < g.pos.length; i += 3) for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], g.pos[i + j]); hi[j] = Math.max(hi[j], g.pos[i + j]); }
     const min = lo.map((v, j) => Math.max(v, most[0][j]) - .001), n = hi.map((v, j) => Math.ceil((Math.min(v, most[1][j]) - min[j]) / CUBE) + 1), bits = new Uint8Array(Math.ceil(n[0] * n[1] * n[2] / 8));
     const mark = (x, y, z) => { const a = Math.floor((x - min[0]) / CUBE), b = Math.floor((y - min[1]) / CUBE), c = Math.floor((z - min[2]) / CUBE); if (a < 0 || b < 0 || c < 0 || a >= n[0] || b >= n[1] || c >= n[2]) return; const i = (b * n[2] + c) * n[0] + a; bits[i >> 3] |= 1 << (i & 7); };
@@ -37,7 +37,7 @@ const grid = (k, x0, z0, x1, z1, floor, zones) => {
   for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) { let hit = x < R || z < R || x >= w - R || z >= h - R; for (let j = -R; j <= R && !hit; j++) for (let i = -R; i <= R && !hit; i++) hit = a[(z + j) * w + x + i] === 1; b[z * w + x] = hit ? 1 : 0; }
   return { x0, z0, w, h, cell: CELL, a: b };
 };
-export const standing = (k) => ({ out: grid(k, -23, .3, 17, 23.4, 0, ['street', 'front', 'old']), shut: grid(k, -SHOP.x, SHOP.z, SHOP.x, -.05, 0, ['shop']), ajar: grid(k, -SHOP.x, SHOP.z, SHOP.x, -.05, 0, ['shop', 'doorOpen']), bar: grid(k, -BAR.x, BAR.z0, BAR.x, BAR.z1, BAR.y, ['bar', 'denShut']), den: grid(k, DEN.x0, DEN.z0, DEN.x1, DEN.z1, DEN.y, ['den', 'denOpen']) });
+export const standing = (k) => ({ out: grid(k, -23, .3, 18.6, 27, 0, ['street', 'front', 'old']), shut: grid(k, -SHOP.x, SHOP.z, SHOP.x, -.05, 0, ['shop']), ajar: grid(k, -SHOP.x, SHOP.z, SHOP.x, -.05, 0, ['shop', 'doorOpen']), bar: grid(k, -BAR.x, BAR.z0, BAR.x, BAR.z1, BAR.y, ['bar', 'denShut']), den: grid(k, DEN.x0, DEN.z0, DEN.x1, DEN.z1, DEN.y, ['den', 'denOpen']) });
 
 const NAME = new Map([[Float32Array, 'f'], [Int16Array, 'i'], [Uint16Array, 'h'], [Uint8Array, 'b'], [Uint32Array, 'u']]);
 export function pack(k, light) { // everything in one file. light: cut to the rows that hold pieces of the map, since the corners carry their own
