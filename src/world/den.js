@@ -53,13 +53,14 @@ export function den(k) {
     // two chairs by the fire to sit and talk in, a small table between them with a stained-glass lamp like the one in the bar, a rug
     rugged(k, -6.05, -5.35, 1.7, 2.45, PI / 2); for (const [x, z, ry] of COMPANY.chairs) k.at(x, .012, z, ry, () => wingChair(upholster(k, [.74, .62, .56]))); { const [x, z] = COMPANY.table; put(k, 'side_table_01', [x, .012, z], .2, .85, { c: [.34, .26, .22] }); k.at(x - .01, .482, z - .03, .4, () => glassLamp(k, { S: .92, own: false, power: .2 })); t.rocks(k, x + .13, .482, z + .12); t.rocks(k, x - .17, .482, z + .02); t.book(k, 14, [x - .06, .483, z + .15], [-PI / 2, .5, 0]); }
     // the corner by the desk: a low bookcase with a lamp and leaves on it, and a tall plant in the other
-    k.at(X0 + .02, 0, Z0 + .05, 0, () => cases(k, r, .8, 1, { h: .92, cornice: false, rooms: [.36, .33], lid: .04, deep: .3 })); put(k, 'calathea_orbifolia_01', [X0 + .28, 1.045, Z0 + .24], .4, 1.0, { only: (n) => n.endsWith('_a') }); k.lathe('brassOld', [[0, 0], [.07, 0], [.095, .13], [.1, .14], [.09, .14], [.085, .12], [0, .12]], { at: [X0 + .28, .92, Z0 + .24], n: 24 }); t.tableLamp(k, X0 + .64, .92, Z0 + .2, { power: 1.2, h: .36 });
-    pot(k, -7.98, -7.08); t.sconce(k, X0, 1.72, -4.34, PI / 2, { power: 1.2 }); t.sconce(k, X1, 1.72, -7.45, -PI / 2, { power: 1.2 });
+    k.at(X0 + .02, 0, Z0 + .05, 0, () => cases(k, r, .8, 1, { h: .92, cornice: false, rooms: [.36, .33], lid: .04, deep: .3 })); put(k, 'calathea_orbifolia_01', [X0 + .28, 1.045, Z0 + .25], .4, .78, { only: (n) => n.endsWith('_a'), from: [-.998, 0, 0] }); k.lathe('brassOld', [[0, 0], [.07, 0], [.095, .13], [.1, .14], [.09, .14], [.085, .12], [0, .12]], { at: [X0 + .28, .92, Z0 + .25], n: 24 }); t.tableLamp(k, X0 + .64, .92, Z0 + .2, { power: 1.2, h: .36 });
+    pot(k, -7.89, -7.08); t.sconce(k, X0, 1.72, -4.34, PI / 2, { power: 1.2 }); t.sconce(k, X1, 1.72, -7.45, -PI / 2, { power: 1.2 });
     // paintings, each under its own brass lamp
     for (const [x, y, i, w] of [[-7.66, 1.86, 'garden', .4], [-4.78, 1.78, 'bedroom', .46]]) { k.at(0, 0, Z0, 0, () => oil(k, i, x, y, w)); k.at(x - .3, 0, Z0, 0, () => washes(k, .6, 1, 2.2, -.04, .42)); }
   });
 }
-function pot(k, x, z) { k.lathe('brassOld', [[0, 0], [.13, 0], [.17, .26], [.18, .28], [.165, .28], [.155, .25], [0, .25]], { at: [x, 0, z], n: 28 }); for (const [n, s, ry, dx, dz] of [['_a', 1.5, 1.2, 0, 0], ['_b', 1.5, 4, .03, -.03]]) put(k, 'calathea_orbifolia_01', [x + dx, .26, z + dz], ry, s, { only: (q) => q.endsWith(n) }); }
+function pot(k, x, z) { // in the file the two halves of the plant stand a step apart: `from` brings each over the pot
+  k.lathe('brassOld', [[0, 0], [.13, 0], [.17, .26], [.18, .28], [.165, .28], [.155, .25], [0, .25]], { at: [x, 0, z], n: 28 }); for (const [n, s, ry, dx, dz, X] of [['_a', 1.16, 1.2, 0, 0, -.998], ['_b', 1.25, 4, .03, -.03, 0]]) put(k, 'calathea_orbifolia_01', [x + dx, .26, z + dz], ry, s, { only: (q) => q.endsWith(n), from: [X, 0, 0] }); }
 
 // Beams, a cornice, and the frames of the door and the window
 function woodwork(k) {
