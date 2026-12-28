@@ -5,13 +5,14 @@ import { TUNES } from './tunes.js';
 // One music for the whole place, started from a CD player or from the turntable in the bar, and heard from where it was started.
 // It plays the house tunes, or the visitor's own Plex music, which is the same library myStereo uses. Taken from the first Runaway Anchor.
 const HEARD = { shop: { shop: 1, street: .1, stairs: .32, bar: .06, den: 0, deep: 0 }, deep: { deep: 1, den: .12, bar: 0, stairs: 0, shop: 0, street: 0 }, bar: { bar: 1, deep: .07, stairs: .4, shop: 0, street: 0, den: .28 }, den: { den: 1, deep: .2, bar: .28, stairs: .08, shop: 0, street: 0 } }; // how much of it reaches where you are. Nothing of the bar comes through the shelf: that would give it away
-export function music({ say, hushVideo }) {
+export function music({ say, hushVideo, ask = () => {} }) { // ask: a word to a friend whose music it is (src/duet.js)
   const ui = panel(1500, 1020), el = new Audio(); el.preload = 'auto';
   const house = { title: 'House tunes', songs: true, load: async (s, n) => ({ items: TUNES.slice(s, s + n), total: TUNES.length }) };
   let picks = 0, tabs = [house], tab = 0, trail = [], list = null, asked = 0, soon = 0, queue = [], at = -1, converted = false, loud = .7, place = 'street', home = 'shop', note = '', missed = 0, waiting = false, turns = 0; // waiting: the disc is still on its way in
   let shelf = null, q = '', found = null, hunt = 0, pause = 0, listening = false; // shelf: the music library in their Plex. q: what is being searched for. found: what that turned up. listening: a real keyboard types into the search
   const here = () => { home = HEARD[place] ? place : home; level(); }; // it plays from wherever you last pressed play
-  const own = () => queue[at], song = own, playing = () => waiting || !el.paused, time = () => (waiting ? 0 : el.currentTime), cover = (m) => (m.house ? null : m.thumb || m.composite || m.parentThumb || m.grandparentThumb);
+  let theirs = null; // what a friend who is here has put on, if it is theirs that plays: { key, who, song, on, home, t, d, i, n, at }
+  const own = () => queue[at], song = () => (theirs ? theirs.song : own()), playing = () => (theirs ? theirs.on : waiting || !el.paused), time = () => (theirs ? Math.min(theirs.d || 1e9, theirs.t + (theirs.on ? (performance.now() - theirs.at) / 1000 : 0)) : waiting ? 0 : el.currentTime), homeNow = () => (theirs ? theirs.home : home), cover = (m) => (m.house ? null : m.thumb || m.composite || m.parentThumb || m.grandparentThumb);
   const who = (m) => (m.house ? m.by : m.type === 'track' ? m.originalTitle || m.grandparentTitle : m.type === 'album' ? m.parentTitle : m.type === 'playlist' ? `${m.leafCount || 0} songs` : '');
 
   // ---- a list is one of four kinds: rows, covers (grid), one album with its songs (album), or the search
@@ -51,13 +52,13 @@ export function music({ say, hushVideo }) {
   const refused = (e) => { if (e.name === 'NotAllowedError') { note = 'Press play to start.'; draw(); } }, halt = () => { turns++; waiting = false; el.pause(); level(); draw(); };
   function ready(then) { const first = me.ritual?.(own(), home), mine = ++turns; waiting = !!first; first?.then(() => { if (mine !== turns) return; waiting = false; level(); then?.(); el.play().catch(refused); draw(); }); return waiting; } // the disc goes in, or the record on, before it can be heard
   function start(convert = false, open = false) { // open: without asking leave to pass the sound on, for a server that gives none
-    const m = own(); if (!m) return; if (!convert && !open) { ready(() => { try { el.currentTime = 0; } catch { /* it starts where it is */ } }); } converted = convert; note = ''; level(); // it is fetched, and allowed to play, while you still have your finger on it, and then waits
+    const m = own(); if (!m) return; theirs = null; if (!convert && !open) { ready(() => { try { el.currentTime = 0; } catch { /* it starts where it is */ } }); } converted = convert; note = ''; level(); // it is fetched, and allowed to play, while you still have your finger on it, and then waits
     if (open) el.removeAttribute('crossorigin'); else el.crossOrigin = 'anonymous'; el.src = m.house ? m.url : songUrl(m, convert); el.play().then(() => { if (waiting) el.pause(); }).catch(refused); if (!convert && !open) say(`Playing ${m.title}${who(m) ? `, ${who(m)}` : ''}.`); draw(); }
   async function playAlbum(m) { here(); const mine = ++picks; try { const r = await page(`/library/metadata/${m.ratingKey}/children`)(0, 300); if (mine !== picks) return; if (!r.items.length) throw Object.assign(new Error(), { say: `${m.title} has no songs on it.` }); queue = r.items; at = 0; missed = 0; start(); } catch (e) { if (mine !== picks) return; note = e.say || `${m.title} won’t play here.`; say(note); draw(); } }
   function playHouse(m) { here(); picks++; const k = TUNES.indexOf(m); queue = [...TUNES.slice(k), ...TUNES.slice(0, k)]; at = 0; missed = 0; start(); }
-  function step(d) { if (!queue.length) return; at = (at + d + queue.length) % queue.length; start(); }
-  const toggle = () => { const was = home; if (el.paused && !waiting) here(); if (!own()) { queue = home === 'deep' ? [...TUNES.slice(-1), ...TUNES.slice(0, -1)] : TUNES.slice(); /* under the sea the slow one is first */ at = 0; missed = 0; start(); } else if (waiting) halt(); else if (el.paused) { if (home !== was && ready()) { level(); draw(); } else el.play().catch(() => {}); } else el.pause(); }; // carried on from another player, it has to go into this one first
-  const louder = (d) => { loud = Math.max(0, Math.min(1, Math.round((loud + d) * 10) / 10)); level(); draw(); }, level = () => { const v = waiting ? 0 : loud * (HEARD[home][place] || 0); el.volume = v; el.muted = !v; };
+  function step(d) { if (theirs) { ask(d > 0 ? 'next' : 'last'); return; } if (!queue.length) return; at = (at + d + queue.length) % queue.length; start(); }
+  const toggle = () => { if (theirs) { ask(theirs.on ? 'pause' : 'play'); return; } const was = home; if (el.paused && !waiting) here(); if (!own()) { queue = home === 'deep' ? [...TUNES.slice(-1), ...TUNES.slice(0, -1)] : TUNES.slice(); /* under the sea the slow one is first */ at = 0; missed = 0; start(); } else if (waiting) halt(); else if (el.paused) { if (home !== was && ready()) { level(); draw(); } else el.play().catch(() => {}); } else el.pause(); }; // carried on from another player, it has to go into this one first
+  const louder = (d) => { loud = Math.max(0, Math.min(1, Math.round((loud + d) * 10) / 10)); level(); draw(); }, loudness = () => loud * (HEARD[homeNow()][place] || 0), level = () => { const v = waiting ? 0 : loud * (HEARD[home][place] || 0); el.volume = v; el.muted = !v; };
   el.addEventListener('ended', () => step(1)); el.addEventListener('play', () => { if (place === 'bar') hushVideo?.(); draw(); }); el.addEventListener('pause', draw); el.addEventListener('playing', () => { missed = 0; });
   el.addEventListener('error', () => { const m = own(); if (!m || !el.getAttribute('src')) return; if (!m.house && !converted) { start(true, !el.crossOrigin); return; } if (!m.house && el.crossOrigin) { start(false, true); return; } note = m.house ? 'The house tunes can’t play in this window.' : `${m.title} won’t play here.`; draw(); if (!m.house && ++missed < 3 && queue.length > 1) setTimeout(() => step(1), 1200); });
 
@@ -92,9 +93,9 @@ export function music({ say, hushVideo }) {
     if (n > 1) drawPages(n);
   }
   function drawPlayer() {
-    ui.box(0, 780, ui.W, 240, INK.deep, 0); const m = song(), pic = m && !note && cover(m), x = pic ? 200 : 40, max = 680 - x; if (pic) { sleeve(m, 30, 823, 146); if (m.parentRatingKey) ui.zone(30, 805, 660, 180, () => albumOf(m)); } // press what is playing to open its album
-    ui.text(note || (m ? m.title : plex.note || 'Nothing playing'), x, 890, { size: 50, weight: 900, color: note ? INK.gold : INK.cream, max }); if (m && !note) ui.text(who(m), x, 950, { size: 40, weight: 400, color: INK.soft, max });
-    ui.button('', 710, 805, 130, 180, () => { here(); step(-1); }, { icon: 'last' }); ui.button('', 856, 805, 170, 180, toggle, { icon: playing() ? 'pause' : 'play', on: playing() }); ui.button('', 1042, 805, 130, 180, () => { here(); step(1); }, { icon: 'next' }); ui.button('–', 1182, 805, 80, 180, () => louder(-.1), { size: 80 }); ui.text(Math.round(loud * 10), 1299, 915, { size: 62, align: 'center' }); ui.button('+', 1336, 805, 80, 180, () => louder(.1), { size: 80 });
+    ui.box(0, 780, ui.W, 240, INK.deep, 0); const m = song(), pic = m && !note && cover(m), x = pic ? 200 : 40, max = 680 - x; if (pic) { sleeve(m, 30, 823, 146); if (m.parentRatingKey && !theirs) ui.zone(30, 805, 660, 180, () => albumOf(m)); } // press what is playing to open its album
+    ui.text(note || (m ? m.title : plex.note || 'Nothing playing'), x, 890, { size: 50, weight: 900, color: note ? INK.gold : INK.cream, max }); if (m && !note) ui.text(theirs ? [who(m), `from ${theirs.who === 'Your friend' ? 'your friend' : theirs.who}`].filter(Boolean).join(', ') : who(m), x, 950, { size: 40, weight: 400, color: INK.soft, max });
+    ui.button('', 710, 805, 130, 180, () => { if (!theirs) here(); step(-1); }, { icon: 'last' }); ui.button('', 856, 805, 170, 180, toggle, { icon: playing() ? 'pause' : 'play', on: playing() }); ui.button('', 1042, 805, 130, 180, () => { if (!theirs) here(); step(1); }, { icon: 'next' }); ui.button('–', 1182, 805, 80, 180, () => louder(-.1), { size: 80 }); ui.text(Math.round(loud * 10), 1299, 915, { size: 62, align: 'center' }); ui.button('+', 1336, 805, 80, 180, () => louder(.1), { size: 80 });
   }
   function draw() {
     const { W } = ui; ui.clear(); if (list?.search && plex.status === 'in') { drawSearch(); ui.done(); return; } drawTop();
@@ -106,9 +107,18 @@ export function music({ say, hushVideo }) {
     drawPlayer(); ui.done();
   }
   pickTab(0); level();
-  const me = { ritual: null, el, ui, toggle, step, typed, deaf() { listening = false; }, quiet() { if (waiting) halt(); else if (!el.paused) el.pause(); }, move(to) { if (to === place) return; place = to; listening = false; level(); if (HEARD[to]) wake(); }, playAlbum, playHouse,
-    coverOf: (m, px) => { const t = cover(m); return t && hasArt(t) ? art(t, px, px) : null; }, get waiting() { return waiting; }, get sounding() { return !waiting && !el.paused; },
+  const me = { ritual: null, tunes: TUNES, el, ui, toggle, step, typed, deaf() { listening = false; }, quiet() { if (waiting) halt(); else if (!el.paused) el.pause(); if (theirs?.on && HEARD[theirs.home][place] === 1) ask('pause'); }, move(to) { if (to === place) return; place = to; listening = false; level(); if (HEARD[to]) wake(); }, playAlbum, playHouse,
+    coverOf: (m, px) => { const t = cover(m); return t && hasArt(t) ? art(t, px, px) : null; }, get waiting() { return waiting; }, get sounding() { return theirs ? theirs.on : !waiting && !el.paused; },
     cover: (px) => { const m = song(), t = m && cover(m); return t && hasArt(t) ? art(t, px, px) : null; },
-    get song() { return song(); }, get playing() { return playing(); }, get time() { return time(); }, get number() { return at + 1; }, get list() { return list; }, get queue() { return queue; }, get home() { return home; }, get place() { return place; } };
+    get song() { return song(); }, get playing() { return playing(); }, get time() { return time(); }, get number() { return (theirs ? theirs.i : at) + 1; }, get list() { return list; }, get queue() { return queue; }, get home() { return homeNow(); }, get place() { return place; },
+    // with a friend: see src/duet.js. arrive: puts their disc in or their record on, over here
+    arrive: null, get guest() { return theirs; }, get level() { return loudness(); }, get at() { return HEARD[place] ? place : home; }, get after() { return queue.length > 1 ? queue[(at + 1) % queue.length] : null; }, trouble(s) { note = s; draw(); },
+    theirs(t) { // they put something on, or paused it, or they have left
+      const was = theirs?.key; if (t && !HEARD[t.home]) t.home = 'shop'; if (t && (waiting || !el.paused)) halt(); theirs = t; if (!t) { level(); draw(); return; } if (was !== t.key) { note = ''; me.arrive?.(t); } if (t.on && was !== t.key && place === 'bar' && t.home === 'bar') hushVideo?.(); draw();
+    },
+    guestSleeve(a, pic) { if (theirs?.a !== a || theirs.song.house) return; theirs.song.parentThumb = pic; me.arrive?.(theirs, true); draw(); },
+    turned(what, to) { // they pressed a button on what is playing from here
+      if (theirs || !own()) return; if (what === 'pause') { halt(); return; } if (HEARD[to] && el.paused && !waiting) { home = to; level(); } if (what === 'play') { if (!waiting) el.play().catch(refused); } else step(what === 'next' ? 1 : -1);
+    } };
   return me;
 }

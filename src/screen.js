@@ -13,10 +13,10 @@ import reel from './film/sunday.mp4?url';
 const REST = 4000, OUT = 700, IN = 180, SWAY = .035; // how long they stay after the last thing you did, and how long they take to go and to come back, in ms; and how far a hand that is only resting may sway, in radians
 const NEXT = 10000, WATCHED = .9; // how long the card with the next episode is up before it starts, in ms; and how much of something you have to have seen for Plex to call it watched
 const EDGE = .04, DOWN = 1900, UP = 1300, ease = (t) => t * t * (3 - 2 * t);
-const SAMPLE = { house: true, title: 'A Sunday at The Meadows', url: reel };
+export const SAMPLE = { house: true, title: 'A Sunday at The Meadows', url: reel };
 
-// me: { head: the marble one, a list of meshes, say, over, still(): somebody would rather things didn't move, quietMusic, common, zones, clear(solid): get whoever stands there out of the way }
-export function screen(scene, { head, say, over, still, quietMusic, common, zones, clear }) {
+// me: { head: the marble one, a list of meshes, say, over, still(): somebody would rather things didn't move, quietMusic, common, zones, clear(solid): get whoever stands there out of the way, ask(what): a word to a friend whose film it is (src/matinee.js), along(): how to go back to it, if you turned away }
+export function screen(scene, { head, say, over, still, quietMusic, common, zones, clear, ask = () => {}, along = () => null }) {
   const { w } = ROLL, high = w * 1800 / 2600, low = w * 191 / 2600, long = high + low + EDGE * 2, root = new THREE.Group(), hits = []; root.name = 'screen'; root.position.set(ROLL.x, ROLL.y, ROLL.z); root.rotation.y = Math.PI; scene.add(root);
   const flat = (W, H, z, o) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial(o)); m.position.z = z; root.add(m); return m; };
   const show = (W, H, at) => { const m = flat(W, H, .006, {}); m.position.y = -EDGE - at; m.visible = false; return m; }, menu = show(w, high, high / 2), strip = show(w, low, high + low / 2), film = show(w, w * 9 / 16, (high + low) / 2); film.position.z = .012;
@@ -35,7 +35,7 @@ export function screen(scene, { head, say, over, still, quietMusic, common, zone
   const moving = new THREE.VideoTexture(el); menu.material.map = ui.map; strip.material.map = keys.map; film.material.map = moving; menu.userData.rows = ui.rows; strip.userData.rows = keys.rows;
   let now = null, hls = null, session = '', pieces = false, resume = 0, told = 0, trouble = '', near = 1, muted = false; // now: the film being shown
   let bare = false, dusk = 0, last = 0, begun = false, before = 0; const spots = [], asleep = [{ left: 0, right: 1, top: 0, bottom: 1, plain: true, go: () => stir() }]; // bare: only the film is showing. dusk: how far the rest has gone dark. last: when you last did something. begun: there is a picture. spots: where each pointer was on the screen. asleep: what the buttons are while you can't see them
-  const own = () => !!now && !now.house, stir = () => { last = performance.now(); }; // own: whether it comes from your Plex
+  let away = false; const own = () => !!now && !now.house && !now.guest, stir = () => { last = performance.now(); }; // own: whether it comes from your Plex
   let tabs = [], tab = 0, trail = [], list = null, asked = 0, soon = 0, late = 0;
   let after = null, up = null; // after: the episode that follows the one that is on. up: the card that offers it, { at: when it starts by itself, left: the seconds until then }
   const fit = () => { const a = el.videoWidth / el.videoHeight || 16 / 9, A = 16 / 9; film.scale.set(Math.min(1, a / A), Math.min(1, A / a), 1); };
@@ -46,9 +46,9 @@ export function screen(scene, { head, say, over, still, quietMusic, common, zone
   function set(to) { // how far out it is. All the way, there is a picture on it
     k = to; cloth.visible = k > .002; cloth.scale.y = Math.max(.002, k * long); hem.position.y = -k * long; swap(front, k > .05); for (const m of [menu, strip]) { m.visible = k === 1; swap(m, k === 1); } if (k < 1) film.visible = shade.visible = false;
   }
-  async function roll(down = !goal) {
-    if (busy || down === goal) return; const mine = ++turned, on = () => mine === turned; busy = true; if (down) await clear(); else { pause(); } goal = down; say(down ? 'The big screen comes down.' : 'The big screen goes back up.');
-    const quick = still(); const was = faced; await over(quick ? 60 : 900, (t) => { if (on()) face(was + ((down ? 1 : 0) - was) * ease(t)); }); await over(quick ? 30 : 250, () => {}); if (!down) set(.999); door(down ? 'unroll' : 'rollup', .4, (down ? DOWN : UP) / 1000);
+  async function roll(down = !goal, seen = true) { // seen: you are where it can be seen, and not a friend's hand turning it out of your sight
+    if (busy || down === goal) return; const mine = ++turned, on = () => mine === turned; busy = true; if (down) await clear(); else { pause(); } goal = down; if (seen) say(down ? 'The big screen comes down.' : 'The big screen goes back up.');
+    const quick = still(); const was = faced; await over(quick ? 60 : 900, (t) => { if (on()) face(was + ((down ? 1 : 0) - was) * ease(t)); }); await over(quick ? 30 : 250, () => {}); if (!down) set(.999); if (seen) door(down ? 'unroll' : 'rollup', .4, (down ? DOWN : UP) / 1000);
     await over(quick ? 60 : down ? DOWN : UP, (t) => { if (on()) set(down ? Math.min(.999, ease(t)) : .999 * (1 - ease(t))); }); set(down ? 1 : 0); busy = false; if (down) begin();
   }
 
@@ -104,31 +104,34 @@ export function screen(scene, { head, say, over, still, quietMusic, common, zone
 
   // ---- playing it. What a browser can't play as it is, Plex sends in short pieces, and hls.js puts them together; it is only fetched when it is needed
   let Hls = null; const source = async () => {
-    hls?.destroy(); hls = null; begun = false; if (now.house) { el.src = now.url; return; } if (!pieces) { el.src = fileUrl(now); return; } const m = now, url = piecesUrl(now, session); el.removeAttribute('src');
+    hls?.destroy(); hls = null; begun = false; if (now.house) { el.src = now.url; return; } const m = now; if (now.guest && !now.meta) { el.removeAttribute('src'); const h = await now.reel(el, () => { if (now === m) fail(); }, () => now === m && !m.meta); if (now === m) hls = h; else h?.destroy(); return; } if (!pieces) { el.src = fileUrl(now.meta || now); return; } const url = piecesUrl(now.meta || now, session); el.removeAttribute('src');
     try { Hls ||= (await import('hls.js/light')).default; } catch { if (now === m) fail(); return; } if (now !== m) return; if (Hls.isSupported()) { hls = new Hls({ maxBufferLength: 40 }); hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) fail(); }); hls.loadSource(url); hls.attachMedia(el); } else el.src = url;
   };
   function play(m, same = false) { // same: the next episode, which stays silent if the one before it was
-    if (now) stop(false); now = m; trouble = ''; pieces = !m.house && !plain(m); session = `${Date.now()}-${m.ratingKey}`; resume = (m.viewOffset || 0) / 1000; told = 0; muted = same && muted; el.playbackRate = 1; if (!muted) quietMusic(); source().then(go); if (!pieces) go(); film.visible = k === 1; say(`Now showing: ${m.type === 'episode' ? `${m.grandparentTitle}: ` : ''}${m.title}.`); draw();
+    if (now) stop(false); now = m; trouble = ''; pieces = !m.house && (m.meta ? !plain(m.meta) : !m.guest && !plain(m)); session = `${Date.now()}-${m.ratingKey}`; resume = (m.viewOffset || 0) / 1000; told = 0; muted = same && muted; el.playbackRate = 1; if (!muted && !m.guest) quietMusic(); source().then(go); if (!pieces) go(); film.visible = k === 1; if (!m.guest) say(`Now showing: ${m.type === 'episode' ? `${m.grandparentTitle}: ` : ''}${m.title}.`); draw();
     if (own() && m.type === 'episode') follows(m).then((n) => { if (now !== m) return; after = n; if (!bare) drawKeys(); }).catch(() => {});
   }
-  const advance = () => { stir(); if (after) play(after, true); }, hold = () => { if (up) { up.at = Infinity; up.left = 0; drawKeys(); } }, pause = () => { if (now && !el.paused) el.pause(); hold(); }; // hold: the next episode waits until you press play
+  const advance = () => { stir(); if (after) play(after, true); }, hold = () => { if (up) { up.at = Infinity; up.left = 0; drawKeys(); } }, pause = () => { if (now?.guest) return; if (now && !el.paused) el.pause(); hold(); }; // hold: the next episode waits until you press play
   const go = () => { if (now && el.getAttribute('src') || hls) el.play().catch((e) => { if (e.name === 'NotAllowedError') { trouble = 'Press play to start.'; draw(); } }); };
-  function stop(redraw = true) { if (!now) return; if (own() && el.currentTime > 0) mark(now, el.currentTime, el.duration); if (own() && plex.server) { report(now, 'stopped', el.currentTime, el.duration, session); if (pieces) stopPieces(session); } now = after = up = null; hls?.destroy(); hls = null; el.pause(); el.removeAttribute('src'); el.load(); film.visible = false; if (redraw) draw(); }
-  function fail() { if (!now) return; if (own() && !pieces) { pieces = true; resume = el.currentTime || resume; source().then(go); return; } trouble = now.house ? 'The sample can’t play in this window.' : 'This one won’t play here.'; film.visible = false; draw(); }
-  const skip = (s) => { stir(); if (up && s > 0) { advance(); return; } if (isFinite(el.duration)) { el.currentTime = Math.max(0, Math.min(el.duration - 1, el.currentTime + s)); if (up) { up = null; go(); draw(); } else drawKeys(); } };
-  const toggle = () => { stir(); if (up) { advance(); return; } trouble = ''; if (el.paused) go(); else el.pause(); };
+  function stop(redraw = true) { if (!now) return; if (own() && el.currentTime > 0) mark(now, el.currentTime, el.duration); if (own() && plex.server) { report(now, 'stopped', el.currentTime, el.duration, session); if (pieces) stopPieces(session); } if (now.meta && pieces && plex.server) stopPieces(session); now = after = up = null; hls?.destroy(); hls = null; el.pause(); el.removeAttribute('src'); el.load(); film.visible = false; if (redraw) draw(); }
+  function fail() { if (!now) return;
+    if (now.meta) { if (pieces) stopPieces(session); if (pieces && ++now.tries > 1) { now.meta = null; now.tries = 0; pieces = false; } else { pieces = true; session = `${Date.now()}-${now.meta.ratingKey}`; } } // a friend's, from your own Plex: as it is, then in pieces, and then from them
+    else if (now.guest && !now.house && ++now.tries < 4) { /* once more */ } else now.over = true; if (now.guest && !now.house && !now.over) { const m = now; setTimeout(() => { if (now === m) source().then(go); }, now.meta ? 300 : 1500); return; }
+    if (own() && !pieces) { pieces = true; resume = el.currentTime || resume; source().then(go); return; } trouble = now.house ? 'The sample can’t play in this window.' : `This one won’t play here${now.guest && now.why ? `: your friend’s Plex would not make a second copy of it (${now.why})` : ''}.`; film.visible = false; draw(); }
+  const skip = (s) => { stir(); if (now?.guest) { ask(s < 0 ? 'back' : 'ahead'); return; } if (up && s > 0) { advance(); return; } if (isFinite(el.duration)) { el.currentTime = Math.max(0, Math.min(el.duration - 1, el.currentTime + s)); if (up) { up = null; go(); draw(); } else drawKeys(); } };
+  const toggle = () => { stir(); if (now?.guest && !trouble) { ask(el.paused ? 'play' : 'pause'); return; } if (up) { advance(); return; } trouble = ''; if (el.paused) go(); else el.pause(); };
   function sound(yes) { stir(); muted = !yes; if (yes) quietMusic(); drawKeys(); }
   el.addEventListener('loadedmetadata', () => { if (resume > 30 && resume < el.duration - 30) el.currentTime = resume; resume = 0; fit(); drawKeys(); });
   el.addEventListener('error', () => { if (now && el.getAttribute('src')) fail(); });
-  for (const e of ['play', 'pause']) el.addEventListener(e, () => { if (!now) return; stir(); if (e === 'play') { trouble = ''; if (!muted) quietMusic(); } if (own()) report(now, e === 'play' ? 'playing' : 'paused', el.currentTime, el.duration, session); draw(); });
-  el.addEventListener('ended', () => { if (!now) return; if (own()) seen(now); if (!after) { stop(); return; } mark(now, 1, 1); up = { at: performance.now() + NEXT, left: 0 }; draw(); });
+  for (const e of ['play', 'pause']) el.addEventListener(e, () => { if (!now) return; stir(); if (e === 'play') { trouble = ''; if (!muted && !now.guest) quietMusic(); } if (own()) report(now, e === 'play' ? 'playing' : 'paused', el.currentTime, el.duration, session); draw(); });
+  el.addEventListener('ended', () => { if (!now || now.guest) return; if (own()) seen(now); if (!after) { stop(); return; } mark(now, 1, 1); up = { at: performance.now() + NEXT, left: 0 }; draw(); });
 
   // ---- drawing
   function drawKeys() {
     keys.clear(now ? '#000' : INK.deep); keys.button('Roll it up', 30, 22, 400, 147, () => roll(false), { size: 70 }); if (now) keys.button('Videos', 460, 22, 400, 147, () => { stop(); begin(); }, { size: 76 });
     if (now) { keys.button('', 1000, 22, 200, 147, toggle, { icon: el.paused ? 'play' : 'pause' }); keys.button('Back 10', 1225, 22, 290, 147, () => skip(-10), { size: 62 }); keys.button('Ahead 30', 1540, 22, 310, 147, () => skip(30), { size: 62 }); if (after) keys.button('Next', 1875, 22, 170, 147, advance, { size: 56 });
       keys.button(muted ? 'Sound off' : 'Sound on', after ? 2065 : 1875, 22, after ? 290 : 330, 147, () => sound(muted), { size: after ? 56 : 62, on: !muted }); keys.text(up ? (up.left ? `in ${up.left}` : '') : clock(el.currentTime), 2560, 118, { size: after ? 56 : 68, align: 'right' }); }
-    else keys.text(plex.status === 'in' ? plex.server.name : '', 2560, 118, { size: 60, weight: 400, align: 'right', color: INK.soft, max: 1500 });
+    else if (along()) keys.button('Back to the film together', 460, 22, 900, 147, () => along()?.(), { size: 66, on: true }); if (!now) keys.text(plex.status === 'in' ? plex.server.name : '', 2560, 118, { size: 60, weight: 400, align: 'right', color: INK.soft, max: 1500 });
     keys.done(); changed = true;
   }
   function draw() {
@@ -136,7 +139,7 @@ export function screen(scene, { head, say, over, still, quietMusic, common, zone
     if (up) { drawNext(); ui.done(); return; }
     if (now) {
       ui.clear('#000'); ui.zone(0, 0, W, H, toggle, { plain: true }); if (trouble) ui.text(trouble, W / 2, 1020, { size: 90, align: 'center' }); // the film is in the middle, with the title over it and the buttons under it
-      ui.text(now.type === 'episode' ? `${now.grandparentTitle}: ${now.title}` : now.title, 60, 130, { size: 92, weight: 900, max: W - 120 }); ui.text(now.house ? 'A sample made for this screen' : [now.type === 'episode' ? spelled(now) : now.year, now.duration && `${Math.round(now.duration / 60000)} min`].filter(Boolean).join(', '), 60, 215, { size: 60, weight: 400, color: INK.soft });
+      ui.text(now.type === 'episode' ? `${now.grandparentTitle}: ${now.title}` : now.title, 60, 130, { size: 92, weight: 900, max: W - 120 }); ui.text(now.guest ? `From ${now.who === 'Your friend' ? 'your friend' : now.who}` : now.house ? 'A sample made for this screen' : [now.type === 'episode' ? spelled(now) : now.year, now.duration && `${Math.round(now.duration / 60000)} min`].filter(Boolean).join(', '), 60, 215, { size: 60, weight: 400, color: INK.soft });
       ui.done(); return;
     }
     ui.clear();
@@ -178,8 +181,12 @@ export function screen(scene, { head, say, over, still, quietMusic, common, zone
     ui.lines(plex.note || 'You get a short code to type on your phone. The sign-in stays on this device.', 90, 900, 1160, { size: 64, color: plex.note ? INK.gold : INK.soft }); ui.lines('A short film of a Sunday in the shop upstairs, to show the screen working without Plex.', 1330, 900, 1160, { size: 64, color: INK.soft });
   }
 
+  // ---- with a friend (src/matinee.js)
+  function follow(m) { if (m) { m.over = false; play(m); } else if (now?.guest) { stop(false); if (goal) begin(); else draw(); } } // their film, or nothing once it is over or you have gone
+  const cue = (what) => { if (!now || now.guest) return; if (what === 'play' && el.paused) toggle(); if (what === 'pause' && !el.paused) toggle(); if (what === 'back') skip(-10); if (what === 'ahead') skip(30); }; // they pressed a button on what is playing from here
   let then = 0, changed = true; const V = new THREE.Vector3(); set(0); draw();
   return {
+    SAMPLE, toggle, skip, follow, cue, go, redraw: drawKeys, get blocked() { return !!trouble; }, set away(v) { away = v; el.muted = muted || v; }, // away: you have gone, and it plays on for your friend
     el, hits, root, bust, menu, strip, film, roll, play, choose, begin, pause, stop: () => stop(), ui, keys, get out() { return k; }, get faced() { return faced; }, get down() { return goal; }, get busy() { return busy; }, get showing() { return now; }, get list() { return list; }, get tabs() { return tabs; }, get next() { return up && after; }, get muted() { return muted; }, get bare() { return bare && dusk === 1; },
     get dark() { return !!now && !el.paused && !up && k === 1; }, // a film is running, so the lamps go low
     get fresh() { const c = changed || !!now && !el.paused || dusk > 0 && dusk < 1; changed = false; return c; }, // something on it has changed since it was last asked
@@ -190,6 +197,6 @@ export function screen(scene, { head, say, over, still, quietMusic, common, zone
     tick(on, head) { // on: whether the bar can be seen from here
       root.visible = on; const ms = performance.now(), dt = Math.min(100, ms - before); before = ms; if (!begun && now && !el.paused) { stir(); begun = el.readyState > 2; } const rest = !!now && !el.paused && !trouble && ms - last > REST;
       if (rest !== bare) { bare = rest; strip.userData.rows = bare ? asleep : keys.rows; if (!bare) drawKeys(); } const was = dusk; dusk = Math.max(0, Math.min(1, dusk + (bare ? dt / OUT : -dt / IN))); if (dusk !== was) { shade.visible = dusk > 0 && k === 1; shade.material.opacity = dusk; changed = true; }
-      if (!now || ms - then < 250) return; then = ms; if (up && up.at < Infinity) { const s = Math.ceil((up.at - ms) / 1000); if (s < 1) { advance(); return; } if (s !== up.left) { up.left = s; drawKeys(); } } near = Math.max(.35, Math.min(1, 1.2 - head.distanceTo(V.set(ROLL.x, ROLL.y - long / 2, ROLL.z)) / 11)); el.muted = muted; el.volume = near; const s = Math.floor(el.currentTime); if (s !== told) { told = s; if (!bare) drawKeys(); if (s % 10 === 0 && !el.paused && own()) report(now, 'playing', s, el.duration, session); } },
+      if (!now || ms - then < 250) return; then = ms; if (up && up.at < Infinity) { const s = Math.ceil((up.at - ms) / 1000); if (s < 1) { advance(); return; } if (s !== up.left) { up.left = s; drawKeys(); } } near = Math.max(.35, Math.min(1, 1.2 - head.distanceTo(V.set(ROLL.x, ROLL.y - long / 2, ROLL.z)) / 11)); el.muted = muted || away; el.volume = near; const s = Math.floor(el.currentTime); if (s !== told) { told = s; if (!bare) drawKeys(); if (s % 10 === 0 && !el.paused && own()) report(now, 'playing', s, el.duration, session); } },
   };
 }

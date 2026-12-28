@@ -35,6 +35,7 @@ export function players(scene, group, music, { over }) {
   root.updateMatrixWorld(true); show('--', '-:--'); label(null); drawn();
   return {
     root, disc, get says() { return said; }, get drawer() { return out; }, get lifted() { return up; }, get wears() { return wearing; },
+    dress(m) { if (wearing === discOf(m)) label(m); }, // its picture has come
     ritual(m) { if (music.place === zone) return load(m); loads++; out = up = 0; state = ''; if (wearing !== discOf(m)) label(m); drawn(); return null; },
     tick(on) { root.visible = on; const cd = music.home === zone && music.song; if (!cd && out < 1 && state === '') { state = 'open'; loads++; out = 1; up = 0; drawn(); } // the music has moved to another player, so this one is waiting again
       if (on) show(cd ? String(music.number).padStart(2, '0') : '--', cd ? (state === 'open' ? 'OPEN' : state ? 'READ' : clock(music.time)) : '-:--'); },
@@ -65,9 +66,12 @@ export function players(scene, group, music, { over }) {
     if (cds[home]) return cds[home].ritual(m);
     const fresh = from?.fresh, same = !fresh && (onDeck === discOf(m) || (m.house && onDeck.startsWith('made-')) || (from?.album && String(from.album.ratingKey) === discOf(m))); if (same) return null; if (music.place !== 'bar') { onDeck = discOf(m); from = null; return null; } return change(m);
   };
+  music.arrive = (t, sleeveOnly) => { // the same, for what a friend put on. Nothing waits for it: it is only to be seen
+    const m = t.song, z = t.home; if (sleeveOnly) { cds[z]?.dress(m); return; } if (cds[z]) { cds[z].ritual(m); return; } if (z !== 'bar') return; const it = Number.isInteger(t.made) ? { n: t.made, title: '', by: '' } : null, id = it ? idOf(it) : discOf(m); if (id === onDeck) return; from = it && { ...it, fresh: music.place === 'bar' }; if (music.place === 'bar') change(m); else onDeck = id;
+  };
   bar.updateMatrixWorld(true); lay();
   return {
-    hits, cds, below(g) { cds.deep ||= cdPlayer(CDS3, 'deep', g); return cds.deep.root.screen; }, list, record, deck, sleeve, shop: cds.shop.root, bar, crate, disc: cds.shop.disc, flyer, get spin() { return spin; }, get says() { return cds.shop.says; }, get drawer() { return cds.shop.drawer; }, get lifted() { return cds.shop.lifted; }, get wears() { return cds.shop.wears; }, get away() { return away; }, get onDeck() { return onDeck; }, get changing() { return busy; },
+    hits, cds, below(g) { cds.deep ||= cdPlayer(CDS3, 'deep', g); return cds.deep.root.screen; }, list, record, deck, sleeve, shop: cds.shop.root, bar, crate, disc: cds.shop.disc, flyer, get spin() { return spin; }, get says() { return cds.shop.says; }, get drawer() { return cds.shop.drawer; }, get lifted() { return cds.shop.lifted; }, get wears() { return cds.shop.wears; }, get away() { return away; }, get onDeck() { return onDeck; }, get made() { return music.home === 'bar' && from && !from.album ? from.n : null; }, get changing() { return busy; },
     press() { list.visible = !list.visible; return list.visible; }, // the turntable
     tick(dt, on, pointed) { for (const z in cds) cds[z].tick(on.has(z)); bar.visible = on.has('bar'); if (bar.visible) { crate.wake(); crate.tick(dt, pointed); } const go = music.sounding && music.home === 'bar' && !busy; spin += ((go ? 1 : 0) - spin) * Math.min(1, dt * (busy ? 5 : 1.4)); if (record && bar.visible && spin > .002) { turn = (turn - spin * dt * 3.49) % (Math.PI * 2); lay(); } // 33 and a third
       if (bar.visible) dress(); },
