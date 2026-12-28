@@ -23,7 +23,7 @@ The music is four house tunes, or your own from Plex: press "Sign in to Plex". T
 ## A friend
 Press Friends, then Invite a friend, and send them the link or the ten letters. They come from a headset, a computer or a phone, and nobody gets in until you let them. You see each other with your heads and hands moving, and hear each other from where you stand. The hour, the lamps and the doors are the same for both.
 
-Music and films are the same for both too, in step: what one of you puts on, the other hears or sees, and either of you can pause or skip it. Nothing is played down the line, so a poor connection doesn't make it stutter. Each side plays it for itself: a house tune from its own copy, and a song or a film from Plex if you are both signed in to the same one. If only one of you is, that side hands it on ahead of time, in pieces. The address of your Plex, your sign-in and your library never leave your side.
+Music and films are the same for both too, in step: what one of you puts on, the other hears or sees, and either of you can pause or skip it. Nothing is played down the line, so a poor connection doesn't make it stutter. Each side plays it for itself: a house tune from its own copy, and a song, a film or a show from Plex if both of you can get to the server it is on, also when that is one of you sharing it with the other. If only one of you can, that side hands it on ahead of time, in pieces. Neither side learns which other servers the other has. The address of your Plex, your sign-in and your library never leave your side.
 
 Everybody here is solid crystal, with a mask, glasses, hair and clothes to choose from under How you look.
 
@@ -35,7 +35,7 @@ All the light is worked out ahead of time, on a Mac, and stored, once for each t
 - `src/` is the app, and the drawings of the place it is made from (`src/world`, `src/things.js`)
 - `tools/` makes what is in `public/`: `shoot.mjs` works out the light, `shapes.mjs` packs the shapes, `pictures.py` shrinks the pictures, `hands.mjs` models the hands, `gallery.mjs` puts the paintings on one sheet, `seats.mjs` measures every seat against its cushion. They need the full-size pictures and furniture in `raw/`, which is not kept here; `tools/downloads.json` lists where each one comes from
 - `src/meet.js` brings two people together, `src/friends.js` is what they see of it, `src/crystal.js` and `src/body.js` draw and move a person, and `public/person` holds what they wear
-- `src/duet.js` keeps the music the same for both and `src/matinee.js` the films, `src/tape.js` plays a friend's song in step, `src/parcel.js` hands songs and films on in pieces, and `src/kin.js` finds out whether it is the same Plex
+- `src/duet.js` keeps the music the same for both and `src/matinee.js` the films, `src/tape.js` plays a friend's song in step, `src/parcel.js` hands songs and films on in pieces, and `src/kin.js` finds out which Plex servers both can get to
 - `tools/check.mjs` tries everything with a pretend Quest 3 and a pretend Plex
 
 `npm install`, then `npm run dev`. `tools/online.sh` builds it and puts it online, from the `gh-pages` branch.
