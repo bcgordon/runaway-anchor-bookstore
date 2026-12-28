@@ -13,20 +13,29 @@ A small bookstore and coffee shop on Fifth Avenue in New York, across from Centr
 | Open or shut the door | Take hold of its handle, or point at it and pull the trigger | Click or tap the door |
 | Change the time of day | Press B or Y, or a button on the brass plate by the door | Daylight, Evening or Night, top left (or T) |
 | Change the lamps in the shop | Press A or X, or a button on the other brass plate by the door | Bright, Warm or Candlelight, under the hours (or L) |
+| Have a friend over | The small screen by the door | Friends, top right |
 | See how the headset is keeping up | Press both thumbsticks in | P |
 
 You move in a blink, so nothing slides past you.
 
 The music is four house tunes, or your own from Plex: press "Sign in to Plex". The sign-in stays in your own browser, and nothing is sent anywhere but to Plex and your own server.
 
+## A friend
+Press Friends, then Invite a friend, and send them the link or the ten letters. They come from a headset, a computer or a phone, and nobody gets in until you let them. You see each other with your heads and hands moving, and hear each other from where you stand. The hour, the lamps and the doors are the same for both. Music and films are still your own.
+
+Everybody here is solid crystal, with a mask, glasses, hair and clothes to choose from under How you look.
+
+The two of you are connected straight to each other, and what is said and done goes only between you. A public service, PeerJS, introduces the two browsers; it never hears a name or the code.
+
 ## How it works
 All the light is worked out ahead of time, on a Mac, and stored, once for each time of day (`src/times.js`): how much falls on every surface, and which way most of it comes from. The headset only looks it up. The shapes are packed the same way (`public/shapes`), so opening the app builds nothing.
 
 - `src/` is the app, and the drawings of the place it is made from (`src/world`, `src/things.js`)
 - `tools/` makes what is in `public/`: `shoot.mjs` works out the light, `shapes.mjs` packs the shapes, `pictures.py` shrinks the pictures, `hands.mjs` models the hands, `gallery.mjs` puts the paintings on one sheet, `seats.mjs` measures every seat against its cushion. They need the full-size pictures and furniture in `raw/`, which is not kept here; `tools/downloads.json` lists where each one comes from
+- `src/meet.js` brings two people together, `src/friends.js` is what they see of it, `src/crystal.js` and `src/body.js` draw and move a person, and `public/person` holds what they wear
 - `tools/check.mjs` tries everything with a pretend Quest 3 and a pretend Plex
 
 `npm install`, then `npm run dev`. `tools/online.sh` builds it and puts it online, from the `gh-pages` branch.
 
 ## Credits
-Surfaces, furniture and sky from [Poly Haven](https://polyhaven.com) (CC0). The paintings from the [Art Institute of Chicago](https://www.artic.edu) (public domain, CC0). [three.js](https://threejs.org) (MIT) and [hls.js](https://github.com/video-dev/hls.js) (Apache 2.0). The bones of the hands, and the pretend headset, from Meta's [iwer](https://github.com/meta-quest/immersive-web-emulation-runtime) (MIT). Lato (OFL). The crystal person in the bar is made from Microsoft's [Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) avatars (MIT, notice in `public/person`), with hair and a sweater from the [MakeHuman community](http://www.makehumancommunity.org) (CC0; the sweater by toigo). Every book, record and shop name is made up.
+Surfaces, furniture and sky from [Poly Haven](https://polyhaven.com) (CC0). The paintings from the [Art Institute of Chicago](https://www.artic.edu) (public domain, CC0). [three.js](https://threejs.org) (MIT) and [hls.js](https://github.com/video-dev/hls.js) (Apache 2.0). The bones of the hands, and the pretend headset, from Meta's [iwer](https://github.com/meta-quest/immersive-web-emulation-runtime) (MIT). Lato (OFL). The people and their clothes are made from Microsoft's [Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) avatars (MIT, notice in `public/person`). Their hair, and the sweater, are from the [MakeHuman community](http://www.makehumancommunity.org), thinned for the headset: Long waves, Half back, 1940s waves, Shoulder length and the 1950s updo by Elvaerwyn ([CC BY](https://creativecommons.org/licenses/by/4.0/)); the rest, and the sweater by toigo, CC0. Every book, record and shop name is made up.
