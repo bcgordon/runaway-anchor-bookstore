@@ -15,7 +15,7 @@ let most = 0; THREE.DefaultLoadingManager.onProgress = (_, done, all) => { most 
 try {
   const renderer = rendering($('view')); await Promise.all(['400', '700', '900'].map((w) => document.fonts.load(`${w} 40px Lato`).catch(() => {}))); const s = await openPlace(renderer, hour(), lights()), here = placed(s); let t, meet = null;
   window.app = { THREE, ...s, here, level, visit: visit(s, here, {
-    friends: () => meet?.draw(),
+    friends: () => meet?.draw(), ask: (field) => meet?.ask(field),
     lid: $('lid'), hush: () => $('hint').classList.add('gone'), say: (m) => { $('hint').textContent = m; $('hint').classList.remove('gone'); clearTimeout(t); t = setTimeout(() => $('hint').classList.add('gone'), 4000); },
     places: (names, go) => $('places').replaceChildren(...names.map((n) => { const b = document.createElement('button'); b.type = 'button'; b.id = `to-${n.toLowerCase()}`; b.textContent = n; b.onclick = () => go(n); return b; })), hours: (list, go) => $('hours').replaceChildren(...list.map(([id, name]) => { const b = document.createElement('button'); b.type = 'button'; b.id = `at-${id}`; b.textContent = name; b.onclick = () => go(id); return b; })), hour: (n) => { for (const b of $('hours').children) b.setAttribute('aria-pressed', b.id === `at-${n}`); },
     lights: (list, go) => $('lights').replaceChildren(...list.map(([id, name]) => { const b = document.createElement('button'); b.type = 'button'; b.id = `light-${id}`; b.textContent = name; b.onclick = () => go(id); return b; })), lit: (n) => { $('lights').hidden = !n; for (const b of $('lights').children) b.setAttribute('aria-pressed', b.id === `light-${n}`); },
