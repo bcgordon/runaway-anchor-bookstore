@@ -10,18 +10,20 @@ A small bookstore and coffee shop on Fifth Avenue in New York, across from Centr
 | Sit down | Point at a seat and pull the trigger | Click a seat |
 | Play a CD | Point at the screen over the CD player. The drawer takes the disc in before the music starts | Click the screen |
 | Play an album | Point at one on the shelves over the CD player. Signed in to Plex, they are your own. The Shuffle button under them puts up others | Click it |
+| Order a drink | Point at the little card on the coffee counter, or the chalkboard behind it, pull the trigger, and choose from the menu | Click the card |
+| Pick something up | Reach for it, or point at it, and hold the grip or the trigger. Let go to put it down | Click it, then click a table |
 | Open or shut the door | Take hold of its handle, or point at it and pull the trigger | Click or tap the door |
 | Change the time of day | Press B or Y, or a button on the brass plate by the door | Daylight, Evening or Night, top left (or T) |
 | Change the lamps in the shop | Press A or X, or a button on the other brass plate by the door | Bright, Warm or Candlelight, under the hours (or L) |
 | Have a friend over | The small screen by the door | Friends, top right |
 | See how the headset is keeping up | Press both thumbsticks in | P |
 
-You move in a blink, so nothing slides past you.
+You move in a blink, so nothing slides past you. A line comes from your hand only while you point at something you can press. If you are sitting down at home, you still stand here at full height.
 
 The music is four house tunes, or your own from Plex: press "Sign in to Plex". The sign-in stays in your own browser, and nothing is sent anywhere but to Plex and your own server.
 
 ## A friend
-Press Friends, then Invite a friend, and send them the link or the ten letters. They come from a headset, a computer or a phone, and nobody gets in until you let them. You see each other with your heads and hands moving, and hear each other from where you stand. The hour, the lamps and the doors are the same for both.
+Press Friends, then Invite a friend, and send them the link or the ten letters. They come from a headset, a computer or a phone, and nobody gets in until you let them. You see each other with your heads and hands moving, and hear each other from where you stand. The hour, the lamps and the doors are the same for both, and so is whatever either of you picks up: hand it over, or take it out of the other's hand, and two glasses that touch, clink.
 
 Music and films are the same for both too, in step: what one of you puts on, the other hears or sees, and either of you can pause or skip it. Nothing is played down the line, so a poor connection doesn't make it stutter. Each side plays it for itself: a house tune from its own copy, and a song, a film or a show from Plex if both of you can get to the server it is on, also when that is one of you sharing it with the other. If only one of you can, that side hands it on ahead of time, in pieces. Neither side learns which other servers the other has. The address of your Plex, your sign-in and your library never leave your side.
 
@@ -35,8 +37,9 @@ All the light is worked out ahead of time, on a Mac, and stored, once for each t
 - `src/` is the app, and the drawings of the place it is made from (`src/world`, `src/things.js`)
 - `tools/` makes what is in `public/`: `shoot.mjs` works out the light, `shapes.mjs` packs the shapes, `pictures.py` shrinks the pictures, `hands.mjs` models the hands, `gallery.mjs` puts the paintings on one sheet, `seats.mjs` measures every seat against its cushion. They need the full-size pictures and furniture in `raw/`, which is not kept here; `tools/downloads.json` lists where each one comes from
 - `src/meet.js` brings two people together, `src/friends.js` is what they see of it, `src/crystal.js` and `src/body.js` draw and move a person, and `public/person` holds what they wear
+- `src/cards.js` is what there is to order, `src/drink.js` pours it, `src/serve.js` puts up the menu, `src/carry.js` is about picking things up, `src/loose.js` lists what can be picked up that was always there, and `src/round.js` keeps all that the same for two
 - `src/duet.js` keeps the music the same for both and `src/matinee.js` the films, `src/tape.js` plays a friend's song in step, `src/parcel.js` hands songs and films on in pieces, and `src/kin.js` finds out which Plex servers both can get to
-- `tools/check.mjs` tries everything with a pretend Quest 3 and a pretend Plex
+- `tools/check.mjs` tries everything with a pretend Quest 3 and a pretend Plex (`CLOUD=1` on a machine without a screen)
 
 `npm install`, then `npm run dev`. `tools/online.sh` builds it and puts it online, from the `gh-pages` branch.
 

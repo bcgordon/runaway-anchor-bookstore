@@ -6,7 +6,7 @@ import { after, every, cancel } from './beat.js';
 // Voices and movements then go straight between the two of you (WebRTC, always encrypted). src/link.js makes the introduction. Nothing is recorded, and nothing is contacted until one of you asks.
 export const LONG = 10, PAIR = { salt: 'the meadows, two friends', sides: ['host', 'guest'] }, clean = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 24);
 const myName = memory('meadows-name'), CALL = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
-const CAN = ['place', 'song', 'film'], SHARED = new Set(['place', 'tune', 'turn', 'sleeve', 'song', 'film', 'cue', 'piece', 'drop', 'plex']), VOICE = 40000; // CAN: what this copy of the page knows how to share, for a friend who has an older or a newer one. The last in bits a second
+const CAN = ['place', 'song', 'film', 'thing'], SHARED = new Set(['place', 'tune', 'turn', 'sleeve', 'song', 'film', 'cue', 'piece', 'drop', 'plex', 'thing']), VOICE = 40000; // CAN: what this copy of the page knows how to share, for a friend who has an older or a newer one. The last in bits a second
 
 // status: idle, open (an invitation is out), knocking (as a guest), joining, here, lost (it keeps trying)
 // changed: something to show. arrived, left: the friend, and their voice. met: the two of you have just met, which coming back after losing touch, or after a refresh, is not. pose: called for where you are.
