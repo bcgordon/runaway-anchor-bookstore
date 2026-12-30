@@ -6,7 +6,7 @@ import { parcels } from './parcel.js'; import { kin } from './kin.js'; import { 
 import { pretty, tidy, whole } from './link.js';
 import { panel, INK } from './panel.js';
 import { ROWS, HOST, known, parse, change, kept, STONES } from './looks.js';
-import { FRIENDS, BAR } from './plan.js';
+import { FRIENDS } from './plan.js';
 import { shopBell, press } from './sounds.js';
 import { signOf } from './signs.js';
 
@@ -15,10 +15,9 @@ const ago = (at) => { const d = Math.round((new Date().setHours(0, 0, 0, 0) - ne
 const calls = (all) => all.map((m) => (m.name && all.filter((q) => q.name === m.name).length === 1 ? m.name : `${m.name || 'A friend'}, ${ago(m.at)}`)); // friends with no name, or the same one, are told apart by when they were here
 const KEYS = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'], CODE = '23456789ABCDEFGHJKMNPQRSTVWXYZ', NAME = 24; // CODE: what a code is made of. The other keys stay where they are and do nothing, so that the rest are where you look for them
 const V = (...a) => new THREE.Vector3(...a), who = (p) => p?.name || 'Your friend', site = () => `${location.host}${location.pathname.replace(/[^/]*$/, '')}`.replace(/^www\./, '').replace(/\/$/, ''), UPRIGHT = 1.62;
-const REGULAR = { look: HOST, at: [-.8, BAR.y, -7.4], turn: .5 }; // somebody who is always standing in the bar, until you bring your own company
 export function friends({ scene, common, zones, chosen, time, here, level, below, world, ui }) {
   const st = here.state, env = { level, zoneOf: (n) => zones[n] || below()?.zones[n], keyOf: (z) => ({ street: time(), shop: `${time()}|${chosen.shop}`, stairs: chosen.bar, bar: chosen.bar, den: `${time()}|${chosen.bar}`, deep: '' })[z] }, dressed = (p, look) => p.wear(look).then(() => world.redraw(), (e) => console.warn('clothes', e));
-  let look = kept.get(), other = null, regular = null, mirror = null, talk = null, T = 0; const make = () => somebody(scene, common, env), mouth = V(), a = V(), b = V(), F = new THREE.Quaternion();
+  let look = kept.get(), other = null, mirror = null, talk = null, T = 0; const make = () => somebody(scene, common, env), mouth = V(), a = V(), b = V(), F = new THREE.Quaternion();
   const zoneAt = (p) => level(p.y, p.z, p.x);
   // ---- where you are, for them
   let tall = 0, less = 0; const n4 = (v) => +v.toFixed(4), seven = (p, q, shut) => [...p.toArray(), ...q.toArray(), ...(shut === undefined ? [] : [+shut])].map(n4);
@@ -34,7 +33,7 @@ export function friends({ scene, common, zones, chosen, time, here, level, below
   // ---- music and films, the same for both (src/duet.js, src/matinee.js)
   const { screen } = world, parcel = parcels({ friends: M }), akin = kin({ friends: M }), music = duet({ friends: M, music: world.music, made: () => world.deck().made, say: (s) => ui.say(s), parcel, kin: akin }), film = matinee({ friends: M, parcel, kin: akin, wall: screen, near: () => world.where() === 'bar' && screen.out === 1, say: (s) => ui.say(s) });
   // ---- what is the same for both of you: the hour, the lamps, and which doors stand open. Whoever changes one of them says so. The host says how everything is every few seconds, in case the two of you did something at the same moment
-  const near = () => ['shop', 'street'].includes(world.where()), ITEMS = { hour: { now: time, set: (v) => world.hour(v) }, shop: { now: () => chosen.shop, set: (v) => world.dim('shop', v) }, bar: { now: () => chosen.bar, set: (v) => world.dim('bar', v) }, shelf: { now: () => (st.moving ? null : +!!st.open), set: () => world.pull() }, gate: { now: () => (st.gliding ? null : +!!st.den), set: () => world.gate() }, roll: { now: () => (screen.busy ? null : +screen.down), set: (v) => screen.roll(!!v, world.where() === 'bar') }, entry: { now: () => (st.turning || !near() || st.awake < 1 ? null : +!!st.entry), set: () => world.entry() } }, told1 = {}, mineAt = {}, wish = {}; let slow = 0, every = 0, coming = 0;
+  const near = () => ['shop', 'street'].includes(world.where()), ITEMS = { hour: { now: time, set: (v) => world.hour(v) }, shop: { now: () => chosen.shop, set: (v) => world.dim('shop', v) }, bar: { now: () => chosen.bar, set: (v) => world.dim('bar', v) }, lamp: { now: () => world.lamp().says, set: (v) => world.lamp().say(v) }, shelf: { now: () => (st.moving ? null : +!!st.open), set: () => world.pull() }, gate: { now: () => (st.gliding ? null : +!!st.den), set: () => world.gate() }, roll: { now: () => (screen.busy ? null : +screen.down), set: (v) => screen.roll(!!v, world.where() === 'bar') }, entry: { now: () => (st.turning || !near() || st.awake < 1 ? null : +!!st.entry), set: () => world.entry() } }, told1 = {}, mineAt = {}, wish = {}; let slow = 0, every = 0, coming = 0;
   const ok = (k, v) => (typeof v === 'string' ? v.length < 12 : v === 0 || v === 1) && k in ITEMS;
   function told({ set, all }) { const list = set || all; if (!list || typeof list !== 'object') return; for (const [k, v] of Object.entries(list)) { if (!ok(k, v)) continue; if (all && (M.role === 'host' || performance.now() - (mineAt[k] || -1e9) < 3000)) continue; if (ITEMS[k].now() === v) { told1[k] = v; delete wish[k]; continue; } wish[k] = v; } }
   function say(all) { const now = {}; for (const k in ITEMS) { const v = ITEMS[k].now(); if (v !== null && !(k in wish)) { now[k] = v; told1[k] = v; } } M.send({ type: 'place', [all ? 'all' : 'set']: now }); }
@@ -91,8 +90,8 @@ export function friends({ scene, common, zones, chosen, time, here, level, below
   // ---- every frame. on: the rooms in view (src/place.js)
   const got = (h) => h && { p: V(h[0], h[1], h[2]), q: new THREE.Quaternion(h[3], h[4], h[5], h[6]).normalize(), shut: h[7] ? 1 : 0, sign: signOf(h[7]) }; let friendZone = null;
   const me = {
-    M, env, board, get other() { return other; }, get regular() { return regular; }, get mirror() { return mirror; }, get look() { return looksNow(); }, get choosing() { return choosing; }, get mode() { return mode; }, get typed() { return typed; }, turnTo, calls, choose, set, step, draw, greet, duet: music, matinee: film, kin: akin, joinThem, apart, beside, placeOf, get zone() { return M.status === 'here' ? friendZone : null; }, get friendAt() { const p = M.status === 'here' && placeOf(); return p ? { p, foot: M.last.f, seat: M.last.c } : null; },
-    get alive() { return M.status === 'here' || (mirror?.root.visible && choosing) || !!regular?.root.visible; }, // something here is moving
+    M, env, board, get other() { return other; }, get mirror() { return mirror; }, get look() { return looksNow(); }, get choosing() { return choosing; }, get mode() { return mode; }, get typed() { return typed; }, turnTo, calls, choose, set, step, draw, greet, duet: music, matinee: film, kin: akin, joinThem, apart, beside, placeOf, get zone() { return M.status === 'here' ? friendZone : null; }, get friendAt() { const p = M.status === 'here' && placeOf(); return p ? { p, foot: M.last.f, seat: M.last.c } : null; },
+    get alive() { return M.status === 'here' || (mirror?.root.visible && choosing); }, // something here is moving
     taken: (s) => { const c = M.status === 'here' && M.last?.c; return !!c && Math.hypot(c[0] - s.x, c[2] - s.z) < .3 && Math.abs(c[1] - s.y) < .3; },
     think(dt) { M.tick(dt, true); parcel.tick(); akin.tick(); music.tick(); film.tick(); if (film.mine && world.where() !== 'bar' && friendZone !== 'bar') screen.pause(); if (M.status === 'here' || M.status === 'open' || choosing) measure(dt); share(dt); if (coming && M.status === 'here' && placeOf() && world.free()) { coming = 0; joinThem(); } const far = M.status === 'here' && apart(); if (far !== wasFar) { wasFar = far; draw(); } if (choosing && glass && world.me().p.distanceTo(glass.eye) > 1.6) choose(false); if (mode && from && world.me().p.distanceTo(from) > 1.6) { mode = ''; draw(); } },
     tick(dt, on, still, eye) {
@@ -100,7 +99,6 @@ export function friends({ scene, common, zones, chosen, time, here, level, below
         const p = got(h.h); friendZone = zoneAt(p.p); const seen = on.has(friendZone) && p.p.distanceTo(eye) > .28; if (seen) other.tick(dt, { ...p, hands: [got(h.l), got(h.r)].map((x, i) => { const k = x && world.grasp(i); return k ? { ...x, shut: k, sign: null } : x; }), foot: h.f, tall: h.t, seat: h.c && { x: h.c[0], y: h.c[1], z: h.c[2], ry: h.c[3] } }, eye); else other.hide();
         if (talk) { const { p: ear, q } = world.me(), room = zoneAt(ear); mouth.copy(p.p); mouth.y -= .08; a.copy(mouth).sub(ear); if (room !== friendZone || a.length() > 4.5) mouth.copy(ear).addScaledVector(a.normalize(), 4.5); talk.place(mouth, { p: ear, ahead: V(0, 0, -1).applyQuaternion(q), up: V(0, 1, 0).applyQuaternion(q) }, world.xr(), true); } } else other?.hide(); // further off than that, it is as if they called you
       if (choosing && glass) { if (on.has(zoneAt(b.set(glass.s[0], glass.s[1] + 1.5, glass.s[2])))) mirror.tick(dt, reflected(), eye); else mirror.hide(); }
-      const idle = on.has('bar') && !h && !(choosing && glass); if (idle && !regular) { regular = make(); dressed(regular, REGULAR.look); } if (regular) { if (idle) { const t = still ? 0 : T, [x, y, z] = REGULAR.at; regular.tick(dt, { p: V(x + .012 * Math.sin(t * .37), y + UPRIGHT + .003 * Math.sin(t * 1.45), z + .01 * Math.sin(t * .29)), q: F.setFromEuler(new THREE.Euler(.05 + .03 * Math.sin(t * .23), REGULAR.turn + Math.PI + .1 * Math.sin(t * .31) + .07 * Math.sin(t * .53 + 1), 0, 'YXZ')), hands: [null, null], foot: y, tall: UPRIGHT, seat: null }, eye); } else regular.hide(); }
       hang(world.where(), eye); },
   };
   if (look) world.own(STONES[parse(look).stone][1]); else world.own(STONES[parse(HOST).stone][1]); draw(); M.attend(); void known; void press; return me;

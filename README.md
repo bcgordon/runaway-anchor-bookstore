@@ -29,7 +29,7 @@ Press Friends, then Invite a friend, and send them the link or the ten letters. 
 
 Once the two of you have met, neither needs a code again: press their name and it rings, if they have the shop open. They still have to let you in. Your browser remembers up to six friends, nobody else has the list, and Forget takes one off it. On the plan over your watch a friend is a red button with their first letter: press it to go to them.
 
-You see each other with your heads and hands moving, pointing and thumbs up included, and hear each other from where you stand. The hour, the lamps and the doors are the same for both, and so is whatever either of you picks up: hand it over, or take it out of the other's hand, and two glasses that touch, clink.
+You see each other with your heads and hands moving, pointing and thumbs up included, and hear each other from where you stand. The hour, every lamp you can set and the doors are the same for both, and so is whatever either of you picks up: hand it over, or take it out of the other's hand, and two glasses that touch, clink.
 
 Music and films are the same for both too, in step: what one of you puts on, the other hears or sees, and either of you can pause or skip it. Nothing is played down the line, so a poor connection doesn't make it stutter. Each side plays it for itself: a house tune from its own copy, and a song, a film or a show from Plex if both of you can get to the server it is on, also when that is one of you sharing it with the other. If only one of you can, that side hands it on ahead of time, in pieces. Neither side learns which other servers the other has. The address of your Plex, your sign-in and your library never leave your side.
 
