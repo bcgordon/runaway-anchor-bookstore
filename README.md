@@ -35,7 +35,7 @@ Music and films are the same for both too, in step: what one of you puts on, the
 
 Everybody here is solid crystal, with a mask, glasses, hair and clothes to choose from under How you look.
 
-The two of you are connected straight to each other, and what is said and done goes only between you. A public service, PeerJS, introduces the two browsers; it never hears a name, a code, or the secret that two friends ring each other with. The shop only contacts it when you invite or knock, or while there is a friend who could ring.
+The two of you are connected straight to each other, and what is said and done goes only between you. Two services introduce the two browsers, both at once, so that one of them can be out of order (`src/introduce.js`): our own small one on Cloudflare (`introductions/` in the runaway-anchor-vr repo) and a public one, PeerJS. They see how to reach each side, and never hear a name, a code, or the secret that two friends ring each other with. The shop only contacts them when you invite or knock, or while there is a friend who could ring.
 
 ## How it works
 All the light is worked out ahead of time, on a Mac, and stored, once for each time of day (`src/times.js`): how much falls on every surface, and which way most of it comes from. The headset only looks it up. The shapes are packed the same way (`public/shapes`), so opening the app builds nothing.
