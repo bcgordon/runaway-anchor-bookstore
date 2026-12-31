@@ -13,7 +13,7 @@ const seats = () => {
   for (let i = 0; i < 3; i++) for (const [s, ry] of [[-1, 0], [1, Math.PI]]) list.push([BAR.x - .95, Y + .47, Z + 1.55 + i * 1.78 + s * .56, ry, 'booth']);
   for (const x of [-.165, .35, .865]) list.push([x, Y + .5, -4.51 - BACK, 0, 'sofa']); list.push([-1.02, Y + .47, -3.36 - BACK, 1.05], [2.15, Y + .47, -3.72 - BACK, -.95]); for (const [x, z] of PAIRS.at) for (const [a, b, ry] of PAIRS.chairs) list.push([x + a, Y + .44, z + b, ry]);
   list.push([DESK.x, Y + .475, DESK.chair - .06, Math.PI, 'desk'], ...COMPANY.chairs.map(([x, z, ry]) => [x + Math.sin(ry) * .06, Y + .475, z + Math.cos(ry) * .06, ry, 'wing'])); for (const x of [-6.0, -5.58]) list.push([x, Y + SILL.seat + .015, -3.72, Math.PI, 'bench']); // the hidden room
-  list.push([DESK.x, DEEP.y + .476, DESK.chair - .06, Math.PI, 'lift']); for (const x of DEEP.mats) list.push([x, DEEP.y + .142, DEEP.matz + .63, Math.PI, 'mat']); // the room underneath: the same chair, and a cushion on each mat
+  list.push([DESK.x, DEEP.y + .476, DESK.chair - .06, Math.PI, 'lift']); for (const x of DEEP.mats) list.push([x, DEEP.y + .142, DEEP.matz + DEEP.mat[1] / 2 - .3, Math.PI, 'mat']); // the room underneath: the same chair, and a cushion on each mat
   return list.map(([x, y, z, ry, kind = 'chair']) => ({ x, y, z, ry, kind, low: kind === 'mat', foot: y < LOWEST ? DEEP.y : y < -1 ? Y : 0 }));
 };
 export const SEATS = seats();

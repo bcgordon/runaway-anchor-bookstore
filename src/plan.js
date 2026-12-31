@@ -59,7 +59,7 @@ export const SILL = { a: -7.35, b: -5.25, deep: .56, seat: .46, foot: .82, top: 
 // ---- the room under that one. The desk chair stands on a square of the floor that sinks, and comes down in a small chamber behind two paper screens; beyond them is a round room with the sea in front of it.
 // HATCH: the square, and the button in the desk. DEEP: x: its middle; y: its floor; front: where the screens stand; zc, r: the middle of the round part, and how far off the glass is; foot, top: of the glass; h: the ceiling. bay: the chamber: half its width, its back wall, its ceiling
 export const HATCH = { x0: -6.82, x1: -5.88, z0: -7.1, z1: -6.21, jewel: [-5.83, -2.66, -7.235] };
-export const DEEP = { x: -6.35, y: -8, front: -7.75, zc: -12.2, r: 4.5, foot: .3, top: 3.2, h: 3.5, bay: { w: 1.12, back: -5.75, h: 2.75 }, jewel: [-5.66, -7.2, -6.95], bowl: [-6.35, -7.76, -14.05], mats: [-7.02, -5.68], matz: -12.75 };
+export const DEEP = { x: -6.35, y: -8, front: -7.75, zc: -12.2, r: 4.5, foot: .3, top: 3.2, h: 3.5, bay: { w: 1.12, back: -5.75, h: 2.75 }, jewel: [-5.66, -7.2, -6.95], bowl: [-6.35, -7.76, -14.05], mats: [-7.25, -5.45], matz: -12.75, mat: [1.05, 2.2] };
 // CDS3: the CD player, on a low bench against the wall on your right as you look out to sea
 export const CDS3 = { at: [-1.91, -8, -10.62], ry: -Math.PI / 2, wide: 1.04, deep: .42, high: .3, screen: { p: [0, .412, .19], w: .56, tip: -.14 }, drawer: { p: [-.085, .3864, .475], far: .11 }, display: { p: [.08, .37, .4305], w: .12, h: .036 } };
 export const DEEP_ZONES = { deep: { box: [[-10.85, -8, -16.7], [-1.85, -4.5, -7.75]], eye: [-6.35, -6.6, -11.2], room: .5 }, deepSeat: { as: 'deep' }, deepScreen: { as: 'deep' } };
