@@ -10,9 +10,9 @@ import { LIGHTS, ROOMS, mix } from './lights.js';
 import { picture } from './mats.js';
 
 // The light on everything, worked out ahead of time: how much, and where most of it comes from. Row for row, three numbers a dot
-export async function kept(url) {
+export async function kept(url, rest) { // rest: only when there is something to look at meanwhile (src/gently.js)
   const buf = new Uint8Array(await unzip(url)), H = new DataView(buf.buffer).getUint32(0, true), n = W * H * 3;
-  const open = (o) => { const a = new Uint8ClampedArray(W * H * 4); for (let i = 0; i < W * H; i++) { for (let k = 0; k < 3; k++) a[i * 4 + k] = buf[4 + o + i * 3 + k]; a[i * 4 + 3] = 255; } return a; }; return { H, light: open(0), aim: open(n), whole: { l: buf.subarray(4, 4 + n), a: buf.subarray(4 + n, 4 + 2 * n), s: 3 }, rest: buf.subarray(4 + 2 * n) }; // rest: the light on the corners of small things, where it differs from what the shapes came with
+  const open = async (o) => { const a = new Uint8ClampedArray(W * H * 4); for (let i = 0; i < W * H; i++) { if (rest && !(i & 32767)) await rest(); for (let k = 0; k < 3; k++) a[i * 4 + k] = buf[4 + o + i * 3 + k]; a[i * 4 + 3] = 255; } return a; }; return { H, light: await open(0), aim: await open(n), whole: { l: buf.subarray(4, 4 + n), a: buf.subarray(4 + n, 4 + 2 * n), s: 3 }, rest: buf.subarray(4 + 2 * n) }; // rest: the light on the corners of small things, where it differs from what the shapes came with
 }
 // What the lamp by the leather chairs adds in the bar: only how much, and only the rows the bar is on
 export async function lone() { const buf = new Uint8Array(await unzip('light/lamp.gz')), H = new DataView(buf.buffer).getUint32(0, true), a = new Uint8ClampedArray(W * H * 4); for (let i = 0; i < W * H; i++) { for (let k = 0; k < 3; k++) a[i * 4 + k] = buf[4 + i * 3 + k]; a[i * 4 + 3] = 255; } return { H, light: a }; }
