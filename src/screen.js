@@ -47,7 +47,7 @@ export function screen(scene, { head, say, over, still, quietMusic, common, zone
     k = to; cloth.visible = k > .002; cloth.scale.y = Math.max(.002, k * long); hem.position.y = -k * long; swap(front, k > .05); for (const m of [menu, strip]) { m.visible = k === 1; swap(m, k === 1); } if (k < 1) film.visible = shade.visible = false;
   }
   async function roll(down = !goal, seen = true) { // seen: you are where it can be seen, and not a friend's hand turning it out of your sight
-    if (busy || down === goal) return; const mine = ++turned, on = () => mine === turned; busy = true; if (down) await clear(); else { pause(); } goal = down; if (seen) say(down ? 'The big screen comes down.' : 'The big screen goes back up.');
+    if (busy || down === goal) return; const mine = ++turned, on = () => mine === turned; busy = true; goal = down; if (down) await clear(); else pause(); if (seen) say(down ? 'The big screen comes down.' : 'The big screen goes back up.');
     const quick = still(); const was = faced; await over(quick ? 60 : 900, (t) => { if (on()) face(was + ((down ? 1 : 0) - was) * ease(t)); }); await over(quick ? 30 : 250, () => {}); if (!down) set(.999); if (seen) door(down ? 'unroll' : 'rollup', .4, (down ? DOWN : UP) / 1000);
     await over(quick ? 60 : down ? DOWN : UP, (t) => { if (on()) set(down ? Math.min(.999, ease(t)) : .999 * (1 - ease(t))); }); set(down ? 1 : 0); busy = false; if (down) begin();
   }
