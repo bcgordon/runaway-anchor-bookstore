@@ -27,7 +27,7 @@ The music is four house tunes, or your own from Plex: press "Sign in to Plex". T
 ## A friend
 Press Friends, then Invite a friend, and send them the link or the ten letters. They come from a headset, a computer or a phone, and nobody gets in until you let them. In a headset there is nothing to take off: the small screen by the door has Invite a friend, I have a code (with letters to press) and your name. A name is asked for once, and your browser remembers it.
 
-Once the two of you have met, neither needs a code again: press their name and it rings, if they have the shop open. They still have to let you in. Your browser remembers up to six friends, nobody else has the list, and Forget takes one off it. On the plan over your watch a friend is a red button with their first letter: press it to go to them.
+Once the two of you have met, neither needs a code again: press their name and it rings, if they have the shop open. They still have to let you in. Your browser remembers up to twelve friends, in one list for all six places on lifeinthemeadow.com, so somebody you met in another of them is on it here too. Nobody else has the list, and Forget takes one off it. On the plan over your watch a friend is a red button with their first letter: press it to go to them.
 
 You see each other with your heads and hands moving, pointing and thumbs up included (there are no legs, and nothing between the upper arm and the hand, because a headset can't tell where those are), and hear each other from where you stand. The hour, every lamp you can set and the doors are the same for both, and so is whatever either of you picks up: hand it over, or take it out of the other's hand, and two glasses that touch, clink.
 
