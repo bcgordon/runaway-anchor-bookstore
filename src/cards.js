@@ -10,7 +10,7 @@ export const BAR_MENU = { title: 'The Runaway Anchor', season: 'Holiday 2026', d
   { name: 'Shoddy Toddy', with: 'Bourbon, Benedictine, Lemon, Demerara, Angostura', notes: 'Our Godfather’s Cocktail is an Anders Erickson original. It’s made for cold nights.', glass: 'toddy', liquid: '#c98a35', garnish: 'lemon' },
   { name: 'Hygge', with: 'Chai Syrup, Cinnamon Syrup, Cream', notes: 'We’ve learned it also goes beautifully with aquavit: add 1 to 2 oz and it becomes the Handwarmer.', glass: 'mug', china: '#e9e2d4', liquid: '#e2c49c', foam: true },
 ] };
-export const SHOP_MENU = { title: 'The Meadows', season: 'Coffee and tea', drinks: [
+export const SHOP_MENU = { title: 'Micawber’s', season: 'Coffee and tea', drinks: [
   { name: 'Drip', with: 'The coffee of the day, black', glass: 'mug', china: '#e9e2d4', liquid: '#2a1208' },
   { name: 'Espresso', with: 'One short, dark shot', glass: 'demi', china: '#e9e2d4', liquid: '#7a4218' },
   { name: 'Cortado', with: 'Espresso and as much warm milk', glass: 'tumbler', liquid: '#a8744a', foam: true },

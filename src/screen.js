@@ -13,7 +13,7 @@ import reel from './film/sunday.mp4?url';
 const REST = 4000, OUT = 700, IN = 180, SWAY = .035; // how long they stay after the last thing you did, and how long they take to go and to come back, in ms; and how far a hand that is only resting may sway, in radians
 const NEXT = 10000, WATCHED = .9; // how long the card with the next episode is up before it starts, in ms; and how much of something you have to have seen for Plex to call it watched
 const EDGE = .04, DOWN = 1900, UP = 1300, ease = (t) => t * t * (3 - 2 * t);
-export const SAMPLE = { house: true, title: 'A Sunday at The Meadows', url: reel };
+export const SAMPLE = { house: true, title: 'A Sunday at Micawber’s', url: reel };
 
 // me: { head: the marble one, a list of meshes, say, over, still(): somebody would rather things didn't move, quietMusic, common, zones, clear(solid): get whoever stands there out of the way, ask(what): a word to a friend whose film it is (src/matinee.js), along(): how to go back to it, if you turned away }
 export function screen(scene, { head, say, over, still, quietMusic, common, zones, clear, ask = () => {}, along = () => null }) {
